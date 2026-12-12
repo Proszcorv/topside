@@ -2,7 +2,7 @@
 
 A daily League of Legends number game in the browser. Your airship climbs out of the sewers of Zaun, past Piltover, up to the stars, and the closer your answers are, the higher it gets.
 
-**Play:** https://topside.pages.dev/ (mirror: https://proszcorv.github.io/topside/)
+**Play:** https://playtopside.pages.dev/ (mirror: https://proszcorv.github.io/topside/)
 
 ## How to play
 
