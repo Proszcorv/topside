@@ -12,7 +12,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import type { Champion, Item, Skin } from '../src/data/types.ts';
 
-const UA = { 'User-Agent': 'lol-airship-data-snapshot/0.1 (hobby project, build-time only)' };
+const UA = { 'User-Agent': 'topside-data-snapshot/0.1 (hobby project, build-time only)' };
 const DDRAGON = 'https://ddragon.leagueoflegends.com';
 const WIKI_MODULE = 'https://wiki.leagueoflegends.com/en-us/Module:ChampionData/data';
 const SKIN_MODULE = 'https://wiki.leagueoflegends.com/en-us/Module:SkinData/data';
