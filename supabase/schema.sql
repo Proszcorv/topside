@@ -66,7 +66,7 @@ begin
 end $$;
 
 create or replace function public.daily_results_check() returns trigger
-language plpgsql as $$
+language plpgsql security definer set search_path = public as $$
 declare
   today date := (now() at time zone 'Europe/Budapest')::date;
 begin
@@ -83,7 +83,7 @@ create trigger daily_results_check before insert on public.daily_results
   for each row execute function public.daily_results_check();
 
 create or replace function public.endless_runs_check() returns trigger
-language plpgsql as $$
+language plpgsql security definer set search_path = public as $$
 begin
   -- a run takes time: one per player per 20 seconds is plenty
   if exists (select 1 from public.endless_runs r where r.player = new.player and r.created_at > now() - interval '20 seconds') then
@@ -106,6 +106,10 @@ create trigger endless_runs_check before insert on public.endless_runs
 alter table public.players enable row level security;
 alter table public.daily_results enable row level security;
 alter table public.endless_runs enable row level security;
+
+-- newer projects grant nothing on new tables: allow sending (insert) only
+revoke all on public.players, public.daily_results, public.endless_runs from anon, authenticated;
+grant insert on public.daily_results, public.endless_runs to anon, authenticated;
 
 drop policy if exists "anyone can send a daily result" on public.daily_results;
 create policy "anyone can send a daily result" on public.daily_results

@@ -6,5 +6,5 @@
  *
  * Leave both empty to run fully offline: the online features then hide.
  */
-export const SUPABASE_URL = '';
-export const SUPABASE_KEY = '';
+export const SUPABASE_URL = 'https://wzvhvuypjpifvfyyzonx.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_y3VK4_Vsq6qee65a0qEI7w_q1Fz9SkY';
