@@ -5,6 +5,7 @@ import { DAILY_ROUNDS, ENDLESS_START, Game, sinkRate } from './game/state';
 import { clearDaily, loadDaily, loadHistory, loadStats, recordDaily, recordHistory, saveDaily, savedDays, saveStats, type Stats } from './game/storage';
 import { replayDaily } from './game/replay';
 import { StatsPanel } from './ui/stats';
+import { sound } from './audio/sound';
 import type { Band } from './game/types';
 import { ENDLESS_TIME_LIMIT, TIME_LIMIT, type Answer } from './puzzles/rounds';
 import { mulberry32 } from './render/random';
@@ -92,6 +93,7 @@ let shownAlt = -1;
 const scene = new Scene(canvas, {
   reducedMotion,
   onAltitude: (m) => {
+    sound.setAltitude(m);
     const r = Math.max(0, Math.round(m));
     if (r !== shownAlt) {
       shownAlt = r;
@@ -102,6 +104,30 @@ const scene = new Scene(canvas, {
 scene.start();
 fit();
 window.addEventListener('resize', fit);
+
+// ---------------------------------------------------------------- sound
+
+// browsers allow audio only after a gesture: start it on the first one
+const unlockAudio = () => sound.unlock();
+window.addEventListener('pointerdown', unlockAudio, { capture: true });
+window.addEventListener('keydown', unlockAudio, { capture: true });
+document.addEventListener('click', (e) => {
+  if ((e.target as Element).closest?.('.btn, .log-day')) sound.click();
+});
+const toggles: [HTMLButtonElement, 'music' | 'sfx'][] = [
+  [document.getElementById('toggle-music') as HTMLButtonElement, 'music'],
+  [document.getElementById('toggle-sfx') as HTMLButtonElement, 'sfx'],
+];
+const showToggles = () => {
+  for (const [b, k] of toggles) {
+    const on = sound.settings[k];
+    b.setAttribute('aria-pressed', String(on));
+    b.title = `${k === 'music' ? 'Music' : 'Sound effects'}: ${on ? 'on' : 'off'}`;
+  }
+};
+for (const [b, k] of toggles) b.addEventListener('click', () => sound.toggle(k));
+sound.onChange(showToggles);
+showToggles();
 
 // ---------------------------------------------------------------- the game
 
@@ -130,6 +156,7 @@ function playRounds(game: Game, hooks: { onShow?: () => void; onAnswered?: (a: A
       hooks.onAnswered?.(a);
       scene.setTarget(game.altitude);
       scene.feedback(out.band, out.combo);
+      sound.band(out.band, out.combo);
       popup(wrap, out.band, out.climb, out.combo, a === null);
       card.result(round, out, game.done ? 'Results →' : 'Next round →', () => {
         if (game.done) {
@@ -244,6 +271,7 @@ function startEndless(): void {
     card.hide();
     hudRound.textContent = 'end';
     scene.sinkAway();
+    sound.sink();
     const seconds = t0 ? (now - t0) / 1000 : 0;
     const stats = loadStats();
     const newBest = seconds > stats.endlessBestTime;
@@ -270,6 +298,7 @@ function startEndless(): void {
       const out = game.answer(a);
       scene.setTarget(game.altitude, 3);
       scene.feedback(out.band, out.combo);
+      sound.band(out.band, out.combo);
       popup(wrap, out.band, out.climb, out.combo, a === null);
       if (!t0) {
         t0 = last = performance.now();
@@ -365,6 +394,7 @@ function depart(board: boolean, start: () => void): void {
   wrap.classList.remove('at-dock');
   if (!board) {
     scene.launch();
+    sound.whistle();
     start();
     return;
   }
@@ -375,6 +405,7 @@ function depart(board: boolean, start: () => void): void {
     wrap.removeEventListener('pointerdown', skip);
     window.removeEventListener('keydown', skip);
     scene.launch();
+    sound.whistle();
     setTimeout(start, reducedMotion ? 300 : 1300);
   });
 }
@@ -441,6 +472,7 @@ function mountDevPanel(startAlt: number): void {
       const climb = climbFor(band, devCombo);
       setAlt(Math.max(0, Number(slider.value) + climb));
       scene.feedback(band, devCombo);
+      sound.band(band, devCombo);
       popup(wrap, band, climb, devCombo, false);
     });
   });

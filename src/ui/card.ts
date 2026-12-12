@@ -1,3 +1,4 @@
+import { sound } from '../audio/sound';
 import { champions, items, meta } from '../data';
 import { comboMultiplier } from '../game/scoring';
 import type { Scored } from '../game/state';
@@ -68,6 +69,7 @@ class Gauge {
         lastShown = s;
         this.secs.textContent = String(s);
         this.root.classList.toggle('low', left <= 3);
+        if (left <= 3 && s > 0) sound.tick(s === 1);
         this.root.setAttribute('aria-label', `${s} seconds left`);
       }
       if (left <= 0) {

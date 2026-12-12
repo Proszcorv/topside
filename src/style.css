@@ -425,3 +425,18 @@ body[data-layout="stack"] .hud b, body[data-layout="side"] .hud b { font-size: 1
 .log-track .sq { display: block; height: 100%; }
 .log-n { text-align: right; }
 body[data-layout="stack"] .log-day, body[data-layout="side"] .log-day { min-height: 40px; }
+
+/* ---- music / sound toggles, bottom left of the stage ---- */
+.audio-toggles { position: absolute; left: calc(var(--px) * 3); bottom: calc(var(--px) * 3); display: flex; gap: calc(var(--px) * 1.5); z-index: 4; }
+.audio-toggles button {
+  font: inherit;
+  font-size: calc(var(--px) * 3.6);
+  min-width: calc(var(--px) * 9);
+  min-height: calc(var(--px) * 7);
+  color: var(--brass);
+  background: #1b1712cc;
+  border: calc(var(--px) * 0.6) solid var(--brass-d);
+  cursor: pointer;
+}
+.audio-toggles button[aria-pressed="false"] { color: #6a6050; text-decoration: line-through; border-color: #3a3020; }
+body[data-layout="stack"] .audio-toggles button, body[data-layout="side"] .audio-toggles button { font-size: 13px; min-width: 40px; min-height: 32px; }
