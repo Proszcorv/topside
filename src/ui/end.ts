@@ -1,6 +1,8 @@
 import { GAME_NAME } from '../game/name';
 import { msUntilNextDay } from '../game/daily';
-import { rankFor, shareText, SQUARE } from '../game/rank';
+import { RANKS, rankFor, shareText, SQUARE } from '../game/rank';
+import type { RoundLog } from '../game/replay';
+import { BANDS } from '../game/scoring';
 import type { Stats } from '../game/storage';
 import type { Band } from '../game/types';
 import { dataLink, el } from './dom';
@@ -50,6 +52,8 @@ function squares(bands: readonly Band[]): HTMLElement {
 export class EndScreen {
   readonly root = el('div', 'card end');
   private timer = 0;
+  /** Where the comparison with other players goes once it arrives. */
+  private compare: HTMLElement | null = null;
 
   constructor(parent: HTMLElement) {
     this.root.hidden = true;
@@ -61,7 +65,12 @@ export class EndScreen {
     this.root.hidden = true;
   }
 
-  daily(opts: { day: number; altitude: number; bands: readonly Band[]; stats: Stats; onEndless: () => void }): void {
+  /** Show how the result compares with other players (a line under the rank). */
+  setCompare(text: string): void {
+    if (this.compare) this.compare.textContent = text;
+  }
+
+  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void }): void {
     const r = this.open();
     const text = shareText(opts.day, opts.altitude, opts.bands, location.origin + location.pathname);
 
@@ -70,7 +79,7 @@ export class EndScreen {
     const stats = el('div', 'end-stats');
     for (const [v, k] of [
       [opts.stats.played, 'played'],
-      [opts.stats.streak, 'streak'],
+      [opts.streak, 'streak'],
       [opts.stats.bestStreak, 'best streak'],
       [num.format(opts.stats.bestAltitude), 'best (m)'],
     ] as const) {
@@ -84,10 +93,13 @@ export class EndScreen {
       copyBtn.textContent = (await copy(text)) ? 'Copied!' : 'Copy failed';
       setTimeout(() => (copyBtn.textContent = 'Copy'), 1600);
     });
-    const endless = el('button', 'btn', 'Endless mode');
+    const endless = el('button', 'btn', 'Endless');
     endless.addEventListener('click', opts.onEndless, { once: true });
+    const log = el('button', 'btn', 'Flight log');
+    log.addEventListener('click', opts.onLog, { once: true });
     const row = el('div', 'end-actions');
-    row.append(endless, copyBtn);
+    row.append(log, endless, copyBtn);
+    this.compare = el('p', 'end-compare');
 
     const next = el('p', 'card-note');
     const tick = () => (next.textContent = `Next puzzle in ${hms(msUntilNextDay())}`);
@@ -99,6 +111,9 @@ export class EndScreen {
       el('div', 'end-rank', rankFor(opts.altitude)),
       el('div', 'card-target', `${num.format(opts.altitude)} m`),
       squares(opts.bands),
+      this.compare,
+      highlights(opts.altitude, opts.log),
+      rounds(opts.log),
       stats,
       row,
       next,
@@ -136,6 +151,47 @@ export class EndScreen {
     this.root.hidden = false;
     return this.root;
   }
+}
+
+/** A few facts about the flight: best answer, longest combo, distance to the next rank. */
+function highlights(altitude: number, log: readonly RoundLog[]): HTMLElement {
+  const p = el('p', 'end-highlights');
+  const facts: string[] = [];
+  let best = -1;
+  log.forEach((l, i) => {
+    if (best < 0 || BANDS.indexOf(l.out.band) < BANDS.indexOf(log[best].out.band) || (l.out.band === log[best].out.band && l.out.climb > log[best].out.climb)) best = i;
+  });
+  if (best >= 0) facts.push(`Best: round ${best + 1}, ${log[best].out.band} (${signed(log[best].out.climb)} m)`);
+  const combo = Math.max(0, ...log.map((l) => l.out.combo));
+  if (combo >= 2) facts.push(`Longest combo: ${combo}`);
+  const next = RANKS.find(([min]) => min > altitude);
+  facts.push(next ? `${num.format(next[0] - altitude)} m short of "${next[1]}"` : 'Top rank reached!');
+  p.textContent = facts.join(' · ');
+  return p;
+}
+
+const signed = (n: number) => (n > 0 ? `+${num.format(n)}` : num.format(n));
+
+/** Round by round: the question, your answer, the right one and the meters it gave. */
+function rounds(log: readonly RoundLog[]): HTMLElement {
+  const box = el('details', 'end-rounds');
+  box.append(el('summary', '', 'Round by round'));
+  const list = el('ol');
+  for (const { round, out } of log) {
+    const t = round.template;
+    const li = el('li', `band-${out.band}`);
+    const what = round.kind === 'guess' ? `${round.subject.name}?` : `name one: ${t.format(round.target)}`;
+    const yours = out.mine ? `${out.mine.name ? `${out.mine.name} ` : ''}${t.format(out.mine.value)}` : 'no answer';
+    const right = round.kind === 'guess' ? t.format(out.best.value) : `${out.best.names[0] ?? ''}${out.best.count > 1 ? ` +${out.best.count - 1}` : ''} ${t.format(out.best.value)}`;
+    const top = el('div', 'r-top');
+    top.append(el('i', `sq band-${out.band}`), el('span', 'r-cat', t.title), el('span', 'r-what', what), el('b', 'r-climb', `${signed(out.climb)} m`));
+    const bottom = el('div', 'r-bottom');
+    bottom.append(el('span', 'k', 'you '), yours, el('span', 'k', ' · answer '), right);
+    li.append(top, bottom);
+    list.append(li);
+  }
+  box.append(list);
+  return box;
 }
 
 /** Seconds as m:ss (or h:mm:ss for very long runs). */

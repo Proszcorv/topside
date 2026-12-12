@@ -235,3 +235,16 @@ describe('categories', () => {
     expect(valuesOf(tpl('item-armor'), true).every((s) => s.value > 0)).toBe(true);
   });
 });
+
+describe('replayDaily', () => {
+  it('rebuilds the same rounds and outcomes from saved answers', async () => {
+    const { replayDaily } = await import('./replay');
+    const { game, log } = replayDaily('2026-12-11', Array(7).fill(null));
+    expect(game.done).toBe(true);
+    expect(log).toHaveLength(7);
+    expect(log.every((l) => l.out.band === 'miss')).toBe(true);
+    // the first round is the same one a fresh daily starts with
+    const again = replayDaily('2026-12-11', [null]);
+    expect(again.log[0].round.template.id).toBe(log[0].round.template.id);
+  });
+});

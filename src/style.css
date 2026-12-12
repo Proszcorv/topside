@@ -370,3 +370,58 @@ body[data-layout="stack"] .menu-buttons { grid-template-columns: 1fr; }
 /* the HUD keeps to the small stage */
 body[data-layout="stack"] .hud, body[data-layout="side"] .hud { padding: 6px 8px; font-size: 11px; }
 body[data-layout="stack"] .hud b, body[data-layout="side"] .hud b { font-size: 14px; }
+
+/* ---- daily results: comparison, highlights, round by round ---- */
+.end { max-height: calc(var(--u) * 146); overflow-y: auto; }
+.end-compare:empty { display: none; }
+.end-compare { color: #8fd3ff; font-weight: bold; }
+.end-highlights { font-size: 0.8em; color: #cbbf9f; }
+.end-rounds { font-size: 0.8em; border-top: calc(var(--u) * 0.5) solid #3a3020; padding-top: calc(var(--u) * 1.5); }
+.end-rounds summary { cursor: pointer; color: var(--brass); letter-spacing: 1px; text-transform: uppercase; }
+.end-rounds ol { list-style: none; display: grid; gap: calc(var(--u) * 1.5); margin-top: calc(var(--u) * 1.5); }
+.end-rounds li { display: grid; gap: calc(var(--u) * 0.3); }
+.r-top { display: flex; align-items: center; gap: calc(var(--u) * 1.5); }
+.r-top .sq { flex: none; width: calc(var(--u) * 3.5); height: calc(var(--u) * 3.5); }
+.r-cat { color: var(--brass); white-space: nowrap; }
+.r-what { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r-climb { white-space: nowrap; }
+.end-rounds li.band-bad .r-climb, .end-rounds li.band-miss .r-climb { color: #e07060; }
+.r-bottom { padding-left: calc(var(--u) * 5); color: var(--ink); }
+.r-bottom .k { opacity: 0.6; }
+.end-actions .btn { padding: 0 calc(var(--u) * 1.5); }
+.menu-log { grid-column: 1 / -1; min-height: calc(var(--u) * 7); background: none; box-shadow: none; border-color: transparent; color: #c9a45c; text-decoration: underline; }
+
+/* ---- flight log ---- */
+.end-stats.five { grid-template-columns: repeat(5, 1fr); }
+.log-h { font-size: 0.8em; color: var(--brass); letter-spacing: 1px; text-transform: uppercase; font-weight: normal; }
+.log-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(var(--u) * 0.8); }
+.log-dow { text-align: center; font-size: 0.7em; opacity: 0.6; }
+.log-day {
+  font: inherit;
+  font-size: 0.75em;
+  min-height: calc(var(--u) * 6);
+  color: #8a8070;
+  background: #0f0d0a;
+  border: calc(var(--u) * 0.5) solid #2a241b;
+  cursor: pointer;
+}
+.log-day.future { opacity: 0.25; cursor: default; }
+.log-day.today { border-color: var(--brass); }
+.log-day.on { outline: calc(var(--u) * 0.6) solid #fff; outline-offset: calc(var(--u) * -0.6); }
+.log-day[class*="tier-"] { color: #000; font-weight: bold; }
+.tier-0 { background: #3e5a3a; }
+.tier-1 { background: #5fa05a; }
+.tier-2 { background: #b0a870; }
+.tier-3 { background: #e0b44a; }
+.tier-4 { background: #8fd3ff; }
+.log-info { font-size: 0.8em; min-height: 1.4em; }
+.log-sq { letter-spacing: 1px; }
+.log-legend { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 0.8) calc(var(--u) * 2.5); font-size: 0.68em; opacity: 0.85; }
+.log-legend span { display: flex; align-items: center; gap: calc(var(--u) * 0.8); }
+.log-swatch { display: inline-block; width: calc(var(--u) * 2.5); height: calc(var(--u) * 2.5); }
+.log-bars { display: grid; gap: calc(var(--u) * 0.8); font-size: 0.75em; }
+.log-bar { display: grid; grid-template-columns: 7ch 1fr 4ch; align-items: center; gap: calc(var(--u) * 1.5); }
+.log-track { display: block; height: calc(var(--u) * 3); }
+.log-track .sq { display: block; height: 100%; }
+.log-n { text-align: right; }
+body[data-layout="stack"] .log-day, body[data-layout="side"] .log-day { min-height: 40px; }

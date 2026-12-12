@@ -9,6 +9,7 @@ export interface MenuOptions {
   endlessBest: number;
   onDaily: () => void;
   onEndless: () => void;
+  onLog: () => void;
 }
 
 const fmt = new Intl.NumberFormat('en-US');
@@ -30,8 +31,10 @@ export class Menu {
     daily.addEventListener('click', () => this.pick(o.onDaily));
     endless.addEventListener('click', () => this.pick(o.onEndless));
 
+    const log = el('button', 'btn menu-log', 'Flight log');
+    log.addEventListener('click', () => this.pick(o.onLog));
     const buttons = el('div', 'menu-buttons');
-    buttons.append(daily, endless);
+    buttons.append(daily, endless, log);
     const facts: string[] = [];
     if (o.streak > 0) facts.push(`Streak ${o.streak}`);
     if (o.endlessBest > 0) facts.push(`Endless best ${fmt.format(o.endlessBest)} m`);

@@ -1,5 +1,6 @@
 import type { Answer } from '../puzzles/rounds';
 import { addDays } from './daily';
+import type { Band } from './types';
 
 const PREFIX = 'leghajo:';
 
@@ -79,4 +80,41 @@ export function recordDaily(s: Stats, day: string, altitude: number): Stats {
     played: s.played + 1,
     bestAltitude: Math.max(s.bestAltitude, altitude),
   };
+}
+
+/** One finished daily, kept for the history calendar. */
+export interface DayRecord {
+  altitude: number;
+  bands: Band[];
+}
+
+export type History = Record<string, DayRecord>;
+
+export function loadHistory(): History {
+  const h = read<History>('history');
+  return h && typeof h === 'object' ? h : {};
+}
+
+/** Keep `day`'s result; the first record of a day wins (a replay cannot change it). */
+export function recordHistory(day: string, rec: DayRecord): History {
+  const h = loadHistory();
+  if (!h[day]) {
+    h[day] = rec;
+    write('history', h);
+  }
+  return h;
+}
+
+/** Days with a saved daily in storage, finished or not (for rebuilding history). */
+export function savedDays(): string[] {
+  const days: string[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(`${PREFIX}daily:`)) days.push(k.slice(PREFIX.length + 6));
+    }
+  } catch {
+    // no storage
+  }
+  return days.sort();
 }

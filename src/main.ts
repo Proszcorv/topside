@@ -2,7 +2,9 @@ import './style.css';
 import { addDays, dayNumber, seedFor, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, sinkRate } from './game/state';
-import { clearDaily, loadDaily, loadStats, recordDaily, saveDaily, saveStats } from './game/storage';
+import { clearDaily, loadDaily, loadHistory, loadStats, recordDaily, recordHistory, saveDaily, savedDays, saveStats, type Stats } from './game/storage';
+import { replayDaily } from './game/replay';
+import { StatsPanel } from './ui/stats';
 import type { Band } from './game/types';
 import { ENDLESS_TIME_LIMIT, TIME_LIMIT, type Answer } from './puzzles/rounds';
 import { mulberry32 } from './render/random';
@@ -107,6 +109,7 @@ const hudRound = document.getElementById('hud-round') as HTMLElement;
 const hudLabel = document.getElementById('hud-label') as HTMLElement;
 const card = new RoundCard(ui);
 const end = new EndScreen(ui);
+const flightLog = new StatsPanel(ui);
 const params = new URLSearchParams(location.search);
 /** Dev only: ?day=YYYY-MM-DD plays another day's puzzle. */
 const devDay = import.meta.env.DEV ? params.get('day') : null;
@@ -177,8 +180,23 @@ function startDaily(): void {
       stats = recordDaily(stats, today, game.altitude);
       saveStats(stats);
     }
+    recordHistory(today, { altitude: game.altitude, bands: [...game.bands] });
     hudRound.textContent = 'end';
-    end.daily({ day: dayNumber(today), altitude: game.altitude, bands: game.bands, stats, onEndless: () => backToDock(() => depart(true, startEndless)) });
+    const showEnd = () =>
+      end.daily({
+        day: dayNumber(today),
+        altitude: game.altitude,
+        bands: game.bands,
+        log: replayDaily(today, save.answers).log,
+        stats,
+        streak: liveStreak(stats),
+        onEndless: () => backToDock(() => depart(true, startEndless)),
+        onLog: () => {
+          end.hide();
+          openLog(showEnd);
+        },
+      });
+    showEnd();
   };
   if (game.done) return finish(false);
 
@@ -270,17 +288,51 @@ function startEndless(): void {
 
 const menu = new Menu(ui);
 
+/** The streak counts while today or yesterday was flown. */
+const liveStreak = (stats: Stats): number => (stats.lastDay === today || stats.lastDay === addDays(today, -1) ? stats.streak : 0);
+
+/** Fill the history from dailies saved before it existed (or lost from it). */
+function backfillHistory(): void {
+  const history = loadHistory();
+  for (const day of savedDays()) {
+    if (history[day] || day > today) continue;
+    const save = loadDaily(day);
+    if (save.answers.length < DAILY_ROUNDS) continue;
+    try {
+      const { game } = replayDaily(day, save.answers);
+      if (game.done) recordHistory(day, { altitude: game.altitude, bands: [...game.bands] });
+    } catch {
+      // the data changed since: that day cannot be rebuilt
+    }
+  }
+}
+backfillHistory();
+
+function openLog(back: () => void): void {
+  const stats = loadStats();
+  flightLog.show({
+    today,
+    stats,
+    history: loadHistory(),
+    streak: liveStreak(stats),
+    onBack: () => {
+      flightLog.hide();
+      back();
+    },
+  });
+}
+
 /** The title menu, with the airship moored at the sewer dock. */
 function openMenu(): void {
   wrap.classList.add('at-dock');
   const save = loadDaily(today);
   const stats = loadStats();
   const daily = save.answers.length >= DAILY_ROUNDS ? 'done' : save.answers.length > 0 || save.started >= 0 ? 'going' : 'new';
-  const streakAlive = stats.lastDay === today || stats.lastDay === addDays(today, -1);
   menu.show({
     day: dayNumber(today),
     daily,
-    streak: streakAlive ? stats.streak : 0,
+    streak: liveStreak(stats),
+    onLog: () => openLog(openMenu),
     endlessBest: stats.endlessBest,
     onDaily: () => depart(daily === 'new', startDaily),
     onEndless: () => depart(true, startEndless),
