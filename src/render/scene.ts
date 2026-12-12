@@ -94,8 +94,8 @@ export class Scene {
   }
 
   /** Change the logical width (the height stays 180). */
-  resize(width: number): void {
-    setViewWidth(width);
+  resize(width: number, shipAt?: number): void {
+    setViewWidth(width, shipAt);
     const c = this.ctx.canvas;
     if (c.width !== W) c.width = W;
     if (c.height !== H) c.height = H;

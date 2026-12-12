@@ -94,7 +94,7 @@ reference/prototype.html
   6. GitHub Pages deploy.
 - Új függőség vagy nagyobb tervezési döntés előtt kérdezz.
 - Titkos kulcs, token vagy jelszó **soha** ne kerüljön a kódba (ehhez a projekthez nem is kell ilyen).
-- Elsőként asztali (fekvő) nézetre készül. A mobilos nézet egy későbbi, második opció (akkor: 360 px széles kijelző, 44 px-es érintési célok).
+- Elsőként asztali (fekvő) nézetre készült, de reszponzív: nagy képernyőn a kártya a játéktéren van, kis képernyőn (`fit()` a `main.ts`-ben) a UI kikerül a játéktér alá (álló telefon) vagy mellé (fekvő telefon), olvasható méretben és 44 px-es érintési célokkal. A db.html mobilon rögzített név-oszloppal és teljes képernyős adatlappal működik.
 
 ## A dokumentum státusza
 Ez a leírás kiindulópont, nem kőbe vésett. Ha valamire jobb ötlet van, szólj, és megbeszéljük.

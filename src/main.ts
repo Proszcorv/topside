@@ -16,14 +16,31 @@ import { H, MAX_W, MIN_W, SHIP_X, W, ZONE } from './render/world';
 const wrap = document.getElementById('wrap') as HTMLDivElement;
 const canvas = document.getElementById('scene') as HTMLCanvasElement;
 const hudAlt = document.getElementById('hud-alt') as HTMLElement;
+const ui = document.getElementById('ui') as HTMLDivElement;
 
 /** Room kept under the stage for the dev panel. */
 const DEV_PANEL_H = import.meta.env.DEV ? 96 : 0;
 
 /**
- * Fill the window: the stage is always 180 logical pixels tall and as wide
- * as the window's shape allows (320-480), so 16:9 and wider screens have no
- * bars. Only very wide or tall windows keep a border.
+ * The UI's own pixel unit (CSS px per "--u") when it leaves the stage on a
+ * small screen: card text is 4.2 units, so this gives 16 px text (16 px
+ * also keeps phones from zooming into the input).
+ */
+const COMPACT_UNIT = 3.8;
+/** Beside the stage on a short landscape screen the UI is a little denser (about 14 px text). */
+const SIDE_UNIT = 3.3;
+/** Below this stage scale the card on the stage would be too small to read. */
+const MIN_OVERLAY_SCALE = 3.1;
+/** Width of the UI column beside the stage on a landscape phone. */
+const sidePanel = (availW: number) => Math.round(Math.min(400, Math.max(300, availW * 0.45)));
+
+type Layout = 'overlay' | 'stack' | 'side';
+
+/**
+ * Fill the window. Large screens: the stage is 180 logical pixels tall and
+ * as wide as the window allows (320-480), with the card on the stage. Small
+ * screens ("compact"): the UI moves out of the stage with readable sizes,
+ * below the stage in portrait ("stack") or beside it in landscape ("side").
  */
 function fit(): void {
   const availW = window.innerWidth;
@@ -34,11 +51,36 @@ function fit(): void {
     scale = availW / MIN_W;
     w = MIN_W;
   }
-  scene.resize(Math.min(MAX_W, Math.floor(w)));
+  let layout: Layout = 'overlay';
+  if (scale < MIN_OVERLAY_SCALE) {
+    if (availW >= availH * 1.25) {
+      layout = 'side';
+      // the dev panel is hidden here, so the stage may use the full height
+      const stageW = availW - sidePanel(availW);
+      scale = Math.min(window.innerHeight / H, stageW / MIN_W);
+      w = stageW / scale;
+    } else {
+      layout = 'stack';
+      // the stage takes the full width, and at most about 45% of the height
+      w = Math.max(MIN_W, Math.min(MAX_W, (availW / (availH * 0.45)) * H));
+      scale = availW / w;
+    }
+  }
+  scene.resize(Math.min(MAX_W, Math.floor(w)), layout === 'overlay' ? 0.375 : 0.5);
   wrap.style.width = `${Math.round(W * scale)}px`;
   wrap.style.height = `${Math.round(H * scale)}px`;
   wrap.style.setProperty('--px', `${scale}px`);
   wrap.style.setProperty('--ship-x', String(SHIP_X));
+
+  document.body.dataset.layout = layout;
+  ui.style.setProperty('--u', `${layout === 'overlay' ? scale : layout === 'side' ? SIDE_UNIT : COMPACT_UNIT}px`);
+  if (layout === 'overlay') {
+    ui.style.width = '';
+    if (ui.parentElement !== wrap) wrap.appendChild(ui);
+  } else {
+    ui.style.width = layout === 'side' ? `${sidePanel(availW)}px` : '';
+    if (ui.parentElement !== document.body) wrap.after(ui);
+  }
 }
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,8 +105,8 @@ window.addEventListener('resize', fit);
 
 const hudRound = document.getElementById('hud-round') as HTMLElement;
 const hudLabel = document.getElementById('hud-label') as HTMLElement;
-const card = new RoundCard(wrap);
-const end = new EndScreen(wrap);
+const card = new RoundCard(ui);
+const end = new EndScreen(ui);
 const params = new URLSearchParams(location.search);
 /** Dev only: ?day=YYYY-MM-DD plays another day's puzzle. */
 const devDay = import.meta.env.DEV ? params.get('day') : null;
@@ -226,7 +268,7 @@ function startEndless(): void {
 
 // ---------------------------------------------------------------- the dock
 
-const menu = new Menu(wrap);
+const menu = new Menu(ui);
 
 /** The title menu, with the airship moored at the sewer dock. */
 function openMenu(): void {

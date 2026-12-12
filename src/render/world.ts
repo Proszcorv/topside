@@ -12,11 +12,14 @@ export let W = MIN_W;
 /** Screen position of the ship's center; the camera follows this point. */
 export let SHIP_X = 120;
 
-/** Set the logical width (clamped); call before drawing the next frame. */
-export function setViewWidth(w: number): void {
+/**
+ * Set the logical width (clamped); call before drawing the next frame.
+ * `shipAt` is the ship's place across the stage: 3/8 when the card sits on
+ * the stage to its right, the middle when the card is beside or below it.
+ */
+export function setViewWidth(w: number, shipAt = 0.375): void {
   W = Math.round(Math.max(MIN_W, Math.min(MAX_W, w)));
-  // the ship keeps 3/8 of the way across; the card has the rest
-  SHIP_X = Math.round(W * 0.375);
+  SHIP_X = Math.round(W * shipAt);
 }
 export const SHIP_Y = 100;
 
