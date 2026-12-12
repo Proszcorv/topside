@@ -147,10 +147,16 @@ export class RoundCard {
     input.spellcheck = false;
     box.append(input);
 
+    // what the box holds when the time runs out counts as the answer
+    let typed: () => Answer = () => null;
     if (round.kind === 'name') {
       r.append(head, el('p', 'card-q', t.question), el('div', 'card-target', t.format(round.target)), box);
-      this.nameInput(round.template.pool === 'champion' ? champIndex : itemIndex, input, box, t.question, (id) => finish({ id }));
+      const current = this.nameInput(round.template.pool === 'champion' ? champIndex : itemIndex, input, box, t.question, (id) => finish({ id }));
       input.placeholder = t.pool === 'champion' ? 'Champion name…' : 'Item name…';
+      typed = () => {
+        const id = current();
+        return id ? { id } : null;
+      };
     } else {
       r.append(head, el('div', 'card-target subject', round.subject.name), el('p', 'card-q', t.ask(round.subject.name)), box);
       input.inputMode = 'numeric';
@@ -158,6 +164,10 @@ export class RoundCard {
       input.setAttribute('aria-label', t.ask(round.subject.name));
       if (t.unit) box.append(el('span', 'card-unit', t.unit));
       box.classList.add('number');
+      typed = () => {
+        const v = parseNumber(input.value);
+        return v === null ? null : { value: v };
+      };
       input.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter') return;
         e.preventDefault();
@@ -175,13 +185,18 @@ export class RoundCard {
     if (seconds !== null) {
       this.gauge = new Gauge();
       head.prepend(this.gauge.root);
-      this.gauge.start(seconds, () => finish(null));
+      this.gauge.start(seconds, () => finish(typed()));
     }
     input.focus();
   }
 
-  /** Autocomplete over champion or item names. */
-  private nameInput(index: NameIndex<Searchable>, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void): void {
+  /**
+   * Autocomplete over champion or item names. Returns what Enter would pick
+   * right now (the highlighted suggestion or an exact name), or null.
+   */
+  private nameInput(
+    index: NameIndex<Searchable>, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void,
+  ): () => string | null {
     const list = el('ul', 'suggest');
     list.id = 'suggest-list';
     list.setAttribute('role', 'listbox');
@@ -243,6 +258,10 @@ export class RoundCard {
         render();
       }
     });
+    return () => {
+      if (!input.value.trim()) return null;
+      return (hits[active] ?? index.exact(input.value))?.id ?? null;
+    };
   }
 
   /** Show how the answer did; `onNext` continues. */

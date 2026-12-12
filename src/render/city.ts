@@ -141,8 +141,9 @@ export class City {
   /** Everything in the ship's own layer, behind the ship. Chimney tops are reported to `vent`. */
   drawNear(ctx: CanvasRenderingContext2D, cam: Cam, t: number, vent: Vent): void {
     this.drawSludge(ctx, cam, t);
-    for (const p of this.piers.items) this.drawPier(ctx, p, cam);
     this.drawLayer(ctx, this.near, cam, t, vent);
+    // the vault in front of the buildings' feet: Zaun stands on its roof
+    for (const p of this.piers.items) this.drawPier(ctx, p, cam);
   }
 
   private drawLayer(ctx: CanvasRenderingContext2D, l: Layer, cam: Cam, t: number, vent?: Vent): void {
@@ -431,10 +432,13 @@ export class City {
     const ax = x + p.w;
     for (let i = 0; i < p.gap; i++) {
       const u = (i / p.gap) * 2 - 1;
-      const d = 6 + 30 * u * u;
+      const d = 10 + 28 * u * u;
       px(ctx, ax + i, top, 1, d, brick);
       px(ctx, ax + i, top + d, 1, 1, hi);
     }
+    // Zaun's street on the vault roof
+    px(ctx, x, top - 1, p.w + p.gap, 3, mortar);
+    px(ctx, x, top - 1, p.w + p.gap, 1, hi);
     if (p.pipe) {
       px(ctx, x + p.w - 5, top, 3, bottom - top, css(PAL.pipe));
       px(ctx, x + p.w - 5, top, 1, bottom - top, css(PAL.pipeHi));

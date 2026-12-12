@@ -68,6 +68,9 @@ const BPM = 112;
 const STEP = 60 / BPM / 2; // eighth notes
 const STEPS_PER_BAR = 8;
 
+/** Background music level, kept well under the effects. */
+const MUSIC_LEVEL = 0.14;
+
 export class Sound {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
@@ -289,7 +292,7 @@ export class Sound {
 
   private startMusic(): void {
     if (!this.ctx || this.timer) return;
-    this.musicBus.gain.setTargetAtTime(0.26, this.ctx.currentTime, 0.6);
+    this.musicBus.gain.setTargetAtTime(MUSIC_LEVEL, this.ctx.currentTime, 0.6);
     this.nextTime = this.ctx.currentTime + 0.1;
     this.timer = window.setInterval(() => this.schedule(), 50);
   }
