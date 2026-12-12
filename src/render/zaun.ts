@@ -1,10 +1,13 @@
 import { px, screenX, screenY, type Cam } from './draw';
 import { mulberry32, range } from './random';
 import { archWindow, disc, dome, girderBridge, line, mansard, onion, ring } from './shapes';
-import { H, W, ZONE } from './world';
+import { H, PX_PER_M, W, ZONE } from './world';
 
 export type ZaunKind = 'tenement' | 'bulb' | 'stack' | 'clock';
 type LinkKind = 'girder' | 'pipe' | 'cable';
+
+/** Tallest factory chimney, in widths of the factory. */
+const STACK_CHIMNEY = 1.6;
 
 /** A Zaun building. x/w/gap are in pixels of its own layer; altitudes in meters. */
 export interface ZaunBuilding {
@@ -91,10 +94,41 @@ export function drawZaun(
     case 'clock': drawClockTower(ctx, r, sx, sw, top, bottom, p, t); break;
   }
 
-  if (b.link) {
-    const y = screenY(b.link.alt, cam, f);
-    if (y > -10 && y < 190) drawLink(ctx, b.link.kind, sx + sw, sx + sw + gap, y, p, t, b.seed, f);
+}
+
+/**
+ * Highest altitude (m) where a building's body is solid all the way across
+ * its middle: below roofs, crowns, glass bulbs and chimneys.
+ */
+function solidTop(b: ZaunBuilding): number {
+  switch (b.kind) {
+    case 'tenement': return b.a1 - 30;
+    case 'bulb': return b.a1 - (b.w * 1.05) / PX_PER_M - 15;
+    case 'clock': return b.a1 - (b.w * 0.7) / PX_PER_M - 40;
+    case 'stack': {
+      const frac = range(mulberry32(b.seed), 0.45, 0.6); // the same first draw as drawStack
+      return b.a1 - Math.min((b.a1 - b.a0) * frac, (b.w * STACK_CHIMNEY) / PX_PER_M) - 10;
+    }
   }
+}
+
+/**
+ * The girder, pipe or cable from `b` to the next building. It runs from the
+ * middle of one body to the middle of the other and is drawn before the
+ * buildings, so both ends disappear into walls; it is left out when the
+ * neighbour is too short to hold it.
+ */
+export function drawZaunLink(
+  ctx: CanvasRenderingContext2D, b: ZaunBuilding, next: ZaunBuilding | undefined, cam: Cam, f: number, p: ZaunPalette, t: number,
+): void {
+  if (!b.link || !next) return;
+  const alt = Math.min(b.link.alt, solidTop(b), solidTop(next));
+  if (alt < ZONE.sewerTop + 60) return;
+  const x0 = screenX(b.x + b.w / 2, cam, f);
+  const x1 = screenX(next.x + next.w / 2, cam, f);
+  if (x0 > W + 10 || x1 < -10) return;
+  const y = screenY(alt, cam, f);
+  if (y > -10 && y < H + 10) drawLink(ctx, b.link.kind, x0, x1, y, p, t, b.seed, f);
 }
 
 // ------------------------------------------------------------------ pieces
@@ -188,7 +222,9 @@ function drawTenement(
     }
     // next storey: shift and resize irregularly (Zaun grows top-heavy and crooked)
     y1 = y0 - rh;
-    cx += shift;
+    // crooked, but the middle of every storey stays over the middle of the
+    // building, so links that end there are always inside a wall
+    cx = Math.max(x + w / 2 - 4, Math.min(x + w / 2 + 4, cx + shift));
     tw = Math.max(14, Math.min(w + 8, tw + grow));
   }
   // chimney pots on the roof
@@ -254,7 +290,8 @@ function drawStack(
   ctx: CanvasRenderingContext2D, r: () => number, x: number, w: number, top: number, bottom: number,
   p: ZaunPalette, t: number, vent?: Vent,
 ): void {
-  const baseTop = top + (bottom - top) * range(r, 0.45, 0.6);
+  // chimneys stand on the factory roof and are at most a few times its width
+  const baseTop = top + Math.min((bottom - top) * range(r, 0.45, 0.6), w * STACK_CHIMNEY);
   px(ctx, x, baseTop, w, bottom - baseTop, p.body);
   px(ctx, x + w - 1, baseTop, 1, bottom - baseTop, p.bodyHi);
   // saw-tooth factory roof

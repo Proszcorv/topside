@@ -1,6 +1,6 @@
 import { px, screenX, screenY, type Cam } from './draw';
 import { mulberry32, range } from './random';
-import { H, W } from './world';
+import { H, PX_PER_M, W } from './world';
 import { arcadeBridge, archWindow, disc, ellipse, gable, hrow, line, ring } from './shapes';
 
 export type PilKind = 'townhouse' | 'hall' | 'tower' | 'spire';
@@ -97,22 +97,40 @@ export function drawPiltover(ctx: CanvasRenderingContext2D, b: PilBuilding, cam:
     case 'spire': drawSpire(ctx, r, sx, sw, top, bottom, p, t); break;
   }
 
-  if (b.link) {
-    const y = screenY(b.link.alt, cam, f);
-    if (y > -10 && y < 190 && gap > 3) {
-      if (b.link.kind === 'arcade') {
-        arcadeBridge(ctx, sx + sw, sx + sw + gap, y, Math.max(4, Math.round(10 * f)), p.stone, p.stoneLo, p.gold);
-      } else if (p.detail) {
-        // festive bunting strung across the street
-        const sag = Math.min(6, gap * 0.15);
-        for (let i = 0; i < gap; i++) {
-          const yy = y + sag * (1 - ((i - gap / 2) / (gap / 2)) ** 2);
-          px(ctx, sx + sw + i, yy, 1, 1, p.stoneLo);
-          if (i % 4 === 1) {
-            px(ctx, sx + sw + i, yy + 1, 3, 1, i % 8 === 1 ? p.banner : p.gold);
-            px(ctx, sx + sw + i + 1, yy + 2, 1, 1, i % 8 === 1 ? p.banner : p.gold);
-          }
-        }
+}
+
+/** Altitude (m) where the building's walls end and its roof begins. */
+function wallTop(b: PilBuilding): number {
+  const k = b.kind === 'townhouse' ? 0.6 : b.kind === 'hall' ? 0.32 : b.kind === 'tower' ? 0.9 : 2.4;
+  return b.a1 - (b.w * k) / PX_PER_M - 8;
+}
+
+/**
+ * The arcade or bunting from `b` to the next building, wall to wall, only as
+ * high as the shorter wall reaches; drawn before the buildings.
+ */
+export function drawPilLink(
+  ctx: CanvasRenderingContext2D, b: PilBuilding, next: PilBuilding | undefined, cam: Cam, f: number, p: PilPalette,
+): void {
+  if (!b.link || !next) return;
+  const alt = Math.min(b.link.alt, wallTop(b), wallTop(next));
+  if (alt < b.a0 + 25) return;
+  const x0 = screenX(b.x + b.w - 2, cam, f);
+  const x1 = screenX(next.x + 2, cam, f);
+  const gap = x1 - x0;
+  if (x0 > W + 10 || x1 < -10 || gap < 3) return;
+  const y = screenY(alt, cam, f);
+  if (y < -10 || y > H + 10) return;
+  if (b.link.kind === 'arcade') {
+    arcadeBridge(ctx, x0, x1, y, Math.max(4, Math.round(10 * f)), p.stone, p.stoneLo, p.gold);
+  } else if (p.detail) {
+    const sag = Math.min(6, gap * 0.15);
+    for (let i = 0; i < gap; i++) {
+      const yy = y + sag * (1 - ((i - gap / 2) / (gap / 2)) ** 2);
+      px(ctx, x0 + i, yy, 1, 1, p.stoneLo);
+      if (i % 4 === 1) {
+        px(ctx, x0 + i, yy + 1, 3, 1, i % 8 === 1 ? p.banner : p.gold);
+        px(ctx, x0 + i + 1, yy + 2, 1, 1, i % 8 === 1 ? p.banner : p.gold);
       }
     }
   }
