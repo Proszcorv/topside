@@ -1,4 +1,4 @@
-import { GAME_NAME } from '../game/name';
+import { GAME_NAME, LEGAL, TAGLINE } from '../game/name';
 import { dataLink, el } from './dom';
 
 export interface MenuOptions {
@@ -50,11 +50,12 @@ export class Menu {
 
     this.root.replaceChildren(
       el('h1', 'menu-title', GAME_NAME.toUpperCase()),
-      el('p', 'menu-sub', 'From the sewers of Zaun to the stars above Piltover.'),
-      el('p', 'menu-how', 'Seven League questions a day. The closer your answer, the higher your airship climbs.'),
+      el('p', 'menu-sub', TAGLINE),
+      el('p', 'menu-how', 'Fly from the smog of Zaun up topside to Piltover and the stars. Seven questions a day: the closer your answer, the higher your airship climbs.'),
       buttons,
       el('p', 'menu-facts', facts.join(' · ')),
       dataLink('Browse champions, items and skins'),
+      el('p', 'menu-legal', LEGAL),
     );
     this.root.hidden = false;
     daily.focus();

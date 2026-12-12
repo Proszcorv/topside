@@ -6,6 +6,7 @@
 import './db.css';
 import { champions, items, lore, meta, type Champion, type Item } from '../data';
 import { normalize } from '../game/search';
+import { LEGAL } from '../game/name';
 import { CATEGORY_BLOCK } from '../game/state';
 import { canName, CATEGORIES, CLOSEST_TEMPLATES, scaleOf, valuesOf } from '../puzzles/templates';
 import { el } from '../ui/dom';
@@ -128,7 +129,7 @@ const detail = $<HTMLElement>('detail');
 $('meta').textContent = `Patch ${meta.patch} · updated ${meta.fetchedAt} · ${champions.length} champions, ${items.length} items`;
 $('sources').innerHTML = `Sources: <a href="https://developer.riotgames.com/docs/lol#data-dragon" target="_blank" rel="noreferrer">Riot Data Dragon</a> (stats, prices, skins),
   <a href="https://wiki.leagueoflegends.com/" target="_blank" rel="noreferrer">League of Legends Wiki</a> (release dates, BE/RP, skin data; CC BY-SA 3.0),
-  <a href="https://universe.leagueoflegends.com/" target="_blank" rel="noreferrer">Riot Universe</a> (regions), community charts and the official Arcane account (height, age). Smog to Stars isn't endorsed by Riot Games.`;
+  <a href="https://universe.leagueoflegends.com/" target="_blank" rel="noreferrer">Riot Universe</a> (regions), community charts and the official Arcane account (height, age). ${LEGAL}`;
 
 const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, 'en'));
 

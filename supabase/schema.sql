@@ -1,4 +1,4 @@
--- Smog to Stars: online results (daily comparison, endless leaderboard).
+-- Topside: online results (daily comparison, endless leaderboard).
 -- Run once in the Supabase SQL editor (Dashboard → SQL Editor → New query).
 -- Safe to run again: everything is "create or replace" / "if not exists".
 --
