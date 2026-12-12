@@ -269,8 +269,11 @@ function startDaily(): void {
 function startEndless(): void {
   end.hide();
   hudLabel.textContent = 'endless';
-  const game = new Game(mulberry32(Math.floor(Math.random() * 2 ** 31)), { total: Infinity, startAltitude: ENDLESS_START });
-  scene.setTarget(ENDLESS_START, 0.7);
+  // dev only: ?endlessAlt=1900 starts the run high up (to watch the fall)
+  const devStart = import.meta.env.DEV ? Number(params.get('endlessAlt')) : NaN;
+  const start = devStart > 0 ? devStart : ENDLESS_START;
+  const game = new Game(mulberry32(Math.floor(Math.random() * 2 ** 31)), { total: Infinity, startAltitude: start });
+  scene.setTarget(start, 0.7);
   let t0 = 0;
   let last = 0;
   let raf = 0;

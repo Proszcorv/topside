@@ -1,5 +1,5 @@
 import { css } from './color';
-import { px, screenX, screenY, wrap, type Cam } from './draw';
+import { camCol, px, screenX, screenY, wrap, type Cam } from './draw';
 import { PIL_NEAR, drawPiltover, makePiltover, pilSilhouette, type PilBuilding, type PilPalette } from './piltover';
 import { mulberry32, range } from './random';
 import { line } from './shapes';
@@ -144,7 +144,7 @@ export class City {
     const step = 230 * f;
     const fw = Math.max(2, Math.round(8 * f));
     if (yBot < H && f > FAR_F) {
-      for (let x = wrap(40 - cam.x * f, step) - step; x < W + step; x += step) {
+      for (let x = wrap(40 - camCol(cam, f), step) - step; x < W + step; x += step) {
         for (let y = Math.max(0, Math.round(yBot)); y < fallEnd; y++) {
           const k = (y - yBot) / Math.max(1, fallEnd - yBot);
           const a = 0.85 * (1 - k) ** 0.6;
@@ -168,7 +168,7 @@ export class City {
     px(ctx, 0, yTop, W, th, s.body);
     const ribStep = 32 * f;
     const ribW = Math.max(2, Math.round(7 * f));
-    for (let x = wrap(-cam.x * f, ribStep) - ribStep; x < W; x += ribStep) {
+    for (let x = wrap(-camCol(cam, f), ribStep) - ribStep; x < W; x += ribStep) {
       px(ctx, x, yTop, ribW, th, s.rib);
       if (s.detail) {
         // stacked chevrons on every rib
@@ -179,12 +179,12 @@ export class City {
       }
     }
     // outlets where the falls start
-    for (let x = wrap(40 - cam.x * f, step) - step; x < W + step; x += step) {
+    for (let x = wrap(40 - camCol(cam, f), step) - step; x < W + step; x += step) {
       px(ctx, x - 2, yBot - Math.max(3, 8 * f), fw + 4, Math.max(3, 8 * f), s.dark);
     }
     // corbelled underside
     for (let sx = 0; sx < W; sx++) {
-      const u = wrap(sx + cam.x * f, ribStep) / (ribStep / 2) - 1;
+      const u = wrap(sx + camCol(cam, f), ribStep) / (ribStep / 2) - 1;
       const d = Math.max(1, (2 + 5 * u * u) * f * 1.5);
       px(ctx, sx, yBot, 1, d, s.body);
     }
@@ -214,7 +214,7 @@ export class City {
     px(ctx, 0, y0, W, H - y0, '#16121f');
     const mortar = '#0f0c16';
     const rowH = 4;
-    const ox = wrap(-cam.x * BACKWALL_F, 16);
+    const ox = wrap(-camCol(cam, BACKWALL_F), 16);
     for (let y = top + rowH, row = 0; y < H; y += rowH, row++) {
       if (y < 0) continue;
       px(ctx, 0, y, W, 1, mortar);
@@ -237,7 +237,7 @@ export class City {
       if (y < -4 || y > H) continue;
       px(ctx, 0, y, W, 3, css(PAL.pipe));
       px(ctx, 0, y, W, 1, css(PAL.pipeHi));
-      for (let x = wrap(-cam.x * BACKWALL_F, 48); x < W; x += 48) px(ctx, x, y - 1, 2, 5, css(PAL.pipeHi));
+      for (let x = wrap(-camCol(cam, BACKWALL_F), 48); x < W; x += 48) px(ctx, x, y - 1, 2, 5, css(PAL.pipeHi));
     }
     if (top >= 0) px(ctx, 0, top, W, 2, css(PAL.sewerBrickHi));
   }

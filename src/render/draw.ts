@@ -28,9 +28,16 @@ export function screenY(alt: number, cam: Cam, f = 1): number {
   return SHIP_Y - alt * PX_PER_M * f + camRow(cam, f);
 }
 
+/**
+ * The camera's horizontal offset for layer `f`, snapped once per layer like
+ * `camRow`: otherwise each piece of a slow (far) layer rounded on its own
+ * frame while the ship flies forward, and buildings wobbled in place.
+ */
+export const camCol = (cam: Cam, f: number): number => Math.round(cam.x * f);
+
 /** World x (layer pixels) to screen column for layer `f`. */
 export function screenX(x: number, cam: Cam, f = 1): number {
-  return SHIP_X + (x - cam.x) * f;
+  return SHIP_X + x * f - camCol(cam, f);
 }
 
 /**
