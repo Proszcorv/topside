@@ -18,7 +18,7 @@ A reference/prototype.html egy korai demó: a hajó animációi és a pixeles te
 ## Tech stack
 - **Vite + TypeScript**, framework nélkül (vanilla DOM + `<canvas>`). Csak akkor vezess be bármit, ha tényleg szükség van rá.
 - A játéktér HTML canvas, **320×180 logikai felbontásban** (16:9, fekvő), pixeles skálázással (`image-rendering: pixelated`, `imageSmoothingEnabled = false`). A UI (kártya, input, gombok) HTML overlay.
-- Hosting: **GitHub Pages**, GitHub Actions deployjal. Tisztán statikus oldal, backend nincs.
+- Hosting: **GitHub Pages**, GitHub Actions deployjal. A játék statikus; az online eredmények (napi %-os összevetés, endless toplista) **Supabase**-en futnak, npm-függőség nélkül, `fetch`-csel a REST API-n (`src/online/`). A séma, az RLS és a szerveroldali ellenőrzés a `supabase/schema.sql`-ben van. A böngészőben csak a publikus (publishable/anon) kulcs lehet (`src/online/config.ts`). Ha nincs beállítva, az online részek elrejtőznek, és a játék offline is teljes.
 - Tesztek: **Vitest** a játéklogikára (pontozás, napi seed, feladvány-generálás).
 - Csomagkezelő: npm.
 
@@ -47,8 +47,10 @@ A reference/prototype.html egy korai demó: a hajó animációi és a pixeles te
 - **Módok:**
   - **Daily:** a napi 7 kör, megosztással és streakkel.
   - **Endless:** végtelen, gyors tempójú játék véletlen körökkel. A hajó a kikötőből lassan felszáll Zaunba (400 m). Az első válasz után **folyamatosan süllyed**, és minden válasszal egyre gyorsabban (`SINK` a `state.ts`-ben). Rövidebb időkorlát van (10 / 7 mp, `ENDLESS_TIME_LIMIT`), a lejárt idő `miss`-nek számít. Nincs Next gomb: a kérdések azonnal jönnek egymás után, a kártya tetején egy sor mutatja az előző válasz eredményét. Ha a hajó leér az aljára, a motor leáll, és a hajó elsüllyed a csatornában. A pontszám az, hogy **meddig bírtad** (idő), mellette a válaszok száma és a legmagasabb pont. Csak rekordot tárol, nincs megosztás és streak.
-- **Vége-képernyő:** végső magasság és rang („Out of the smog”, „Above Piltover”, „To the stars”), valamint **Copy** gombbal másolható, emoji/négyzetes eredménysor a megosztáshoz (Wordle/Plain-stílusban, spoiler nélkül).
-- **localStorage:** a napi állapot (hogy visszatöltésnél ne lehessen újrajátszani), a sorozat (streak) és az endless rekord. Mindezt try/catch-be csomagolva, mert a localStorage hiányozhat.
+- **Vége-képernyő:** végső magasság és rang („Out of the smog”, „Above Piltover”, „To the stars”), valamint **Copy** gombbal másolható, emoji/négyzetes eredménysor a megosztáshoz (Wordle/Plain-stílusban, spoiler nélkül). Mellette kiemelések (legjobb kör, leghosszabb combo, mennyi hiányzik a következő rangig), lenyitható körönkénti bontás, és online módban az, hogy a nap többi játékosának hány %-ánál voltál jobb. Endlessnél helyezés és toplista (heti / minden idők, választható névvel).
+- **Flight log:** a menüből és a vége-képernyőről nyílik. Streak, hathetes naptár a rang színeivel (kattintható napokkal), az összes válasz sávonkénti eloszlása és az endless rekord.
+- **localStorage:** a napi állapot (hogy visszatöltésnél ne lehessen újrajátszani), a napi előzmények (`history`; a régebbi mentésekből a seed visszajátszásával pótolva), a sorozat (streak), az endless rekord, a hangbeállítás és a toplistás azonosító/név. Mindezt try/catch-be csomagolva, mert a localStorage hiányozhat.
+- **Hang:** minden hang Web Audio API-val szintetizált (`src/audio/sound.ts`), hangfájl nincs. Sávonként más jingle van, miss-nél köhögő motor, az utolsó másodpercekben ketyegés, induláskor gőzsíp, endlessnél süllyedés. A háttérzene generatív loop, amely a magassággal mollból (Zaun) dúrba (Piltover) vált. A zene és az effektek külön némíthatók.
 
 ## Grafika és animáció
 - A hajó sprite-jai: `assets/ship_right_px.png`, `assets/ship_left_px.png` (pixeles, alapértelmezett), és a részletes `assets/ship_right.png`, `assets/ship_left.png`. Átlátszó PNG-k, a felhasználó saját Gemini-generált hajója. Ezek az eredeti forrásfájlok, maradnak az `assets/`-ban. A játékban a hajó a jelenet stílusához igazítva jelenik meg (kicsinyítve, a játék palettájára kvantálva), és a stílus kedvéért át is alakítható.

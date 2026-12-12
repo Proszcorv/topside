@@ -10,6 +10,8 @@ export interface MenuOptions {
   onDaily: () => void;
   onEndless: () => void;
   onLog: () => void;
+  /** Only when the online leaderboard is configured. */
+  onBoard?: () => void;
 }
 
 const fmt = new Intl.NumberFormat('en-US');
@@ -35,6 +37,13 @@ export class Menu {
     log.addEventListener('click', () => this.pick(o.onLog));
     const buttons = el('div', 'menu-buttons');
     buttons.append(daily, endless, log);
+    if (o.onBoard) {
+      const board = el('button', 'btn menu-log', 'Leaderboard');
+      board.addEventListener('click', () => this.pick(o.onBoard!));
+      buttons.append(board);
+      log.classList.add('half');
+      board.classList.add('half');
+    }
     const facts: string[] = [];
     if (o.streak > 0) facts.push(`Streak ${o.streak}`);
     if (o.endlessBest > 0) facts.push(`Endless best ${fmt.format(o.endlessBest)} m`);

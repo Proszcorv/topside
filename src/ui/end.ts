@@ -122,7 +122,7 @@ export class EndScreen {
     copyBtn.focus();
   }
 
-  endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onDaily: () => void }): void {
+  endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onDaily: () => void; onBoard?: () => void }): void {
     const r = this.open();
     const head = el('div', 'card-head');
     head.append(el('span', '', 'Endless mode'), el('span', 'card-title', plural(opts.answers, 'answer')));
@@ -131,7 +131,14 @@ export class EndScreen {
     const daily = el('button', 'btn', 'Daily result');
     daily.addEventListener('click', opts.onDaily, { once: true });
     const row = el('div', 'end-actions');
-    row.append(daily, again);
+    row.append(daily);
+    if (opts.onBoard) {
+      const board = el('button', 'btn', 'Leaderboard');
+      board.addEventListener('click', opts.onBoard, { once: true });
+      row.append(board);
+    }
+    row.append(again);
+    this.compare = el('p', 'end-compare');
     r.append(
       head,
       el('div', 'end-rank', 'Your airship sank into the sewer!'),
@@ -139,6 +146,7 @@ export class EndScreen {
       el('div', 'card-target', clock(opts.seconds)),
       el('p', 'card-line', `${plural(opts.answers, 'answer')} · highest point ${num.format(opts.peak)} m`),
       el('p', 'card-note', opts.newBest ? 'New record!' : `Record: ${clock(opts.bestSeconds)}`),
+      this.compare,
       dataLink('Check the answers in the data'),
       row,
     );

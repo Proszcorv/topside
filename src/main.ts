@@ -6,6 +6,8 @@ import { clearDaily, loadDaily, loadHistory, loadStats, recordDaily, recordHisto
 import { replayDaily } from './game/replay';
 import { StatsPanel } from './ui/stats';
 import { sound } from './audio/sound';
+import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless } from './online/api';
+import { LeaderboardPanel } from './ui/leaderboard';
 import type { Band } from './game/types';
 import { ENDLESS_TIME_LIMIT, TIME_LIMIT, type Answer } from './puzzles/rounds';
 import { mulberry32 } from './render/random';
@@ -136,6 +138,8 @@ const hudLabel = document.getElementById('hud-label') as HTMLElement;
 const card = new RoundCard(ui);
 const end = new EndScreen(ui);
 const flightLog = new StatsPanel(ui);
+const board = new LeaderboardPanel(ui);
+const fmtNum = new Intl.NumberFormat('en-US');
 const params = new URLSearchParams(location.search);
 /** Dev only: ?day=YYYY-MM-DD plays another day's puzzle. */
 const devDay = import.meta.env.DEV ? params.get('day') : null;
@@ -209,7 +213,8 @@ function startDaily(): void {
     }
     recordHistory(today, { altitude: game.altitude, bands: [...game.bands] });
     hudRound.textContent = 'end';
-    const showEnd = () =>
+    let compareText = '';
+    const showEnd = () => {
       end.daily({
         day: dayNumber(today),
         altitude: game.altitude,
@@ -223,7 +228,22 @@ function startDaily(): void {
           openLog(showEnd);
         },
       });
+      end.setCompare(compareText);
+    };
     showEnd();
+    if (online) {
+      const altitude = game.altitude;
+      void sendDaily(today, game.bands)
+        .then(() => compareDaily(today, altitude))
+        .then((c) => {
+          if (!c || c.players < 1) return;
+          compareText =
+            c.players === 1
+              ? 'You are the first flyer today!'
+              : `Better than ${betterThan(c)}% of ${fmtNum.format(c.players)} flyers today (average ${fmtNum.format(c.average)} m)`;
+          end.setCompare(compareText);
+        });
+    }
   };
   if (game.done) return finish(false);
 
@@ -276,16 +296,36 @@ function startEndless(): void {
     const stats = loadStats();
     const newBest = seconds > stats.endlessBestTime;
     saveStats({ ...stats, endlessBest: Math.max(stats.endlessBest, game.peak), endlessBestTime: Math.max(stats.endlessBestTime, seconds) });
+    // send the run while the ship sinks; the comparison shows when it is back
+    const compared =
+      online && game.bands.length > 0
+        ? sendEndless({ seconds, answers: game.bands.length, peak: game.peak }).then(() => compareEndless(seconds))
+        : Promise.resolve(null);
     setTimeout(() => {
-      end.endless({
-        seconds,
-        answers: game.bands.length,
-        peak: game.peak,
-        bestSeconds: Math.max(stats.endlessBestTime, seconds),
-        newBest,
-        onAgain: () => backToDock(() => depart(true, startEndless)),
-        onDaily: () => backToDock(openMenu),
-      });
+      const showEnd = (): void => {
+        end.endless({
+          seconds,
+          answers: game.bands.length,
+          peak: game.peak,
+          bestSeconds: Math.max(stats.endlessBestTime, seconds),
+          newBest,
+          onAgain: () => backToDock(() => depart(true, startEndless)),
+          onDaily: () => backToDock(openMenu),
+          onBoard: online
+            ? () => {
+                end.hide();
+                board.show(() => {
+                  board.hide();
+                  showEnd();
+                });
+              }
+            : undefined,
+        });
+        void compared.then((c) => {
+          if (c && c.players > 0) end.setCompare(`#${fmtNum.format(c.rank)} of ${fmtNum.format(c.players)} flyers · better than ${betterThan(c)}%`);
+        });
+      };
+      showEnd();
     }, reducedMotion ? 800 : 3200);
   };
 
@@ -362,6 +402,13 @@ function openMenu(): void {
     daily,
     streak: liveStreak(stats),
     onLog: () => openLog(openMenu),
+    onBoard: online
+      ? () =>
+          board.show(() => {
+            board.hide();
+            openMenu();
+          })
+      : undefined,
     endlessBest: stats.endlessBest,
     onDaily: () => depart(daily === 'new', startDaily),
     onEndless: () => depart(true, startEndless),
