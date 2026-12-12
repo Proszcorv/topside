@@ -1,8 +1,10 @@
 /**
  * All sound is synthesized with the Web Audio API: no audio files.
- * Effects are short envelopes on oscillators and noise; the music is a
- * small generative loop (bass, arpeggio, pad) that turns from a minor
- * Zaun mood to a brighter Piltover one as the ship climbs.
+ * Effects are short envelopes on oscillators and noise. The music is an
+ * epic, driving minor theme on a factory floor: an overdriven bass
+ * ostinato, anvil and pipe percussion, strings and a brass lead. It is
+ * gritty in Zaun, turns brighter with clockwork bells above the border,
+ * and drives harder (`setIntensity`) as an endless run speeds up.
  *
  * Browsers only allow audio after a user gesture, so the context is made
  * on the first pointer or key press (`unlock`).
@@ -37,27 +39,34 @@ function savePrefs(p: AudioPrefs): void {
 const hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
 
 /**
- * Chord progressions (root MIDI note + chord tones as semitones).
- * Low: a minor, smoky Zaun loop. High: the same pulse, brighter, for Piltover and the sky.
+ * The theme: an epic, driving minor loop in D (i - VI - VII - V), like a
+ * game's main theme on a factory floor. Each bar is a chord root (MIDI),
+ * its chord tones, and a brass melody of eight eighth notes (null = rest,
+ * numbers are MIDI notes). Zaun plays it gritty; above the border it moves
+ * to the brighter, hopeful version (VI - III - VII - i).
  */
-const PROGRESSIONS = {
-  low: [
-    [45, [0, 3, 7, 10]], // Am7
-    [41, [0, 4, 7, 11]], // Fmaj7
-    [43, [0, 4, 7, 10]], // G7
-    [40, [0, 3, 7, 10]], // Em7
-  ],
-  high: [
-    [48, [0, 4, 7, 11]], // Cmaj7
-    [45, [0, 3, 7, 10]], // Am7
-    [41, [0, 4, 7, 14]], // Fadd9
-    [43, [0, 4, 7, 9]], // G6
-  ],
-} as const;
+type Bar = { root: number; chord: readonly number[]; lead: readonly (number | null)[] };
 
-const BPM = 92;
+const ZAUN: readonly Bar[] = [
+  { root: 38, chord: [0, 3, 7], lead: [74, null, 69, null, 74, 76, 77, null] }, // Dm
+  { root: 34, chord: [0, 4, 7], lead: [77, null, 76, 74, 72, null, 74, null] }, // Bb
+  { root: 36, chord: [0, 4, 7], lead: [76, null, 72, null, 67, null, 72, 76] }, // C
+  { root: 33, chord: [0, 4, 7], lead: [81, null, 79, null, 76, null, 73, null] }, // A
+];
+
+const PILTOVER: readonly Bar[] = [
+  { root: 34, chord: [0, 4, 7], lead: [77, null, 81, null, 82, null, 81, 77] }, // Bb
+  { root: 41, chord: [0, 4, 7], lead: [81, null, 77, null, 72, null, 77, null] }, // F
+  { root: 36, chord: [0, 4, 7], lead: [79, null, 76, 79, 84, null, 83, null] }, // C
+  { root: 38, chord: [0, 3, 7], lead: [81, null, null, 77, 74, null, null, null] }, // Dm
+];
+
+/** Bass ostinato in eighths, as semitones over the root (a piston that never stops). */
+const BASS = [0, 0, 12, 0, 7, 0, 12, 10] as const;
+
+const BPM = 112;
 const STEP = 60 / BPM / 2; // eighth notes
-const STEPS_PER_CHORD = 8;
+const STEPS_PER_BAR = 8;
 
 export class Sound {
   private ctx: AudioContext | null = null;
@@ -72,6 +81,9 @@ export class Sound {
   private timer = 0;
   /** 0: deep in Zaun … 1: above Piltover (sets the progression and brightness). */
   private height = 0;
+  /** 0: calm … 1: frantic (endless sinking fast): adds drums and hats. */
+  private intensity = 0;
+  private drive!: WaveShaperNode;
   private listeners: ((p: AudioPrefs) => void)[] = [];
 
   get settings(): AudioPrefs {
@@ -100,7 +112,16 @@ export class Sound {
     this.sfxBus.connect(this.master);
     this.musicFilter = ctx.createBiquadFilter();
     this.musicFilter.type = 'lowpass';
-    this.musicFilter.frequency.value = 1400;
+    this.musicFilter.frequency.value = 2200;
+    // a soft overdrive for the bass and brass: Zaun's grit
+    this.drive = ctx.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for (let i = 0; i < curve.length; i++) {
+      const x = (i / (curve.length - 1)) * 2 - 1;
+      curve[i] = Math.tanh(x * 2.5) / Math.tanh(2.5);
+    }
+    this.drive.curve = curve;
+    this.drive.connect(this.musicFilter);
     this.musicBus = ctx.createGain();
     this.musicBus.gain.value = 0;
     this.musicFilter.connect(this.musicBus);
@@ -138,7 +159,12 @@ export class Sound {
   /** Altitude in meters; the music follows it. */
   setAltitude(m: number): void {
     this.height = Math.max(0, Math.min(1, (m - 300) / 1200));
-    if (this.ctx) this.musicFilter.frequency.setTargetAtTime(900 + 2600 * this.height, this.ctx.currentTime, 0.8);
+    if (this.ctx) this.musicFilter.frequency.setTargetAtTime(1800 + 3200 * this.height, this.ctx.currentTime, 0.8);
+  }
+
+  /** 0-1: how hard the music drives (endless raises it as the ship sinks faster). */
+  setIntensity(k: number): void {
+    this.intensity = Math.max(0, Math.min(1, k));
   }
 
   // ------------------------------------------------------------ effects
@@ -263,7 +289,7 @@ export class Sound {
 
   private startMusic(): void {
     if (!this.ctx || this.timer) return;
-    this.musicBus.gain.setTargetAtTime(0.22, this.ctx.currentTime, 0.6);
+    this.musicBus.gain.setTargetAtTime(0.26, this.ctx.currentTime, 0.6);
     this.nextTime = this.ctx.currentTime + 0.1;
     this.timer = window.setInterval(() => this.schedule(), 50);
   }
@@ -285,33 +311,95 @@ export class Sound {
     }
   }
 
+  /** A noise burst through a filter (drums, steam). */
+  private burst(t: number, dur: number, vol: number, freq: number, q: number, type: BiquadFilterType, bus: AudioNode): void {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(bus);
+    src.start(t, Math.random() * 0.5);
+    src.stop(t + dur + 0.02);
+  }
+
+  private kick(t: number, vol: number): void {
+    this.tone(130, t, 0.22, { type: 'sine', vol, to: 42, bus: this.musicFilter });
+  }
+
+  /** An anvil / pipe hit: Zaun's percussion. */
+  private clank(t: number, vol: number): void {
+    this.burst(t, 0.09, vol, 2600, 9, 'bandpass', this.musicFilter);
+    this.tone(hz(88), t, 0.12, { type: 'square', vol: vol * 0.25, bus: this.musicFilter });
+    this.tone(hz(95), t, 0.08, { type: 'square', vol: vol * 0.15, bus: this.musicFilter });
+  }
+
+  private snare(t: number, vol: number): void {
+    this.burst(t, 0.16, vol, 1900, 0.8, 'bandpass', this.musicFilter);
+    this.tone(190, t, 0.08, { type: 'triangle', vol: vol * 0.6, to: 140, bus: this.musicFilter });
+  }
+
   private note(step: number, t: number): void {
-    const prog = this.height > 0.5 ? PROGRESSIONS.high : PROGRESSIONS.low;
-    const [root, tones] = prog[Math.floor(step / STEPS_PER_CHORD) % prog.length];
-    const s = step % STEPS_PER_CHORD;
+    const bars = this.height > 0.5 ? PILTOVER : ZAUN;
+    const barNo = Math.floor(step / STEPS_PER_BAR);
+    const bar = bars[barNo % bars.length];
+    const s = step % STEPS_PER_BAR;
+    // sections of 8 bars: an intro half (bass + drums), then the theme
+    const theme = barNo % 16 >= 4;
+    const k = this.intensity;
     const bus = this.musicFilter;
 
-    // bass: root on 1 and the fifth on the off-beat, like a slow piston
-    if (s === 0 || s === 4) this.tone(hz(root - 12 + (s === 4 ? 7 : 0)), t, STEP * 3, { type: 'triangle', vol: 0.32, bus });
-    // pad: the chord at the start of each bar, soft and long
-    if (s === 0) for (const n of tones) this.tone(hz(root + 12 + n), t, STEP * STEPS_PER_CHORD, { type: 'sine', vol: 0.05, attack: 0.4, bus });
-    // arpeggio: up and down the chord, brighter (an octave up) as the ship climbs
-    const pattern = [0, 1, 2, 3, 2, 1, 2, 3];
-    const lift = this.height > 0.75 ? 24 : 12;
-    if (step % 32 < 28 || this.height > 0.25) this.tone(hz(root + lift + tones[pattern[s]]), t, STEP * 0.9, { type: 'square', vol: 0.035, bus });
-    // a hissing steam "hat" on the off-beats
-    if (s % 2 === 1) {
-      const src = this.ctx!.createBufferSource();
-      src.buffer = this.noise;
-      const f = this.ctx!.createBiquadFilter();
-      f.type = 'highpass';
-      f.frequency.value = 7000;
-      const g = this.ctx!.createGain();
-      g.gain.setValueAtTime(0.03, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-      src.connect(f).connect(g).connect(bus);
-      src.start(t, Math.random() * 0.5);
-      src.stop(t + 0.06);
+    // bass ostinato, through the overdrive
+    this.tone(hz(bar.root + BASS[s]), t, STEP * 0.85, { type: 'sawtooth', vol: 0.13, bus: this.drive });
+    this.tone(hz(bar.root - 12 + BASS[s]), t, STEP * 0.85, { type: 'square', vol: 0.06, bus: this.drive });
+
+    // drums: kick on 1 and the "and" of 2, snare on 2 and 4, anvil hits on top
+    if (s === 0 || s === 3 || (k > 0.5 && s === 5)) this.kick(t, 0.5);
+    if (s === 2 || s === 6) this.snare(t, 0.16 + 0.1 * k);
+    if (s === 7 || (barNo % 2 === 1 && s === 5)) this.clank(t, 0.1);
+    // steam hats: eighths, sixteenths once things get urgent
+    this.burst(t, 0.04, 0.025 + 0.02 * k, 7500, 1, 'highpass', bus);
+    if (k > 0.35) this.burst(t + STEP / 2, 0.03, 0.02 + 0.02 * k, 8000, 1, 'highpass', bus);
+
+    // strings: the chord held through the bar, two detuned saws per note
+    if (s === 0) {
+      for (const n of bar.chord) {
+        for (const d of [-6, 6]) {
+          const o = this.ctx!.createOscillator();
+          const g = this.ctx!.createGain();
+          o.type = 'sawtooth';
+          o.frequency.value = hz(bar.root + 24 + n);
+          o.detune.value = d;
+          const len = STEP * STEPS_PER_BAR;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.018, t + 0.25);
+          g.gain.setValueAtTime(0.018, t + len - 0.15);
+          g.gain.linearRampToValueAtTime(0, t + len);
+          o.connect(g).connect(bus);
+          o.start(t);
+          o.stop(t + len + 0.05);
+        }
+      }
+    }
+
+    // brass lead: the theme, a little overdriven
+    const n = bar.lead[s];
+    if (theme && n !== null) {
+      const len = bar.lead[(s + 1) % STEPS_PER_BAR] === null ? STEP * 1.8 : STEP * 0.9;
+      this.tone(hz(n - 12), t, len, { type: 'sawtooth', vol: 0.07, attack: 0.03, bus: this.drive });
+      this.tone(hz(n), t, len, { type: 'square', vol: 0.03, attack: 0.03, bus });
+    }
+
+    // Piltover: clockwork bells answering the theme
+    if (this.height > 0.5 && (s === 1 || s === 5)) {
+      const bell = bar.root + 48 + bar.chord[(barNo + s) % bar.chord.length];
+      this.tone(hz(bell), t, 0.5, { type: 'triangle', vol: 0.045, bus });
+      this.tone(hz(bell + 12), t, 0.3, { type: 'sine', vol: 0.02, bus });
     }
   }
 }

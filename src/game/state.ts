@@ -75,12 +75,14 @@ export interface GameOptions {
 
 /**
  * Endless sinking speed (m/s): it starts once the first answer is in and
- * grows with every answer, so the pace keeps rising.
+ * grows by `growth` with every answer, so it speeds up faster and faster:
+ * about 27 m/s after 10 answers, 54 after 20, 107 after 30, 210 after 40.
+ * Even a run of great answers cannot keep up for long.
  */
-export const SINK = { start: 14, perAnswer: 0.8, max: 45 };
+export const SINK = { start: 14, growth: 1.07, max: 600 };
 
 export function sinkRate(answers: number): number {
-  return Math.min(SINK.max, SINK.start + SINK.perAnswer * answers);
+  return Math.min(SINK.max, SINK.start * SINK.growth ** answers);
 }
 
 /** An outcome with what it earned: meters (combo included) and the combo after it. */

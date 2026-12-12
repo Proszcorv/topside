@@ -33,6 +33,16 @@ export function screenX(x: number, cam: Cam, f = 1): number {
   return SHIP_X + (x - cam.x) * f;
 }
 
+/**
+ * First row for drawing a layer in `step`-pixel bands that are fixed to the
+ * world (not the screen): the bands then scroll with the layer and each keeps
+ * its color, instead of every band changing shade as the camera moves.
+ */
+export function bandStart(cam: Cam, f: number, step: number): number {
+  const off = (SHIP_Y + camRow(cam, f)) % step;
+  return off > 0 ? off - step : off < 0 ? off : 0;
+}
+
 /** Screen row back to world altitude for layer `f`. */
 export function altAt(y: number, cam: Cam, f = 1): number {
   return (SHIP_Y - y + camRow(cam, f)) / (PX_PER_M * f);

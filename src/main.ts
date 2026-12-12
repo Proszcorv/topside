@@ -1,7 +1,7 @@
 import './style.css';
 import { addDays, dayNumber, seedFor, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
-import { DAILY_ROUNDS, ENDLESS_START, Game, sinkRate } from './game/state';
+import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
 import { clearDaily, loadDaily, loadHistory, loadStats, recordDaily, recordHistory, saveDaily, savedDays, saveStats, type Stats } from './game/storage';
 import { replayDaily } from './game/replay';
 import { StatsPanel } from './ui/stats';
@@ -9,7 +9,7 @@ import { sound } from './audio/sound';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
 import type { Band } from './game/types';
-import { ENDLESS_TIME_LIMIT, TIME_LIMIT, type Answer } from './puzzles/rounds';
+import { endlessTimeLimit, TIME_LIMIT, type Answer } from './puzzles/rounds';
 import { mulberry32 } from './render/random';
 import { Scene } from './render/scene';
 import { RoundCard } from './ui/card';
@@ -279,7 +279,9 @@ function startEndless(): void {
   const tick = (now: number) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (game.drain(sinkRate(game.bands.length) * dt)) return lose(now);
+    const rate = sinkRate(game.bands.length);
+    sound.setIntensity((rate - SINK.start) / 120);
+    if (game.drain(rate * dt)) return lose(now);
     scene.setTarget(game.altitude, 3);
     raf = requestAnimationFrame(tick);
   };
@@ -292,6 +294,7 @@ function startEndless(): void {
     hudRound.textContent = 'end';
     scene.sinkAway();
     sound.sink();
+    sound.setIntensity(0);
     const seconds = t0 ? (now - t0) / 1000 : 0;
     const stats = loadStats();
     const newBest = seconds > stats.endlessBestTime;
@@ -333,7 +336,7 @@ function startEndless(): void {
     const round = game.current;
     const label = `Round ${game.index + 1}`;
     hudRound.textContent = label;
-    card.ask(round, label, ENDLESS_TIME_LIMIT[round.kind], (a) => {
+    card.ask(round, label, endlessTimeLimit(round.kind, game.bands.length), (a) => {
       if (over) return;
       const out = game.answer(a);
       scene.setTarget(game.altitude, 3);

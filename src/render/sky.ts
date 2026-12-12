@@ -1,5 +1,5 @@
 import { colorAt, css, valueAt } from './color';
-import { altAt, px, screenY, wrap, type Cam } from './draw';
+import { altAt, bandStart, px, screenY, wrap, type Cam } from './draw';
 import { mulberry32, range } from './random';
 import { BACKDROP, H, HAZE, HAZE_ALPHA, MAX_W, SMOG, W, ZONE } from './world';
 
@@ -52,7 +52,7 @@ export class Sky {
   }
 
   drawBackdrop(ctx: CanvasRenderingContext2D, cam: Cam, t: number): void {
-    for (let y = 0; y < H; y += 2) {
+    for (let y = bandStart(cam, BACKDROP_F, 2); y < H; y += 2) {
       px(ctx, 0, y, W, 2, css(colorAt(BACKDROP, altAt(y, cam, BACKDROP_F))));
     }
     const a = Math.min(1, Math.max(0, (cam.alt - ZONE.starsFrom) / 400));
@@ -75,7 +75,7 @@ export class Sky {
    * warm air high. `f` is that layer's parallax, `mult` scales the strength.
    */
   drawHaze(ctx: CanvasRenderingContext2D, cam: Cam, f: number, mult: number): void {
-    for (let y = 0; y < H; y += 2) {
+    for (let y = bandStart(cam, f, 2); y < H; y += 2) {
       const alt = altAt(y, cam, f);
       const alpha = valueAt(HAZE_ALPHA, alt) * mult;
       if (alpha > 0.01) px(ctx, 0, y, W, 2, css(colorAt(HAZE, alt), Math.min(0.9, alpha)));
@@ -102,7 +102,7 @@ export class Sky {
 
   /** Green smog in front of the near city. It ends at the border slab. */
   drawSmog(ctx: CanvasRenderingContext2D, cam: Cam): void {
-    for (let y = 0; y < H; y += 2) {
+    for (let y = bandStart(cam, 1, 2); y < H; y += 2) {
       const k = valueAt(SMOG, altAt(y, cam));
       if (k > 0.01) px(ctx, 0, y, W, 2, `rgba(60,150,85,${(k * 0.22).toFixed(3)})`);
     }

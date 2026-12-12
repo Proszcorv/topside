@@ -104,6 +104,8 @@ describe('endless sinking', () => {
     expect(sinkRate(0)).toBe(SINK.start);
     expect(sinkRate(10)).toBeGreaterThan(sinkRate(5));
     expect(sinkRate(1000)).toBe(SINK.max);
+    // it keeps speeding up: 40 answers in, it sinks several times faster than at 10
+    expect(sinkRate(40) / sinkRate(10)).toBeGreaterThan(5);
   });
 
   it('drains altitude down to the bottom', () => {
