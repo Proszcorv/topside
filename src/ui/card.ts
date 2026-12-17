@@ -112,7 +112,7 @@ export class RoundCard {
     const right = round.kind === 'guess'
       ? `: ${t.format(out.best.value)}`
       : `Best: ${out.best.names.slice(0, 2).join(', ')} – ${t.format(out.best.value)}`;
-    const mine = out.mine ? `You: ${out.mine.name ? ` – ` : ''}${t.format(out.mine.value)}` : 'No answer';
+    const mine = out.mine ? `You: ${out.mine.name ? `${out.mine.name} – ` : ''}${t.format(out.mine.value)}` : 'No answer';
     const p = el('p', `card-recap band-${out.band}`);
     p.append(el('b', '', ` ${signed(out.climb)}`), el('span', '', `  ${right} · ${mine}`));
     this.recap = p;
@@ -141,11 +141,20 @@ export class RoundCard {
     const head = el('div', 'card-head');
     head.append(el('span', 'card-kind', `${label} · ${round.kind === 'name' ? 'Name it' : 'How much?'}`), el('span', 'card-title', t.title));
 
-    const box = el('div', 'card-input');
+    // A real form, so the phone keyboard's Go/Enter key submits it in every
+    // browser (some Android keyboards send no usable Enter keydown).
+    const box = el('form', 'card-input');
+    box.noValidate = true;
     const input = el('input');
     input.autocomplete = 'off';
     input.spellcheck = false;
+    input.enterKeyHint = 'go';
     box.append(input);
+    let submit: () => void = () => {};
+    box.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!input.disabled) submit();
+    });
 
     // what the box holds when the time runs out counts as the answer
     let typed: () => Answer = () => null;
@@ -156,6 +165,10 @@ export class RoundCard {
       typed = () => {
         const id = current();
         return id ? { id } : null;
+      };
+      submit = () => {
+        const id = current();
+        if (id) finish({ id });
       };
     } else {
       r.append(head, el('div', 'card-target subject', round.subject.name), el('p', 'card-q', t.ask(round.subject.name)), box);
@@ -168,13 +181,16 @@ export class RoundCard {
         const v = parseNumber(input.value);
         return v === null ? null : { value: v };
       };
-      input.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter') return;
-        e.preventDefault();
-        const v = parseNumber(input.value);
-        if (v !== null) finish({ value: v });
-      });
+      submit = () => {
+        const a = typed();
+        if (a) finish(a);
+      };
     }
+
+    const go = el('button', 'btn card-go', 'Go');
+    go.type = 'submit';
+    go.setAttribute('aria-label', 'Submit answer');
+    box.append(go);
 
     if (this.recap) r.prepend(this.recap);
     r.append(el('p', 'card-note',
@@ -209,6 +225,15 @@ export class RoundCard {
 
     let hits: Searchable[] = [];
     let active = 0;
+    let query = '';
+    /** Search again if the box changed without an input event (IME, odd keyboards). */
+    const refresh = () => {
+      if (input.value === query) return;
+      query = input.value;
+      hits = index.search(query);
+      active = 0;
+      render();
+    };
     const pick = (h: Searchable) => {
       input.value = h.name;
       hits = [];
@@ -234,11 +259,9 @@ export class RoundCard {
       else input.removeAttribute('aria-activedescendant');
     };
 
-    input.addEventListener('input', () => {
-      hits = index.search(input.value);
-      active = 0;
-      render();
-    });
+    input.addEventListener('input', refresh);
+    input.addEventListener('compositionend', refresh);
+    input.addEventListener('keyup', refresh);
     input.addEventListener('keydown', (e) => {
       if (input.disabled) return;
       if (e.key === 'ArrowDown' && hits.length) {
@@ -249,18 +272,17 @@ export class RoundCard {
         active = (active - 1 + hits.length) % hits.length;
         render();
         e.preventDefault();
-      } else if (e.key === 'Enter') {
-        const h = hits[active] ?? index.exact(input.value);
-        if (h) pick(h);
-        e.preventDefault();
       } else if (e.key === 'Escape') {
         hits = [];
         render();
       }
     });
     return () => {
+      refresh();
       if (!input.value.trim()) return null;
-      return (hits[active] ?? index.exact(input.value))?.id ?? null;
+      const h = hits[active] ?? index.exact(input.value);
+      if (h) input.value = h.name;
+      return h?.id ?? null;
     };
   }
 

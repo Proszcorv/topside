@@ -1,9 +1,10 @@
 import './style.css';
-import { addDays, dayNumber, seedFor, todayKey } from './game/daily';
+import { addDays, dayNumber, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
 import { clearDaily, loadDaily, loadHistory, loadStats, recordDaily, recordHistory, saveDaily, savedDays, saveStats, type Stats } from './game/storage';
 import { replayDaily } from './game/replay';
+import { dailyGame } from './game/dailyRounds';
 import { StatsPanel } from './ui/stats';
 import { sound } from './audio/sound';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless } from './online/api';
@@ -179,7 +180,7 @@ function playRounds(game: Game, hooks: { onShow?: () => void; onAnswered?: (a: A
 function startDaily(): void {
   end.hide();
   hudLabel.textContent = `#${dayNumber(today)}`;
-  const game = new Game(mulberry32(seedFor(today)), { total: DAILY_ROUNDS });
+  const game = dailyGame(today);
   let save = loadDaily(today);
 
   // Replay what was already answered today. A round that was shown but not

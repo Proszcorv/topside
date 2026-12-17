@@ -12,9 +12,23 @@ export const ENDLESS_START = 400;
  * same sequence. Name and guess rounds alternate (name first); a template is
  * never used twice in a row, the same subject is never asked twice, and the
  * rounds of one block (a daily) all come from different categories.
+ * `avoid` holds the previous days' question types and questions: fresh types
+ * are preferred while one is left, and those exact questions never repeat.
  */
 /** Within each block of this many rounds (a whole daily), no category repeats. */
 export const CATEGORY_BLOCK = 7;
+
+/** Question types and exact questions to keep out of a daily. */
+export interface Avoid {
+  templates: ReadonlySet<string>;
+  questions: ReadonlySet<string>;
+}
+const NO_AVOID: Avoid = { templates: new Set(), questions: new Set() };
+
+/** Identifies one question: its type plus the target or the subject. */
+export function questionKey(r: Round): string {
+  return `${r.template.id}=${r.kind === 'name' ? r.target : r.subject.id}`;
+}
 
 export class RoundSource {
   private readonly rounds: Round[] = [];
@@ -23,7 +37,7 @@ export class RoundSource {
   /** Categories already used in the current block of CATEGORY_BLOCK rounds. */
   private readonly usedCategories = new Set<string>();
 
-  constructor(private readonly rng: () => number) {}
+  constructor(private readonly rng: () => number, private readonly avoid: Avoid = NO_AVOID) {}
 
   get(i: number): Round {
     while (this.rounds.length <= i) this.rounds.push(this.make(this.rounds.length));
@@ -38,6 +52,7 @@ export class RoundSource {
     if (i % CATEGORY_BLOCK === 0) this.usedCategories.clear();
     const naming = i % 2 === 0;
     const eligible = (t: ClosestTemplate) => !this.recent.includes(t.id) && (!naming || canName(t));
+    const fresh = (t: ClosestTemplate) => eligible(t) && !this.avoid.templates.has(t.id);
     const nameable = new Set(CLOSEST_TEMPLATES.filter(canName).map((t) => t.category));
     // name rounds still to come in this block, and categories left for them
     const blockEnd = i - (i % CATEGORY_BLOCK) + CATEGORY_BLOCK;
@@ -45,6 +60,7 @@ export class RoundSource {
     for (let j = i + 1; j < blockEnd; j++) if (j % 2 === 0) namesLeft++;
     const freeNameable = [...nameable].filter((c) => !this.usedCategories.has(c)).length;
 
+    let retries = 0;
     for (;;) {
       let cats = [...new Set(CLOSEST_TEMPLATES.filter(eligible).map((t) => t.category))]
         .filter((c) => !this.usedCategories.has(c));
@@ -54,10 +70,15 @@ export class RoundSource {
         if (others.length) cats = others;
       }
       if (!cats.length) cats = [...new Set(CLOSEST_TEMPLATES.filter(eligible).map((t) => t.category))];
-      const category = this.pick(cats);
-      const t = this.pick(CLOSEST_TEMPLATES.filter((x) => eligible(x) && x.category === category));
+      // prefer categories that still have a question type the last days did not ask
+      const freshCats = cats.filter((c) => CLOSEST_TEMPLATES.some((x) => fresh(x) && x.category === c));
+      const category = this.pick(freshCats.length ? freshCats : cats);
+      const inCat = CLOSEST_TEMPLATES.filter((x) => eligible(x) && x.category === category);
+      const freshInCat = inCat.filter(fresh);
+      const t = this.pick(freshInCat.length ? freshInCat : inCat);
       const round = naming && canName(t) ? makeNameRound(t, this.rng) : makeGuessRound(t, this.rng, this.asked);
       if (!hasPerfect(round)) continue;
+      if (this.avoid.questions.has(questionKey(round)) && ++retries < 20) continue;
       if (round.kind === 'guess') this.asked.add(round.subject.id);
       this.usedCategories.add(category);
       this.recent.push(t.id);
@@ -71,6 +92,8 @@ export interface GameOptions {
   /** Number of rounds; Infinity for endless (ends when the ship hits the sludge). */
   total: number;
   startAltitude?: number;
+  /** Daily: what the previous days asked (see dailyAvoid). */
+  avoid?: Avoid;
 }
 
 /**
@@ -106,7 +129,7 @@ export class Game {
   private readonly source: RoundSource;
 
   constructor(rng: () => number, opts: GameOptions) {
-    this.source = new RoundSource(rng);
+    this.source = new RoundSource(rng, opts.avoid);
     this.total = opts.total;
     this.altitude = opts.startAltitude ?? 0;
     this.peak = this.altitude;

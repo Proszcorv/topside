@@ -92,8 +92,10 @@ body {
   color: var(--brass);
   text-shadow: 2px 2px 0 #000;
 }
-.card-input { position: relative; }
+.card-input { position: relative; display: flex; align-items: stretch; gap: calc(var(--u) * 1.5); }
 .card-input input {
+  flex: 1;
+  min-width: 0;
   width: 100%;
   font: inherit;
   padding: calc(var(--u) * 1.5) calc(var(--u) * 2);
@@ -104,6 +106,8 @@ body {
 }
 .card-input input:focus { border-color: var(--brass); }
 .card-input input:disabled { color: var(--brass); }
+.card-go { flex: none; min-height: 0; }
+.card-input input:disabled ~ .card-go { opacity: 0.4; }
 .suggest {
   position: absolute;
   left: 0;
@@ -146,7 +150,8 @@ body {
 
 /* guess rounds: number input with its unit */
 .card-target.subject { font-size: 1.45em; color: var(--ink); }
-.card-input.number { display: flex; align-items: center; gap: calc(var(--u) * 2); }
+.card-input.number { align-items: center; }
+.card-input.number .card-go { align-self: stretch; }
 .card-unit { color: var(--brass); }
 
 /* pressure gauge timer */

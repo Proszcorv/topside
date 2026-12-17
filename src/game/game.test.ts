@@ -5,7 +5,7 @@ import { canName, CLOSEST_TEMPLATES, valuesOf, type NameableTemplate } from '../
 import { mulberry32 } from '../render/random';
 import { bandFor, climbFor, CLIMB, nextCombo } from './scoring';
 import { NameIndex, normalize } from './search';
-import { CATEGORY_BLOCK, DAILY_ROUNDS, ENDLESS_START, Game, RoundSource, SINK, sinkRate } from './state';
+import { CATEGORY_BLOCK, DAILY_ROUNDS, ENDLESS_START, Game, questionKey, RoundSource, SINK, sinkRate } from './state';
 
 const tpl = (id: string) => CLOSEST_TEMPLATES.find((t) => t.id === id)!;
 const nameable = (id: string) => tpl(id) as NameableTemplate;
@@ -248,5 +248,40 @@ describe('replayDaily', () => {
     // the first round is the same one a fresh daily starts with
     const again = replayDaily('2026-12-11', [null]);
     expect(again.log[0].round.template.id).toBe(log[0].round.template.id);
+  });
+});
+
+describe('daily variety', () => {
+  it('keeps days before VARIETY_FROM unchanged', async () => {
+    const { dailyGame, VARIETY_FROM } = await import('./dailyRounds');
+    const { addDays, seedFor } = await import('./daily');
+    const day = addDays(VARIETY_FROM, -1);
+    const a = dailyGame(day);
+    const b = new RoundSource(mulberry32(seedFor(day)));
+    for (let i = 0; i < DAILY_ROUNDS; i++) {
+      expect(questionKey(a.current)).toBe(questionKey(b.get(i)));
+      a.answer(null);
+      if (!a.done) a.next();
+    }
+  });
+
+  it('never repeats a question from the two days before', async () => {
+    const { dailyAvoid, VARIETY_FROM } = await import('./dailyRounds');
+    const { addDays, seedFor } = await import('./daily');
+    const keys = (day: string) => {
+      const src = new RoundSource(mulberry32(seedFor(day)), dailyAvoid(day));
+      return Array.from({ length: DAILY_ROUNDS }, (_, i) => questionKey(src.get(i)));
+    };
+    let shared = 0;
+    for (let d = 2; d < 40; d++) {
+      const day = addDays(VARIETY_FROM, d);
+      const today = keys(day);
+      const before = [...keys(addDays(day, -1)), ...keys(addDays(day, -2))];
+      expect(today.filter((k) => before.includes(k))).toEqual([]);
+      const types = (ks: string[]) => ks.map((k) => k.split('=')[0]);
+      shared += types(today).filter((t) => types(keys(addDays(day, -1))).includes(t)).length;
+    }
+    // fewer than three of seven question types carry over from yesterday on average
+    expect(shared / 38).toBeLessThan(3);
   });
 });

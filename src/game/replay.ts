@@ -1,7 +1,6 @@
 import type { Answer, Round } from '../puzzles/rounds';
-import { mulberry32 } from '../render/random';
-import { seedFor } from './daily';
-import { DAILY_ROUNDS, Game, type Scored } from './state';
+import { dailyGame } from './dailyRounds';
+import type { Game, Scored } from './state';
 
 export interface RoundLog {
   round: Round;
@@ -10,7 +9,7 @@ export interface RoundLog {
 
 /** Play a day's saved answers again: the same seed gives the same rounds. */
 export function replayDaily(day: string, answers: readonly Answer[]): { game: Game; log: RoundLog[] } {
-  const game = new Game(mulberry32(seedFor(day)), { total: DAILY_ROUNDS });
+  const game = dailyGame(day);
   const log: RoundLog[] = [];
   for (const a of answers) {
     const round = game.current;
