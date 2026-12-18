@@ -7,6 +7,8 @@ import { archiveDays } from './game/archive';
 import { ArchivePanel, type ArchiveDay } from './ui/archive';
 import { practiceCategories, practiceGame, practiceSummary } from './game/practice';
 import { PracticePanel } from './ui/practice';
+import { GroupsPanel } from './ui/groups';
+import { codeFromSearch, groupInfo, groupsReady, MAX_GROUPS, myGroups } from './online/groups';
 import type { Category } from './puzzles/templates';
 import { replayDaily } from './game/replay';
 import { dailyGame } from './game/dailyRounds';
@@ -151,6 +153,9 @@ const howTo = new HowToPanel(ui);
 const board = new LeaderboardPanel(ui);
 const archive = new ArchivePanel(ui);
 const practice = new PracticePanel(ui);
+const groupsPanel = new GroupsPanel(ui);
+/** Friend groups show once the server says they are installed (see supabase/groups.sql). */
+let groupsOn = false;
 const fmtNum = new Intl.NumberFormat('en-US');
 const params = new URLSearchParams(location.search);
 /** Dev only: ?day=YYYY-MM-DD plays another day's puzzle. */
@@ -241,6 +246,12 @@ function startDaily(): void {
           end.hide();
           openLog(showEnd);
         },
+        onGroups: groupsOn
+          ? () => {
+              end.hide();
+              openGroups(showEnd);
+            }
+          : undefined,
       });
       end.setCompare(compareText, compareBetter);
     };
@@ -548,6 +559,42 @@ function openLog(back: () => void): void {
   });
 }
 
+/** The friend groups with today's results; `back` returns to where it was opened. */
+function openGroups(back: () => void): void {
+  groupsPanel.show({
+    day: today,
+    dayLabel: `today · #${dayNumber(today)}`,
+    base: location.origin + location.pathname,
+    onBack: () => {
+      groupsPanel.hide();
+      back();
+    },
+  });
+}
+
+/** Turn groups on once the server has them, and answer an invite link (?group=CODE). */
+void groupsReady().then(async (ok) => {
+  if (!ok) return;
+  groupsOn = true;
+  const code = codeFromSearch(location.search);
+  if (code) {
+    const url = new URL(location.href);
+    url.searchParams.delete('group');
+    history.replaceState(null, '', url);
+    const [info, mine] = await Promise.all([groupInfo(code), myGroups()]);
+    if (info && menu.visible && !mine?.some((g) => g.code === code)) {
+      menu.hide();
+      groupsPanel.invite(info, (mine?.length ?? 0) >= MAX_GROUPS, (joined) => {
+        groupsPanel.hide();
+        if (joined) openGroups(openMenu);
+        else openMenu();
+      });
+      return;
+    }
+  }
+  if (menu.visible) openMenu();
+});
+
 /** The list of past puzzles, at the dock. */
 function openArchive(): void {
   wrap.classList.add('at-dock');
@@ -600,6 +647,7 @@ function openMenu(): void {
     onLog: () => openLog(openMenu),
     onHelp: openHowTo,
     onArchive: openArchive,
+    onGroups: groupsOn ? () => openGroups(openMenu) : undefined,
     onPractice: openPractice,
     onBoard: online
       ? () =>

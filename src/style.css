@@ -541,3 +541,19 @@ body[data-layout="stack"] .log-ship { grid-template-columns: 1fr; }
 .log-cosmetic span { font-size: 0.85em; opacity: 0.7; }
 .log-cosmetic.locked { cursor: default; opacity: 0.55; }
 body[data-layout="stack"] .log-cosmetic, body[data-layout="side"] .log-cosmetic { min-height: 44px; }
+
+/* ---- friend groups ---- */
+.grp-body { display: grid; gap: calc(var(--u) * 3); }
+.grp { display: grid; gap: calc(var(--u) * 1.2); border-top: calc(var(--u) * 0.5) solid #3a3020; padding-top: calc(var(--u) * 2); }
+.grp-title { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u) * 2); }
+.grp-title b { color: var(--brass); }
+.grp-code { font-size: 0.75em; opacity: 0.7; letter-spacing: 1px; }
+.grp-row { grid-template-columns: 3ch 1fr auto auto !important; }
+.grp-sq { display: flex; gap: calc(var(--u) * 0.5); }
+.grp-sq .sq { width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); }
+.grp-actions { display: flex; gap: calc(var(--u) * 1.5); }
+.grp-actions .btn { flex: 1; min-height: calc(var(--u) * 7); font-size: 0.85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grp-form { display: grid; gap: calc(var(--u) * 0.8); }
+.grp-label { font-size: 0.75em; color: var(--brass); letter-spacing: 1px; text-transform: uppercase; }
+.end-groups { min-height: calc(var(--u) * 6); justify-self: start; padding: 0; }
+body[data-layout="stack"] .grp-actions .btn, body[data-layout="side"] .grp-actions .btn { min-height: 44px; }

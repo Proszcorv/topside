@@ -91,7 +91,7 @@ export class EndScreen {
     this.better = better;
   }
 
-  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void }): void {
+  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void; onGroups?: () => void }): void {
     const r = this.open();
     this.better = undefined;
     const combo = Math.max(0, ...opts.log.map((l) => l.out.combo));
@@ -129,12 +129,16 @@ export class EndScreen {
     tick();
     this.timer = window.setInterval(tick, 1000);
 
+    const groups = el('button', 'btn menu-log end-groups', 'See how your groups flew today →');
+    groups.hidden = !opts.onGroups;
+    if (opts.onGroups) groups.addEventListener('click', opts.onGroups, { once: true });
     r.append(
       head,
       el('div', 'end-rank', rankFor(opts.altitude)),
       el('div', 'card-target', `${num.format(opts.altitude)} m`),
       squares(opts.bands),
       this.compare,
+      groups,
       highlights(opts.altitude, opts.log),
       rounds(opts.log),
       stats,
