@@ -215,6 +215,7 @@ function startDaily(): void {
     recordHistory(today, { altitude: game.altitude, bands: [...game.bands] });
     hudRound.textContent = 'end';
     let compareText = '';
+    let compareBetter: number | undefined;
     const showEnd = () => {
       end.daily({
         day: dayNumber(today),
@@ -230,7 +231,7 @@ function startDaily(): void {
           openLog(showEnd);
         },
       });
-      end.setCompare(compareText);
+      end.setCompare(compareText, compareBetter);
     };
     showEnd();
     if (online) {
@@ -239,11 +240,12 @@ function startDaily(): void {
         .then(() => compareDaily(today, altitude))
         .then((c) => {
           if (!c || c.players < 1) return;
+          compareBetter = c.players > 1 ? betterThan(c) : undefined;
           compareText =
             c.players === 1
               ? 'You are the first flyer today!'
-              : `Better than ${betterThan(c)}% of ${fmtNum.format(c.players)} flyers today (average ${fmtNum.format(c.average)} m)`;
-          end.setCompare(compareText);
+              : `Better than ${compareBetter}% of ${fmtNum.format(c.players)} flyers today (average ${fmtNum.format(c.average)} m)`;
+          end.setCompare(compareText, compareBetter);
         });
     }
   };

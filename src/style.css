@@ -283,7 +283,11 @@ body {
   height: calc(var(--u) * 6);
   border: calc(var(--u) * 0.5) solid #000;
 }
-.sq.band-perfect { background: #ffd23c; box-shadow: 0 0 calc(var(--u) * 2) #ffd23c; }
+.sq.band-perfect {
+  /* rainbow, so the exact answers never pass for yellow 'good' squares */
+  background: linear-gradient(#e8433c 0 17%, #f08a2c 17% 34%, #f6dc46 34% 50%, #5fbf5f 50% 67%, #4aa3e8 67% 84%, #9a5fd0 84%);
+  box-shadow: 0 0 calc(var(--u) * 2) #fff6c8;
+}
 .sq.band-great { background: #4aa3e8; }
 .sq.band-good { background: #f0c43c; }
 .sq.band-ok { background: #5fbf5f; }

@@ -15,13 +15,15 @@ const PANEL = 'rgba(13, 15, 14, 0.84)';
 
 /** Square colors, as on the end screen (style.css .sq). */
 const SQ: Record<Band, string> = {
-  perfect: '#ffd23c',
+  perfect: '#ffffff', // drawn as a rainbow
   great: '#4aa3e8',
   good: '#f0c43c',
   ok: '#5fbf5f',
   bad: '#8a5a34',
   miss: '#1a1716',
 };
+
+const RAINBOW = ['#e8433c', '#f08a2c', '#f6dc46', '#5fbf5f', '#4aa3e8', '#9a5fd0'];
 
 const num = new Intl.NumberFormat('en-US');
 
@@ -87,13 +89,20 @@ export function drawShareCard(stage: HTMLCanvasElement, card: ShareCard): HTMLCa
     const y = py + 300;
     g.fillStyle = '#000';
     g.fillRect(x - 3, y - 3, size + 6, size + 6);
-    g.fillStyle = SQ[b];
-    g.fillRect(x, y, size, size);
     if (b === 'perfect') {
-      // a little pixel glint for the exact answers
+      // rainbow stripes, like the BULLSEYE popup, and a white glow
       g.fillStyle = '#fff6c8';
-      g.fillRect(x + size / 2 - 4, y + 8, 8, size - 16);
-      g.fillRect(x + 8, y + size / 2 - 4, size - 16, 8);
+      g.fillRect(x - 7, y - 7, size + 14, size + 14);
+      g.fillStyle = '#000';
+      g.fillRect(x - 3, y - 3, size + 6, size + 6);
+      RAINBOW.forEach((c, k) => {
+        g.fillStyle = c;
+        const top = Math.round((k * size) / RAINBOW.length);
+        g.fillRect(x, y + top, size, Math.round(((k + 1) * size) / RAINBOW.length) - top);
+      });
+    } else {
+      g.fillStyle = SQ[b];
+      g.fillRect(x, y, size, size);
     }
     if (b === 'miss') {
       g.strokeStyle = '#555';

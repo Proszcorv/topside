@@ -84,6 +84,8 @@ export class EndScreen {
   private timer = 0;
   /** Where the comparison with other players goes once it arrives. */
   private compare: HTMLElement | null = null;
+  /** % of today's players beaten, once known (for the shared text). */
+  private better: number | undefined;
 
   constructor(parent: HTMLElement) {
     this.root.hidden = true;
@@ -96,13 +98,16 @@ export class EndScreen {
   }
 
   /** Show how the result compares with other players (a line under the rank). */
-  setCompare(text: string): void {
+  setCompare(text: string, better?: number): void {
     if (this.compare) this.compare.textContent = text;
+    this.better = better;
   }
 
   daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; stage?: HTMLCanvasElement; onEndless: () => void; onLog: () => void }): void {
     const r = this.open();
-    const text = shareText(opts.day, opts.altitude, opts.bands, location.origin + location.pathname);
+    this.better = undefined;
+    const combo = Math.max(0, ...opts.log.map((l) => l.out.combo));
+    const textNow = () => shareText({ day: opts.day, altitude: opts.altitude, bands: opts.bands, url: location.origin + location.pathname, streak: opts.streak, combo, better: this.better });
 
     const head = el('div', 'card-head');
     head.append(el('span', '', `${GAME_NAME} #${opts.day}`), el('span', 'card-title', 'Daily complete'));
@@ -120,7 +125,7 @@ export class EndScreen {
 
     const copyBtn = el('button', 'btn', 'Copy text');
     copyBtn.addEventListener('click', async () => {
-      copyBtn.textContent = (await copy(text)) ? 'Copied!' : 'Copy failed';
+      copyBtn.textContent = (await copy(textNow())) ? 'Copied!' : 'Copy failed';
       setTimeout(() => (copyBtn.textContent = 'Copy text'), 1600);
     });
     const share = el('div', 'end-actions');
@@ -129,7 +134,7 @@ export class EndScreen {
       const imgBtn = el('button', 'btn primary', 'Share image');
       imgBtn.addEventListener('click', async () => {
         const card = drawShareCard(stage, { day: opts.day, altitude: opts.altitude, bands: opts.bands, streak: opts.streak, site: location.host + location.pathname.replace(/\/(index\.html)?$/, '') });
-        imgBtn.textContent = await shareImage(card, `${GAME_NAME.toLowerCase()}-${opts.day}.png`, text);
+        imgBtn.textContent = await shareImage(card, `${GAME_NAME.toLowerCase()}-${opts.day}.png`, textNow());
         setTimeout(() => (imgBtn.textContent = 'Share image'), 1600);
       });
       share.append(imgBtn);

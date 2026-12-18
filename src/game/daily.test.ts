@@ -51,8 +51,13 @@ describe('rank and share', () => {
   });
 
   it('shares without spoilers', () => {
-    const t = shareText(3, 1520, ['perfect', 'great', 'good', 'ok', 'bad', 'miss'], 'https://example.test/');
-    expect(t.split('\n')).toEqual(['Topside #3 – 1,520 m', '🌟🟦🟨🟩🟫⬛', 'Out of the smog', 'https://example.test/']);
+    const bands = ['perfect', 'great', 'good', 'ok', 'bad', 'miss'] as const;
+    const t = shareText({ day: 3, altitude: 1520, bands, url: 'https://example.test/' });
+    expect(t.split('\n')).toEqual(['Topside #3 – 1,520 m', '🌟🟦🟨🟩🟫⬛', '🏙️ Out of the smog', 'https://example.test/']);
+    const full = shareText({ day: 3, altitude: 2400, bands, url: 'https://example.test/', streak: 5, combo: 3, better: 72 });
+    expect(full.split('\n')).toEqual(['Topside #3 – 2,400 m', '🌟🟦🟨🟩🟫⬛', '✨ To the stars', '🔥 5-day streak · ⚡ 3 in a row', "📈 Better than 72% of today's flyers", 'https://example.test/']);
+    // a 1-day streak and a 1-long combo add nothing
+    expect(shareText({ day: 3, altitude: 100, bands, url: 'u', streak: 1, combo: 1 }).split('\n')).toHaveLength(4);
   });
 });
 
