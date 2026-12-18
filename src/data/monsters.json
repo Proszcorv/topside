@@ -5,7 +5,8 @@
   "communityDragon": {
    "url": "https://raw.communitydragon.org/latest/game/data/characters/",
    "fields": [
-    "monster and minion stats, gold, experience, per-level growth"
+    "monster and minion stats, gold, experience, per-level growth",
+    "passive gold and death timers (map11)"
    ],
    "note": "Riot Games game files, patch 16.24.8469498+branch.releases-16-24.content.release. Not endorsed by Riot Games."
   },
@@ -14,7 +15,8 @@
    "fields": [
     "every monster number checked against its infobox",
     "first spawn time, starting level",
-    "buff numbers (buff data templates)"
+    "buff numbers (buff data templates)",
+    "turret, inhibitor, Nexus, gold and timer numbers"
    ],
    "license": "CC BY-SA 3.0"
   }
@@ -767,6 +769,181 @@
    "value": 15,
    "ask": "How much total true damage does the red buff's burn deal at level 1?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders"
+  }
+ ],
+ "rift": [
+  {
+   "id": "outer-turret-hp",
+   "name": "Outer turret",
+   "topic": "Structures",
+   "kind": "health",
+   "value": 9000,
+   "ask": "How much health does an outer turret have (plates included)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+  },
+  {
+   "id": "inner-turret-hp",
+   "name": "Inner turret",
+   "topic": "Structures",
+   "kind": "health",
+   "value": 5000,
+   "ask": "How much health does an inner turret have?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+  },
+  {
+   "id": "inhib-turret-hp",
+   "name": "Inhibitor turret",
+   "topic": "Structures",
+   "kind": "health",
+   "value": 4750,
+   "ask": "How much health does an inhibitor turret have?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+  },
+  {
+   "id": "nexus-turret-hp",
+   "name": "Nexus turret",
+   "topic": "Structures",
+   "kind": "health",
+   "value": 3500,
+   "ask": "How much health does a Nexus turret have?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+  },
+  {
+   "id": "inhibitor-hp",
+   "name": "Inhibitor",
+   "topic": "Structures",
+   "kind": "health",
+   "value": 4000,
+   "ask": "How much health does an inhibitor have?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Inhibitor"
+  },
+  {
+   "id": "nexus-hp",
+   "name": "Nexus",
+   "topic": "Structures",
+   "kind": "health",
+   "value": 5500,
+   "ask": "How much health does the Nexus have?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Nexus"
+  },
+  {
+   "id": "passive-gold",
+   "name": "Passive gold",
+   "topic": "Gold",
+   "kind": "gold",
+   "value": 20.4,
+   "ask": "How much passive gold does a champion earn every 10 seconds?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Gold",
+   "gameFile": "map11.bin.json"
+  },
+  {
+   "id": "plate-gold",
+   "name": "Turret plate",
+   "topic": "Gold",
+   "kind": "gold",
+   "value": 120,
+   "ask": "How much local gold does destroying one turret plate give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+  },
+  {
+   "id": "outer-turret-gold",
+   "name": "Outer turret",
+   "topic": "Gold",
+   "kind": "gold",
+   "value": 50,
+   "ask": "How much global gold does each player get when an outer turret falls (before 11:00)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+  },
+  {
+   "id": "inner-turret-gold",
+   "name": "Inner turret",
+   "topic": "Gold",
+   "kind": "gold",
+   "value": 25,
+   "ask": "How much global gold does each player get when an inner turret falls?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+  },
+  {
+   "id": "first-turret-gold",
+   "name": "First turret",
+   "topic": "Gold",
+   "kind": "gold",
+   "value": 300,
+   "ask": "How much bonus gold does the first turret takedown of the game give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+  },
+  {
+   "id": "kill-bounty",
+   "name": "Champion kill",
+   "topic": "Gold",
+   "kind": "gold",
+   "value": 300,
+   "ask": "How much is the base gold bounty for killing a champion below level 6 (no streaks)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Champion_gold_bounties"
+  },
+  {
+   "id": "kill-bounty-max",
+   "name": "Champion kill",
+   "topic": "Gold",
+   "kind": "gold",
+   "value": 420,
+   "ask": "How much is the base gold bounty for killing a level 18 champion (no streaks)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Champion_gold_bounties"
+  },
+  {
+   "id": "passive-gold-start",
+   "name": "Passive gold",
+   "topic": "Timers and rules",
+   "kind": "other",
+   "value": 65,
+   "ask": "How many seconds into the game does passive gold start?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Gold"
+  },
+  {
+   "id": "death-timer-1",
+   "name": "Death timer",
+   "topic": "Timers and rules",
+   "kind": "other",
+   "value": 10,
+   "ask": "How many seconds is the death timer of a level 1 champion (before 15:00)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Death",
+   "gameFile": "map11.bin.json"
+  },
+  {
+   "id": "inhibitor-respawn",
+   "name": "Inhibitor",
+   "topic": "Timers and rules",
+   "kind": "other",
+   "value": 300,
+   "ask": "How many seconds after it is destroyed does an inhibitor respawn?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Inhibitor"
+  },
+  {
+   "id": "nexus-turret-respawn",
+   "name": "Nexus turret",
+   "topic": "Timers and rules",
+   "kind": "other",
+   "value": 180,
+   "ask": "How many seconds after it is destroyed does a Nexus turret respawn?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+  },
+  {
+   "id": "homestart-ms",
+   "name": "Homestart",
+   "topic": "Timers and rules",
+   "kind": "other",
+   "value": 175,
+   "ask": "How much % bonus move speed does Homestart give at the start of the game?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Homeguard"
+  },
+  {
+   "id": "stealth-ward-sight",
+   "name": "Stealth Ward",
+   "topic": "Timers and rules",
+   "kind": "other",
+   "value": 900,
+   "ask": "What is the sight radius of a Stealth Ward?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Stealth_Ward"
   }
  ]
 }

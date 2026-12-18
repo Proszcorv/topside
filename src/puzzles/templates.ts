@@ -1,12 +1,12 @@
-import { buffs, champions, items, lore, monsterMeta, monsters, skins, type Buff, type Champion, type Item, type Monster, type MonsterStat } from '../data';
+import { buffs, champions, items, lore, monsterMeta, monsters, rift, skins, type Buff, type Champion, type Item, type Monster, type MonsterStat, type RiftFact } from '../data';
 
 const num = new Intl.NumberFormat('en-US');
 
 /** Question categories; one daily never repeats a category. */
-export const CATEGORIES = ['Champion stats', 'Release', 'Skins', 'Item cost', 'Item stats', 'Regions', 'Height', 'Age', 'Monsters', 'Buffs'] as const;
+export const CATEGORIES = ['Champion stats', 'Release', 'Skins', 'Item cost', 'Item stats', 'Regions', 'Height', 'Age', 'Monsters', 'Buffs', 'The Rift'] as const;
 
 /**
- * First daily with the Monsters and Buffs questions. Earlier dailies draw
+ * First daily with the Monsters, Buffs and The Rift questions. Earlier dailies draw
  * from the older templates only, so they replay exactly as they were played.
  */
 export const MONSTERS_FROM = '2026-12-19';
@@ -129,6 +129,18 @@ function buffQuestions(id: string, kind: Buff['kind'], title: string, unit: stri
     ask: (n) => `How much is it for ${n}?`, unit, scale: scaleFor(10), scaleFor,
     subjects: lazy(() => buffs.filter((b) => b.kind === kind).map((b) => ({ id: `buff:${b.id}`, name: b.name, value: b.value, ask: b.ask }))),
     format, note: BUFF_NOTE,
+  };
+}
+
+const RIFT_NOTE = "Summoner's Rift numbers from the League of Legends Wiki.";
+
+/** Rift rule and structure numbers of one kind; each subject brings its own question. */
+function riftQuestions(id: string, kind: RiftFact['kind'], title: string, unit: string, scaleFor: (v: number) => number, format: (v: number) => string): ClosestTemplate {
+  return {
+    id, category: 'The Rift', since: MONSTERS_FROM, pool: 'fixed', title, question: '',
+    ask: (n) => `How much is it for ${n}?`, unit, scale: scaleFor(100), scaleFor,
+    subjects: lazy(() => rift.filter((f) => f.kind === kind).map((f) => ({ id: `rift:${f.id}`, name: f.name, value: f.value, ask: f.ask }))),
+    format, note: RIFT_NOTE,
   };
 }
 
@@ -347,6 +359,9 @@ export const CLOSEST_TEMPLATES: readonly ClosestTemplate[] = [
   buffQuestions('buff-percent', 'percent', 'Buff %', '%', (v) => Math.max(1, v * 0.25), (v) => `${num.format(v)}%`),
   buffQuestions('buff-seconds', 'seconds', 'Buff timer', 'seconds', (v) => Math.max(1, v * 0.12), (v) => count(v, 'second')),
   buffQuestions('buff-amount', 'amount', 'Buff value', '', (v) => Math.max(1, v * 0.15), plain),
+  riftQuestions('rift-health', 'health', 'Structure health', 'HP', (v) => Math.max(100, v * 0.08), (v) => `${num.format(v)} HP`),
+  riftQuestions('rift-gold', 'gold', 'Rift gold', 'gold', (v) => Math.max(2, v * 0.12), (v) => `${num.format(v)} gold`),
+  riftQuestions('rift-rules', 'other', 'Rift rules', '', (v) => Math.max(1, v * 0.12), plain),
 ];
 
 /** The banding scale of a template for a given true value. */

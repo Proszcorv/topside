@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLOSEST_TEMPLATES, valuesOf } from '../puzzles/templates';
-import { buffs, champions, items, lore, meta, monsters, skins } from './index';
+import { buffs, champions, items, lore, meta, monsters, rift, skins } from './index';
 
 describe('snapshot consistency', () => {
   it('has no removed skins without a skin number', () => {
@@ -124,5 +124,9 @@ describe('monsters and buffs', () => {
     }
     expect(new Set(buffs.map((b) => b.id)).size).toBe(buffs.length);
     for (const b of buffs) expect(b.ask.endsWith('?'), b.id).toBe(true);
+    expect(new Set(rift.map((f) => f.id)).size).toBe(rift.length);
+    for (const f of rift) expect(f.ask.endsWith('?'), f.id).toBe(true);
+    expect(rift.find((f) => f.id === 'plate-gold')?.value).toBe(120);
+    expect(rift.filter((f) => f.gameFile).map((f) => f.id).sort()).toEqual(['death-timer-1', 'passive-gold']);
   });
 });

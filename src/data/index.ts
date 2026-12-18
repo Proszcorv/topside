@@ -6,7 +6,7 @@ import monstersJson from './monsters.json';
 import skinsJson from './skins.json';
 import type { Champion, Item, Lore, MonsterData, Skin } from './types';
 
-export type { Buff, Champion, Item, Lore, Monster, MonsterStat, Skin } from './types';
+export type { Buff, Champion, Item, Lore, Monster, MonsterStat, RiftFact, Skin } from './types';
 
 export const champions: readonly Champion[] = championsJson as Champion[];
 export const items: readonly Item[] = itemsJson as Item[];
@@ -17,4 +17,5 @@ export const meta = metaJson;
 const monsterData = monstersJson as MonsterData;
 export const monsters = monsterData.monsters;
 export const buffs = monsterData.buffs;
+export const rift = monsterData.rift;
 export const monsterMeta = { patch: monsterData.patch, fetchedAt: monsterData.fetchedAt, sources: monsterData.sources };

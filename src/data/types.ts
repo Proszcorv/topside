@@ -126,10 +126,27 @@ export interface Buff {
   wiki: string;
 }
 
+/** A Summoner's Rift rule or structure number (turrets, gold, timers). */
+export interface RiftFact {
+  id: string;
+  /** Subject shown on the card, e.g. "Outer turret". */
+  name: string;
+  topic: 'Structures' | 'Gold' | 'Timers and rules';
+  kind: 'health' | 'gold' | 'other';
+  value: number;
+  /** The full question (game text is English). */
+  ask: string;
+  /** Wiki page the number comes from. */
+  wiki: string;
+  /** Set when the game files hold the same number. */
+  gameFile?: string;
+}
+
 export interface MonsterData {
   patch: string;
   fetchedAt: string;
   sources: Record<string, { url: string; fields: string[]; license?: string; note?: string }>;
   monsters: Monster[];
   buffs: Buff[];
+  rift: RiftFact[];
 }

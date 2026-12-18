@@ -4,7 +4,7 @@
  * Dragon CDN, which is fine here because this page is not part of the game.
  */
 import './db.css';
-import { buffs, champions, items, lore, meta, monsterMeta, monsters, type Buff, type Champion, type Item, type Monster, type MonsterStat } from '../data';
+import { buffs, champions, items, lore, meta, monsterMeta, monsters, rift, type Buff, type RiftFact, type Champion, type Item, type Monster, type MonsterStat } from '../data';
 import { normalize } from '../game/search';
 import { LEGAL } from '../game/name';
 import { CATEGORY_BLOCK } from '../game/state';
@@ -142,10 +142,19 @@ const BUFF_COLS: Column<Buff>[] = [
   { key: 'ask', label: 'Question', value: (b) => b.ask },
 ];
 
+const riftValue = (f: RiftFact) => (f.kind === 'health' ? `${dec.format(f.value)} HP` : f.kind === 'gold' ? `${dec.format(f.value)} gold` : dec.format(f.value));
+
+const RIFT_COLS: Column<RiftFact>[] = [
+  { key: 'name', label: 'Subject', value: (f) => f.name },
+  { key: 'topic', label: 'Topic', value: (f) => f.topic },
+  { key: 'value', label: 'Value', value: (f) => f.value, render: riftValue, num: true },
+  { key: 'ask', label: 'Question', value: (f) => f.ask },
+];
+
 // ------------------------------------------------------------------ state
 
-type Tab = 'champions' | 'items' | 'monsters' | 'buffs' | 'questions';
-type Row = Champion | Item | Monster | Buff;
+type Tab = 'champions' | 'items' | 'monsters' | 'buffs' | 'rift' | 'questions';
+type Row = Champion | Item | Monster | Buff | RiftFact;
 const state = {
   tab: 'champions' as Tab,
   q: '',
@@ -155,8 +164,9 @@ const state = {
   mode: '',
   group: '',
   source: '',
+  topic: '',
   hideConsumables: true,
-  sort: { champions: { key: 'name', dir: 1 }, items: { key: 'gold', dir: -1 }, monsters: { key: 'spawn', dir: 1 }, buffs: { key: 'source', dir: 1 }, questions: { key: '', dir: 1 } } as Record<Tab, { key: string; dir: number }>,
+  sort: { champions: { key: 'name', dir: 1 }, items: { key: 'gold', dir: -1 }, monsters: { key: 'spawn', dir: 1 }, buffs: { key: 'source', dir: 1 }, rift: { key: 'topic', dir: 1 }, questions: { key: '', dir: 1 } } as Record<Tab, { key: string; dir: number }>,
   selected: null as string | null,
 };
 
@@ -165,9 +175,9 @@ const table = $<HTMLTableElement>('table');
 const tools = $<HTMLElement>('tools');
 const detail = $<HTMLElement>('detail');
 
-$('meta').textContent = `Patch ${meta.patch} · updated ${meta.fetchedAt} · ${champions.length} champions, ${items.length} items, ${monsters.length} monsters and minions, ${buffs.length} buff numbers`;
+$('meta').textContent = `Patch ${meta.patch} · updated ${meta.fetchedAt} · ${champions.length} champions, ${items.length} items, ${monsters.length} monsters and minions, ${buffs.length} buff numbers, ${rift.length} Summoner's Rift numbers`;
 $('sources').innerHTML = `Sources: <a href="https://developer.riotgames.com/docs/lol#data-dragon" target="_blank" rel="noreferrer">Riot Data Dragon</a> (stats, prices, skins),
-  <a href="https://wiki.leagueoflegends.com/" target="_blank" rel="noreferrer">League of Legends Wiki</a> (release dates, BE/RP, skin data, monster spawn times and buffs; CC BY-SA 3.0),
+  <a href="https://wiki.leagueoflegends.com/" target="_blank" rel="noreferrer">League of Legends Wiki</a> (release dates, BE/RP, skin data, monster spawn times, buffs, turrets and Rift rules; CC BY-SA 3.0),
   <a href="https://www.communitydragon.org/" target="_blank" rel="noreferrer">CommunityDragon</a> (monster and minion stats from the game files, checked against the wiki),
   <a href="https://universe.leagueoflegends.com/" target="_blank" rel="noreferrer">Riot Universe</a> (regions), community charts and the official Arcane account (height, age). ${LEGAL}`;
 
@@ -191,7 +201,7 @@ function renderTools(): void {
   }
   const search = el('input', 'search');
   search.type = 'search';
-  search.placeholder = state.tab === 'champions' ? 'Search by name or title…' : state.tab === 'buffs' ? 'Search buffs and questions…' : 'Search by name…';
+  search.placeholder = state.tab === 'champions' ? 'Search by name or title…' : state.tab === 'buffs' ? 'Search buffs and questions…' : state.tab === 'rift' ? 'Search questions…' : 'Search by name…';
   search.value = state.q;
   search.addEventListener('input', () => {
     state.q = search.value;
@@ -205,6 +215,8 @@ function renderTools(): void {
     );
   } else if (state.tab === 'monsters') {
     parts.push(select('Type', uniq(monsters.map((m) => m.group)), state.group, (v) => { state.group = v; renderTable(); }));
+  } else if (state.tab === 'rift') {
+    parts.push(select('Topic', uniq(rift.map((f) => f.topic)), state.topic, (v) => { state.topic = v; renderTable(); }));
   } else if (state.tab === 'buffs') {
     parts.push(select('From', uniq(buffs.map((b) => b.source)), state.source, (v) => { state.source = v; renderTable(); }));
   } else {
@@ -225,6 +237,10 @@ function rows(): Row[] {
   const q = normalize(state.q);
   if (state.tab === 'monsters') {
     return monsters.filter((m) => (!q || normalize(m.name).includes(q)) && (!state.group || m.group === state.group));
+  }
+  if (state.tab === 'rift') {
+    return rift.filter((f) =>
+      (!q || normalize(f.name).includes(q) || normalize(f.ask).includes(q)) && (!state.topic || f.topic === state.topic));
   }
   if (state.tab === 'buffs') {
     return buffs.filter((b) =>
@@ -277,7 +293,7 @@ const note = el('p', 'hint table-note');
 
 function renderTable(): void {
   if (state.tab === 'questions') { note.remove(); return renderQuestions(); }
-  const COLS: Record<Exclude<Tab, 'questions'>, Column<never>[]> = { champions: CHAMP_COLS, items: ITEM_COLS, monsters: MONSTER_COLS, buffs: BUFF_COLS };
+  const COLS: Record<Exclude<Tab, 'questions'>, Column<never>[]> = { champions: CHAMP_COLS, items: ITEM_COLS, monsters: MONSTER_COLS, buffs: BUFF_COLS, rift: RIFT_COLS };
   const cols = COLS[state.tab] as unknown as Column<Row>[];
   const sort = state.sort[state.tab];
   const col = cols.find((c) => c.key === sort.key) ?? cols[0];
@@ -328,6 +344,9 @@ function renderTable(): void {
   if (state.tab === 'monsters') {
     table.after(note);
     note.textContent = `Values when each one first spawns (patch ${monsterMeta.patch}, fetched ${monsterMeta.fetchedAt}), from the game files and checked against the League of Legends Wiki. * not asked in the game: the sources disagree or the value depends on the match (hover for why).`;
+  } else if (state.tab === 'rift') {
+    table.after(note);
+    note.textContent = `Summoner's Rift numbers from the League of Legends Wiki (fetched ${monsterMeta.fetchedAt}); the data script stops if one changes. Passive gold and death timers are also checked against the game files.`;
   } else note.remove();
 }
 
@@ -399,6 +418,19 @@ function showDetail(r: Row): void {
       parts.push(el('h3', '', 'Buff'), ul);
     }
     detail.replaceChildren(...parts);
+  } else if ('topic' in r) {
+    const f = r;
+    const head = el('div', 'dhead');
+    const t = el('div');
+    t.append(el('h2', '', f.name), el('p', 'sub', f.topic));
+    head.append(t);
+    const link = el('a', '', 'League of Legends Wiki');
+    link.href = f.wiki;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    const rowsList: [string, string | HTMLElement][] = [['Question', f.ask], ['Answer', riftValue(f)], ['Source', link]];
+    if (f.gameFile) rowsList.push(['Checked', `Same number in the game files (${f.gameFile}, patch ${monsterMeta.patch})`]);
+    detail.replaceChildren(close, head, dl(rowsList));
   } else if ('ask' in r) {
     const b = r;
     const head = el('div', 'dhead');

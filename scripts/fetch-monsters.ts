@@ -16,7 +16,7 @@
  * each expected number still appears there, and stops when one does not.
  */
 import { writeFile } from 'node:fs/promises';
-import type { Buff, Monster, MonsterData, MonsterStat } from '../src/data/types.ts';
+import type { Buff, Monster, MonsterData, MonsterStat, RiftFact } from '../src/data/types.ts';
 
 const UA = { 'User-Agent': 'topside-data-snapshot/0.1 (hobby project, build-time only)' };
 const CDRAGON = 'https://raw.communitydragon.org/latest';
@@ -136,6 +136,39 @@ const BUFFS: BuffConfig[] = [
   { id: 'red-duration', name: 'Crest of Cinders', source: 'Red Brambleback', kind: 'seconds', value: 120, ask: 'How many seconds does the red buff (Crest of Cinders) last?', page: 'Template:Buff_data_Crest_of_Cinders', check: '|duration     = 120 seconds' },
   { id: 'red-slow', name: 'Crest of Cinders', source: 'Red Brambleback', kind: 'percent', value: 10, ask: "How much % does the red buff's slow slow at level 1?", page: 'Template:Buff_data_Crest_of_Cinders', check: '{{rd|10;15;25|5;7.5;12.5|levels=1;6;11' },
   { id: 'red-burn', name: 'Crest of Cinders', source: 'Red Brambleback', kind: 'amount', value: 15, ask: "How much total true damage does the red buff's burn deal at level 1?", page: 'Template:Buff_data_Crest_of_Cinders', check: '{{pplevel|15 to 54|' },
+];
+
+/**
+ * Summoner's Rift rule and structure numbers. `check` must match the wiki page
+ * (a string, or a pattern when the number sits a few lines below its label).
+ */
+interface RiftConfig extends Omit<RiftFact, 'wiki' | 'gameFile'> {
+  page: string;
+  check: string | RegExp;
+}
+
+const RIFT: RiftConfig[] = [
+  { id: 'outer-turret-hp', name: 'Outer turret', topic: 'Structures', kind: 'health', value: 9000, ask: 'How much health does an outer turret have (plates included)?', page: 'Turret', check: /\|name\s*= Outer turret\n\|health\s*= 9000\n/ },
+  { id: 'inner-turret-hp', name: 'Inner turret', topic: 'Structures', kind: 'health', value: 5000, ask: 'How much health does an inner turret have?', page: 'Turret', check: /\|name\s*= Inner turret\n\|health\s*= 5000\n/ },
+  { id: 'inhib-turret-hp', name: 'Inhibitor turret', topic: 'Structures', kind: 'health', value: 4750, ask: 'How much health does an inhibitor turret have?', page: 'Turret', check: /\|name\s*= Inhibitor turret\n\|health\s*= 4750\n/ },
+  { id: 'nexus-turret-hp', name: 'Nexus turret', topic: 'Structures', kind: 'health', value: 3500, ask: 'How much health does a Nexus turret have?', page: 'Turret', check: /\|name\s*= Nexus turret\n\|health\s*= 3500\n/ },
+  { id: 'inhibitor-hp', name: 'Inhibitor', topic: 'Structures', kind: 'health', value: 4000, ask: 'How much health does an inhibitor have?', page: 'Inhibitor', check: 'Inhibitors have 4000 [[health]]' },
+  { id: 'nexus-hp', name: 'Nexus', topic: 'Structures', kind: 'health', value: 5500, ask: 'How much health does the Nexus have?', page: 'Nexus', check: 'The Nexus has 5500 [[health]]' },
+
+  { id: 'passive-gold', name: 'Passive gold', topic: 'Gold', kind: 'gold', value: 20.4, ask: 'How much passive gold does a champion earn every 10 seconds?', page: 'Gold', check: '{{g|20.4}} per 10 seconds' },
+  { id: 'plate-gold', name: 'Turret plate', topic: 'Gold', kind: 'gold', value: 120, ask: 'How much local gold does destroying one turret plate give?', page: 'Turret', check: "Destroying a plate grants {{g|120}} '''local''' gold." },
+  { id: 'outer-turret-gold', name: 'Outer turret', topic: 'Gold', kind: 'gold', value: 50, ask: 'How much global gold does each player get when an outer turret falls (before 11:00)?', page: 'Turret', check: /\|name\s*= Outer turret\n\|health\s*= 9000\n[\s\S]*?\|globalgold\s*= 50\n/ },
+  { id: 'inner-turret-gold', name: 'Inner turret', topic: 'Gold', kind: 'gold', value: 25, ask: 'How much global gold does each player get when an inner turret falls?', page: 'Turret', check: /\|name\s*= Inner turret\n[\s\S]*?\|globalgold\s*= 25\n/ },
+  { id: 'first-turret-gold', name: 'First turret', topic: 'Gold', kind: 'gold', value: 300, ask: 'How much bonus gold does the first turret takedown of the game give?', page: 'Turret', check: 'The first turret takedown grants a bonus {{g|300}}.' },
+  { id: 'kill-bounty', name: 'Champion kill', topic: 'Gold', kind: 'gold', value: 300, ask: 'How much is the base gold bounty for killing a champion below level 6 (no streaks)?', page: 'Champion_gold_bounties', check: '300g until level 6, then +10g per level, capped at 420g' },
+  { id: 'kill-bounty-max', name: 'Champion kill', topic: 'Gold', kind: 'gold', value: 420, ask: 'How much is the base gold bounty for killing a level 18 champion (no streaks)?', page: 'Champion_gold_bounties', check: '300g until level 6, then +10g per level, capped at 420g' },
+
+  { id: 'passive-gold-start', name: 'Passive gold', topic: 'Timers and rules', kind: 'other', value: 65, ask: 'How many seconds into the game does passive gold start?', page: 'Gold', check: 'starts at {{tt|1:05|' },
+  { id: 'death-timer-1', name: 'Death timer', topic: 'Timers and rules', kind: 'other', value: 10, ask: 'How many seconds is the death timer of a level 1 champion (before 15:00)?', page: 'Death', check: "'''BRW''' = {{pp|10;10;12;12;14;16;20;25;28;32.5;35;37.5;40;42.5;45;47.5;50;52.5|" },
+  { id: 'inhibitor-respawn', name: 'Inhibitor', topic: 'Timers and rules', kind: 'other', value: 300, ask: 'How many seconds after it is destroyed does an inhibitor respawn?', page: 'Inhibitor', check: 'Destroyed inhibitors respawn after 5 minutes' },
+  { id: 'nexus-turret-respawn', name: 'Nexus turret', topic: 'Timers and rules', kind: 'other', value: 180, ask: 'How many seconds after it is destroyed does a Nexus turret respawn?', page: 'Turret', check: 'Nexus turrets respawn 3 minutes after being destroyed' },
+  { id: 'homestart-ms', name: 'Homestart', topic: 'Timers and rules', kind: 'other', value: 175, ask: 'How much % bonus move speed does Homestart give at the start of the game?', page: 'Homeguard', check: "grants {{as|175% '''bonus''' movement speed}} for 15 seconds" },
+  { id: 'stealth-ward-sight', name: 'Stealth Ward', topic: 'Timers and rules', kind: 'other', value: 900, ask: 'What is the sight radius of a Stealth Ward?', page: 'Stealth_Ward', check: 'Have a sight radius of 900' },
 ];
 
 // ------------------------------------------------------------ game files
@@ -265,26 +298,53 @@ async function main(): Promise<void> {
     buffs.push({ ...b, wiki: `${WIKI}/${title}` });
   }
 
+  // rift numbers: wiki check, plus the game files where they hold the number
+  const map = JSON.parse(await get(`${CDRAGON}/game/data/maps/shipping/map11/map11.bin.json`)) as Record<string, Rec>;
+  const records = Object.values(map);
+  const constant = (key: string): number[] => records.flatMap((r) => {
+    const c = ((r.mGroups as Rec | undefined)?.['{5cb02b41}'] as Rec | undefined)?.mConstants as Record<string, { mValue?: number }> | undefined;
+    const v = c?.[key]?.mValue;
+    return v === undefined ? [] : [v];
+  });
+  const interval = constant('ai_AmbientGoldInterval')[0] ?? 5;
+  const deathTables = records.filter((r) => r.__type === 'DeathTimes').map((r) => (r.mTimeDeadPerLevel as number[]) ?? []);
+  const inGame: Record<string, boolean> = {
+    'passive-gold': constant('ai_AmbientGoldAmount').some((g) => Math.abs(g * (10 / interval) - 20.4) < 0.01),
+    'death-timer-1': deathTables.some((t) => t.slice(0, 10).join() === '10,10,12,12,14,16,20,25,28,32.5'),
+  };
+  const rift: RiftFact[] = [];
+  for (const { page: title, check, ...f } of RIFT) {
+    const raw = await page(title);
+    if (typeof check === 'string' ? !raw.includes(check) : !check.test(raw)) throw new Error(`${f.id}: ${String(check)} not found on ${title}; the value may have changed`);
+    const fact: RiftFact = { ...f, wiki: `${WIKI}/${title}` };
+    if (f.id in inGame) {
+      if (!inGame[f.id]) throw new Error(`${f.id}: the game files no longer hold ${f.value}`);
+      fact.gameFile = 'map11.bin.json';
+    }
+    rift.push(fact);
+  }
+
   const data: MonsterData = {
     patch,
     fetchedAt: new Date().toISOString().slice(0, 10),
     sources: {
       communityDragon: {
         url: `${CDRAGON}/game/data/characters/`,
-        fields: ['monster and minion stats, gold, experience, per-level growth'],
+        fields: ['monster and minion stats, gold, experience, per-level growth', 'passive gold and death timers (map11)'],
         note: `Riot Games game files, patch ${version}. Not endorsed by Riot Games.`,
       },
       leagueWiki: {
         url: `${WIKI}/Summoner%27s_Rift`,
-        fields: ['every monster number checked against its infobox', 'first spawn time, starting level', 'buff numbers (buff data templates)'],
+        fields: ['every monster number checked against its infobox', 'first spawn time, starting level', 'buff numbers (buff data templates)', 'turret, inhibitor, Nexus, gold and timer numbers'],
         license: 'CC BY-SA 3.0',
       },
     },
     monsters,
     buffs,
+    rift,
   };
   await writeFile(new URL('../src/data/monsters.json', import.meta.url), JSON.stringify(data, null, 1) + '\n');
-  console.log(`${monsters.length} monsters, ${buffs.length} buffs (patch ${patch})`);
+  console.log(`${monsters.length} monsters, ${buffs.length} buffs, ${rift.length} rift numbers (patch ${patch})`);
   for (const line of report) console.log(`  kept out of questions: ${line}`);
 }
 

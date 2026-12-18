@@ -277,7 +277,7 @@ describe('daily variety', () => {
     }
   });
 
-  it('asks Monsters and Buffs questions only from MONSTERS_FROM', async () => {
+  it('asks Monsters, Buffs and Rift questions only from MONSTERS_FROM', async () => {
     const { dailyGame } = await import('./dailyRounds');
     const { addDays } = await import('./daily');
     const cats = (day: string) => {
@@ -290,10 +290,11 @@ describe('daily variety', () => {
       }
       return out;
     };
-    for (let d = 1; d <= 20; d++) expect(cats(addDays(MONSTERS_FROM, -d))).not.toContain('Monsters');
+    const NEW = ['Monsters', 'Buffs', 'The Rift'];
+    for (let d = 1; d <= 20; d++) expect(cats(addDays(MONSTERS_FROM, -d)).filter((c) => NEW.includes(c))).toEqual([]);
     let seen = 0;
-    for (let d = 0; d < 20; d++) seen += cats(addDays(MONSTERS_FROM, d)).filter((c) => c === 'Monsters' || c === 'Buffs').length;
-    expect(seen).toBeGreaterThan(10);
+    for (let d = 0; d < 20; d++) seen += cats(addDays(MONSTERS_FROM, d)).filter((c) => NEW.includes(c)).length;
+    expect(seen).toBeGreaterThan(15);
   });
 
   it('never repeats a question from the two days before', async () => {
