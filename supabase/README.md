@@ -13,3 +13,17 @@ line and the endless leaderboard.
 
 Everything the browser may do is limited by Row Level Security: it can only
 insert results and call the read functions in `schema.sql`.
+
+## Friend groups (optional)
+
+Private groups whose members see each other's daily result (altitude and
+colored squares, never the answers), joined with a 6-character code or an
+invite link (`?group=CODE`).
+
+1. Run `schema.sql` first (groups use its `players` and `daily_results`).
+2. SQL Editor → New query → paste `groups.sql` → Run. It is safe to run again.
+
+Until `groups.sql` has run, the game hides everything about groups: it calls
+`my_groups` once on load, and a missing function means "no groups here".
+Limits (in `groups.sql`): 30 members a group, 3 groups per player, 3 new
+groups per player a day.

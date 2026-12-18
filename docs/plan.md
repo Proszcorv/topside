@@ -75,4 +75,45 @@ A sorrend szempontja az, hogy előbb azok jöjjenek, amikhez nem kell a felhaszn
 - Titkos kulcs nem kerülhet a kódba. A játék szövegei angolok, a riport magyar.
 
 ## Riport
-_(A cloud chat ide írja, pontonként: mi készült el, a commit, mit próbált ki és hogyan, mi maradt nyitva, és milyen döntést hozott a felhasználó helyett.)_
+Ág: `ux-batch` (a `main` 2ec48c3-ból). Minden pont előtt lefutott a `npx vitest run` és az `npm run build`, mindkettő zöld volt. A végén 11 tesztfájl és 75 teszt fut, a régi napi kérdéseket őrző snapshot-teszt végig zöld maradt. A böngészős próbák Playwrighttal mentek a dev szerveren (asztali 1280×720 és iPhone 13 nézet). A Supabase-hívásokat mindig mock fogta el, és a cloud környezetből a Supabase amúgy sem érhető el, így semmi nem ment fel.
+
+### A. Buffok saját ikonjai – **nem készült el (elakadt)**
+- **Miért:** ehhez a CommunityDragon játékfájljaiban kellene megkeresni a buff-ikonokat, de ebből a cloud környezetből nem érhető el sem a `raw.communitydragon.org`, sem a `ddragon.leagueoflegends.com`, sem a wiki (a proxy 403-mal tiltja). Ikont találgatni vagy ellenőrizetlen útvonalat beírni nem akartam.
+- **Nyitva:** a hálózat engedélyezése után (vagy a gépeden, ahol ezek elérhetők) a terv szerint megcsinálható. A `scripts/fetch-monsters.ts` `ICONS`/`RIFT_ICONS` mintájára kell bővíteni, HEAD-ellenőrzéssel.
+
+### B. Ikonok az autocomplete-ben – **nem készült el (elakadt)**
+- **Miért:** ugyanaz az ok. A champion-, item- és szörnyikonokat build előtt le kellene tölteni (Data Dragon, CommunityDragon), de ezek a hostok innen nem érhetők el. Futás közbeni külső képbetöltés a CLAUDE.md szerint nem lehet.
+- **Nyitva:** az egész pont. Ha a hostok elérhetők, a terv szerinti `scripts/fetch-icons.ts` (egy sprite sheet, lusta betöltéssel) új függőség nélkül megírható.
+
+### C. Archívum – **kész**, commit `4bddb6e`
+- **Mi készült:** a menüben „Archive”: az 1. naptól tegnapig minden nap listázva, mellette a napi és az archív eredmény. Az archív kör az adott nap 7 kérdését adja (`dailyGame(day)`). Külön kulcson mentődik (`archive:<day>`), és sehova nem számít: nincs streak, statisztika, history, online küldés, és Share gomb sincs. A vége-képernyőn „Archive #N” és dátum látszik, Menu és Archive gombbal.
+- **Kipróbálva:** `src/game/archive.test.ts` (a napok listája nem tartalmazza a mai napot; az archív mentés nem kerül a napi mentések, a history és a stats közé; a localStorage-ban egyetlen `archive:` kulcs lesz). Playwrighttal végigjátszottam egy archív napot, a 3. körnél újratöltéssel. A localStorage-ban utána csak az `archive:2026-12-15` és a `howto` kulcs volt, Supabase-hívás nem történt.
+- **Döntöttem:** (Kérdések 2.) a javaslatod szerint az archív kör sehova nem számít. Újratöltésnél az archív kör ott folytatódik, ahol abbamaradt, és nem számít lejárt időnek, mert itt nincs mit védeni (ez a legegyszerűbb, és nem sért szabályt). Már lejátszott napi feladványt is újra lehet játszani archívumként, a napi eredmény ettől nem változik.
+
+### D. Gyakorlás kategóriánként – **kész**, commit `09c8520`
+- **Mi készült:** a menüben „Practice”: kategóriaválasztó (mind a 11 kategória), utána végtelen kérdés abból a kategóriából. Ugyanaz a kártya és ugyanaz az eredményjelzés, mint a napiban, plusz egy Finish gomb. A Finish összegzést mutat (válaszok száma, a „nice or better” aránya, sávonkénti darabszám, leghosszabb combo). Nincs süllyedés és rekord, a hajó a csatorna aljáról is folytatja. Semmi nem mentődik, nem kerül a Flight logba és nem megy fel online.
+- **Kódváltozás:** a `RoundSource` eddig feltételezte, hogy mindig van választható sablon. Egy kategóriában viszont lehet, hogy csak egy sablon van (Item cost), vagy egy sincs „Nevezd meg” módban (Buffs). Ilyenkor most lazít az ismétlési szabályokon, és ha egy sablon minden alanyát megkérdezte, újrakezdi a listát. Napi körben ez az ág soha nem fut le, a snapshot-teszt igazolja, hogy a régi napok kérdései nem változtak.
+- **Kipróbálva:** `src/game/practice.test.ts`: minden kategóriában 80 kör hiba nélkül, mindegyik a választott kategóriából. 80 miss után a hajó 0 m-en van, de a játék megy tovább. Playwrighttal 5 kör a The Rift kategóriában, aztán Finish és a Categories gomb. A localStorage-ba semmi nem került.
+- **Döntöttem:** (Kérdések 3.) időkorlát van, a napi idő (15/10 mp), ahogy a terv „Hogyan” része javasolta. A gyakorlás az összes kategóriát kínálja (a Monsters, Buffs és The Rift is, mint az endless), mert a `MONSTERS_FROM` csak a napi kört szűri.
+
+### E. Hajó-kozmetikumok – **kész**, commit `e2498a3`
+- **Mi készült:** négy dísz a terv szerinti feloldással: 3 napos streak → zászló (kis árboc a ballon tetején, lengő vörös zászlóval), 7 napos streak → réz ballon, „To the stars” rang → arany díszítés (a sárgaréz részek aranyra váltanak), 10 bullseye → szivárványos gőz. A Flight log új „Your airship” részében kapcsolhatók (a zárolt díszeknél kiírja, mi kell hozzá), a hajón azonnal látszanak, a választás a localStorage-ba kerül (`cosmetics`). A színcsere palettacsere a pixeles sprite-on (`recolorRGBA`), új rajz nélkül.
+- **Képernyőkép:** `docs/img/ship-cosmetics.png`. Bal felső: alap hajó. Jobb felső: minden dísz (réz ballon, zászló, arany, szivárványos gőz). Lent két másik ballonszín összehasonlításnak: bíbor és patinazöld (dev módban `?balloon=crimson` / `?balloon=verdigris`).
+- **Kipróbálva:** `src/game/cosmetics.test.ts` (a feloldási határok, és hogy csak a választott és feloldott díszt viseli), `recolorRGBA`-teszt. Playwrighttal feloldott állapotból (7 napos streak, 2400 m, 14 bullseye) képernyőképek a menüben és repülés közben, és a Flight logban kipróbáltam a be- és kikapcsolást.
+- **Döntöttem:** (Kérdések 4.) a terv szerinti feloldásokat használtam. A streaknél a legjobb streak számít (`bestStreak`), nem a mostani, így egy megszakadt sorozat után sem vész el a dísz. A bullseye-ok csak a napi körökből számítanak, az archívumból és a gyakorlásból nem. A terv 2–3 változatot említett: a dísz-készlet egy változat, a ballonszínből három van a képen. A réz lett a feloldható, mert a terv ezt írta. Ha a másik kettő tetszik, egy sorral cserélhető (`BALLOONS` a `src/render/ship.ts`-ben).
+
+### F. Baráti csoportok – **kód és SQL kész, séma nélkül rejtve**, commit `95f8a21`
+- **Mi készült:** a `supabase/groups.sql` két táblát hoz létre (`groups`, `group_members`), RLS-sel. A böngésző kulcsa közvetlenül semmit nem érhet el bennük. A függvények: `create_group`, `join_group`, `leave_group`, `my_groups`, `group_info`, `group_day`. A kód 6 karakteres, összetéveszthető betűk nélkül (nincs 0/O, 1/I/L). A kliens oldalán (`src/online/groups.ts`, `src/ui/groups.ts`): Groups gomb a menüben, „See how your groups flew today →” link a napi vége-képernyőn, csoport létrehozása, csatlakozás kóddal, meghívó link másolása, kilépés, és meghívó-ablak `?group=CODE` linkről. A név a toplistás név, ha még nincs, ott kéri. A csoport csak magasságot és színes négyzeteket mutat, válaszokat nem.
+- **Rejtve séma nélkül:** betöltéskor egyszer meghívja a `my_groups` függvényt. Ha ez hibát ad (404 vagy PGRST202, vagyis nincs ilyen függvény), illetve ha nincs hálózat, a Groups gomb és a vége-képernyős link nem jelenik meg, a `?group=` paraméter pedig nem csinál semmit. Teszt őrzi: `src/online/groups.test.ts`.
+- **Kipróbálva:**
+  - Az SQL-t egy helyi PostgreSQL 16-on futtattam a `schema.sql` után, kétszer egymás után (többször futtatható). Az anon szerepkörrel kipróbáltam: közvetlen táblaolvasás és -írás tiltva; csoport létrehozása; csatlakozás kisbetűs kóddal; dupla csatlakozás nem duplikál; nem létező kódra „no such group”; a `group_day` a tagoknak megmutatja az eredményt (a szerver számolta magasságot), kívülállónak 0 sort ad; a 3 csoportos limit működik; az utolsó kilépő törli a csoportot.
+  - A kliens tesztje (`groups.test.ts`) a kódformát, a linket és az SQL-lel való egyezést (függvénynevek, kódminta, limit) nézi.
+  - Playwrighttal mockolt szerverrel: séma nélkül nincs Groups gomb; sémával csoport létrehozása és a lista; meghívó linkről csatlakozás (a `?group=` utána eltűnik az URL-ből); iPhone nézetben egy régi napi (`?day=2026-12-14`) végén a csoport-link és a csoportlap.
+- **Döntöttem:** (Kérdések 5.) erre nem volt javaslat, ezért a legóvatosabb megoldást választottam: legfeljebb 30 tag egy csoportban, egy játékos legfeljebb 3 csoportban lehet, és naponta legfeljebb 3 új csoportot hozhat létre. A csoport más tagjainak eredményét akkor is látni, ha te még nem repültél aznap, mert csak magasság és négyzet látszik, válasz nem. Az SQL külön fájl (`groups.sql`), hogy a meglévő `schema.sql`-hez ne kelljen nyúlni.
+- **Nyitva:** a `groups.sql` lefuttatása a Supabase-ben (lásd a PR leírását), utána egy éles próba két böngészővel.
+
+### Egyéb
+- **Krug/Chemtech:** nem nyúltam hozzájuk, ahogy kérted (Kérdések 7.).
+- **Sorrend (Kérdések 1.):** A → F maradt, de az A és a B hálózat híján kimaradt, ezért a C–F pontokon dolgoztam.
+- **Autocomplete-ikonok mérete (Kérdések 6.):** a B nem készült el, így ebben nem kellett döntenem.
+- A CLAUDE.md-be bekerült az Archive, a Practice, a kozmetikumok és a csoportok rövid leírása, a `supabase/README.md`-be a csoportok telepítése.

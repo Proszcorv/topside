@@ -5,6 +5,7 @@ import type { RoundLog } from '../game/replay';
 import { BANDS } from '../game/scoring';
 import type { Stats } from '../game/storage';
 import type { Band } from '../game/types';
+import type { PracticeSummary } from '../game/practice';
 import { dataLink, el } from './dom';
 
 const num = new Intl.NumberFormat('en-US');
@@ -90,7 +91,7 @@ export class EndScreen {
     this.better = better;
   }
 
-  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void }): void {
+  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void; onGroups?: () => void }): void {
     const r = this.open();
     this.better = undefined;
     const combo = Math.max(0, ...opts.log.map((l) => l.out.combo));
@@ -128,12 +129,16 @@ export class EndScreen {
     tick();
     this.timer = window.setInterval(tick, 1000);
 
+    const groups = el('button', 'btn menu-log end-groups', 'See how your groups flew today →');
+    groups.hidden = !opts.onGroups;
+    if (opts.onGroups) groups.addEventListener('click', opts.onGroups, { once: true });
     r.append(
       head,
       el('div', 'end-rank', rankFor(opts.altitude)),
       el('div', 'card-target', `${num.format(opts.altitude)} m`),
       squares(opts.bands),
       this.compare,
+      groups,
       highlights(opts.altitude, opts.log),
       rounds(opts.log),
       stats,
@@ -142,6 +147,63 @@ export class EndScreen {
       dataLink('Check the answers in the data'),
     );
     shareBtn.focus();
+  }
+
+  /** A past day flown from the archive: the same result, but no share, stats or comparison. */
+  archive(opts: { day: number; date: string; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; onArchive: () => void; onMenu: () => void }): void {
+    const r = this.open();
+    const head = el('div', 'card-head');
+    head.append(el('span', '', `Archive #${opts.day}`), el('span', 'card-title', opts.date));
+    const list = el('button', 'btn primary', 'Archive');
+    list.addEventListener('click', opts.onArchive, { once: true });
+    const menu = el('button', 'btn', 'Menu');
+    menu.addEventListener('click', opts.onMenu, { once: true });
+    const row = el('div', 'end-actions');
+    row.append(menu, list);
+    r.append(
+      head,
+      el('div', 'end-rank', rankFor(opts.altitude)),
+      el('div', 'card-target', `${num.format(opts.altitude)} m`),
+      squares(opts.bands),
+      highlights(opts.altitude, opts.log),
+      rounds(opts.log),
+      el('p', 'card-note', 'Archive flights do not count for your streak, stats or the leaderboard.'),
+      row,
+      dataLink('Check the answers in the data'),
+    );
+    list.focus();
+  }
+
+  /** The end of a practice run: how the answers landed. Nothing of it is kept. */
+  practice(opts: { category: string; summary: PracticeSummary; bestCombo: number; onAgain: () => void; onOther: () => void; onMenu: () => void }): void {
+    const r = this.open();
+    const s = opts.summary;
+    const head = el('div', 'card-head');
+    head.append(el('span', '', 'Practice'), el('span', 'card-title', opts.category));
+    const bands = el('ul', 'practice-bands');
+    for (const b of BANDS) {
+      const li = el('li');
+      li.append(el('i', `sq band-${b}`), `${b} ${s.counts[b]}`);
+      bands.append(li);
+    }
+    const again = el('button', 'btn primary', 'Again');
+    again.addEventListener('click', opts.onAgain, { once: true });
+    const other = el('button', 'btn', 'Categories');
+    other.addEventListener('click', opts.onOther, { once: true });
+    const menu = el('button', 'btn', 'Menu');
+    menu.addEventListener('click', opts.onMenu, { once: true });
+    const row = el('div', 'end-actions');
+    row.append(menu, other, again);
+    r.append(
+      head,
+      el('div', 'end-rank', s.answers ? `${s.goodPct}% nice or better` : 'No answers yet'),
+      el('p', 'card-line', `${plural(s.answers, 'answer')}${opts.bestCombo >= 2 ? ` · longest combo ${opts.bestCombo}` : ''}`),
+      bands,
+      el('p', 'card-note', 'Practice runs are not saved and do not count anywhere.'),
+      row,
+      dataLink('Check the answers in the data'),
+    );
+    again.focus();
   }
 
   endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onDaily: () => void; onBoard?: () => void }): void {

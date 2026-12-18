@@ -59,6 +59,30 @@ async function call<T>(path: string, body: unknown, prefer?: string): Promise<T 
   }
 }
 
+/** An RPC result with the server's message on failure (for errors worth showing). */
+export type RpcResult<T> = { ok: true; data: T } | { ok: false; error: string; missing?: boolean };
+
+export async function rpc<T>(fn: string, body: unknown): Promise<RpcResult<T>> {
+  if (!online) return { ok: false, error: 'offline', missing: true };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const headers: Record<string, string> = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
+    if (SUPABASE_KEY.startsWith('eyJ')) headers.Authorization = `Bearer ${SUPABASE_KEY}`;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(body), signal: ctrl.signal });
+    const text = await res.text();
+    const json = text ? (JSON.parse(text) as unknown) : null;
+    if (res.ok) return { ok: true, data: json as T };
+    const msg = (json as { message?: string; code?: string } | null);
+    // PGRST202: no such function (the SQL was not run in this project)
+    return { ok: false, error: msg?.message ?? `error ${res.status}`, missing: res.status === 404 || msg?.code === 'PGRST202' };
+  } catch {
+    return { ok: false, error: 'The server cannot be reached right now.' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const bandDigits = (bands: readonly Band[]) => bands.map((b) => BANDS.indexOf(b)).join('');
 
 function sentDays(): string[] {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RGB } from './color';
-import { nearest, pixelateRGBA } from './pixelate';
+import { nearest, pixelateRGBA, recolorRGBA } from './pixelate';
 
 const PAL: RGB[] = [[0, 0, 0], [255, 255, 255], [200, 0, 0]];
 
@@ -29,5 +29,14 @@ describe('pixelateRGBA', () => {
     const src = new Uint8ClampedArray(2 * 2 * 4); // all transparent
     const { data } = pixelateRGBA(src, 2, 2, 1, 1, PAL);
     expect(Array.from(data).every((v) => v === 0)).toBe(true);
+  });
+});
+
+describe('recolorRGBA', () => {
+  it('swaps exact colors and leaves the rest', () => {
+    const px = new Uint8ClampedArray([1, 2, 3, 255, 9, 9, 9, 255, 1, 2, 3, 0]);
+    const out = recolorRGBA(px, [[[1, 2, 3], [7, 7, 7]]]);
+    expect([...out]).toEqual([7, 7, 7, 255, 9, 9, 9, 255, 1, 2, 3, 0]);
+    expect([...px.slice(0, 3)]).toEqual([1, 2, 3]);
   });
 });

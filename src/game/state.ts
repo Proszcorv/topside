@@ -1,5 +1,5 @@
 import { evaluate, hasPerfect, makeGuessRound, makeNameRound, type Answer, type Outcome, type Round } from '../puzzles/rounds';
-import { canName, CLOSEST_TEMPLATES, type ClosestTemplate } from '../puzzles/templates';
+import { canName, CLOSEST_TEMPLATES, valuesOf, type ClosestTemplate } from '../puzzles/templates';
 import { climbFor, nextCombo } from './scoring';
 import type { Band } from './types';
 
@@ -56,7 +56,14 @@ export class RoundSource {
   private make(i: number): Round {
     if (i % CATEGORY_BLOCK === 0) this.usedCategories.clear();
     const naming = i % 2 === 0;
-    const eligible = (t: ClosestTemplate) => !this.recent.includes(t.id) && (!naming || canName(t));
+    let eligible = (t: ClosestTemplate) => !this.recent.includes(t.id) && (!naming || canName(t));
+    // A narrow template list (practice: one category) may have nothing left
+    // under those rules; then repeats and guess rounds are allowed. A daily
+    // always has a choice, so its rounds never take this path.
+    if (!this.templates.some(eligible)) {
+      const loose = (t: ClosestTemplate) => !naming || canName(t);
+      eligible = this.templates.some(loose) ? loose : () => true;
+    }
     const fresh = (t: ClosestTemplate) => eligible(t) && !this.avoid.templates.has(t.id);
     const nameable = new Set(this.templates.filter(canName).map((t) => t.category));
     // name rounds still to come in this block, and categories left for them
@@ -81,6 +88,10 @@ export class RoundSource {
       const inCat = this.templates.filter((x) => eligible(x) && x.category === category);
       const freshInCat = inCat.filter(fresh);
       const t = this.pick(freshInCat.length ? freshInCat : inCat);
+      // every subject of this type asked already (long practice runs): they may come again
+      if (!(naming && canName(t)) && valuesOf(t, true).every((v) => this.asked.has(v.id))) {
+        for (const v of valuesOf(t, true)) this.asked.delete(v.id);
+      }
       const round = naming && canName(t) ? makeNameRound(t, this.rng) : makeGuessRound(t, this.rng, this.asked);
       if (!hasPerfect(round)) continue;
       if (this.avoid.questions.has(questionKey(round)) && ++retries < 20) continue;
@@ -101,6 +112,8 @@ export interface GameOptions {
   avoid?: Avoid;
   /** Daily: the question types of its day (see templatesFor); endless uses all. */
   templates?: readonly ClosestTemplate[];
+  /** Practice: never ends by itself, not even at the bottom (the player stops it). */
+  open?: boolean;
 }
 
 /**
@@ -124,6 +137,8 @@ export interface Scored extends Outcome {
 /** One playthrough: the rounds, the answers so far and the altitude they earned. */
 export class Game {
   readonly total: number;
+  /** Practice: the game never ends by itself. */
+  readonly open: boolean;
   index = 0;
   altitude: number;
   /** Highest altitude reached so far. */
@@ -138,6 +153,7 @@ export class Game {
   constructor(rng: () => number, opts: GameOptions) {
     this.source = new RoundSource(rng, opts.avoid, opts.templates);
     this.total = opts.total;
+    this.open = opts.open ?? false;
     this.altitude = opts.startAltitude ?? 0;
     this.peak = this.altitude;
   }
@@ -156,7 +172,7 @@ export class Game {
 
   /** Daily: all rounds answered. Endless: the ship fell back into the sewer. */
   get done(): boolean {
-    if (!this.answered) return false;
+    if (!this.answered || this.open) return false;
     return this.endless ? this.altitude <= 0 : this.index === this.total - 1;
   }
 

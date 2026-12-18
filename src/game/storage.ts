@@ -127,3 +127,32 @@ export function savedDays(): string[] {
   }
   return days.sort();
 }
+
+/**
+ * A past day's puzzle played from the archive. Kept apart from the daily
+ * saves (its own key prefix): an archive flight counts nowhere, neither in
+ * the streak, the stats and the history nor online.
+ */
+export interface ArchiveSave {
+  day: string;
+  answers: Answer[];
+}
+
+export function loadArchive(day: string): ArchiveSave {
+  const s = read<ArchiveSave>(`archive:${day}`);
+  return s && s.day === day && Array.isArray(s.answers) ? s : { day, answers: [] };
+}
+
+export function saveArchive(s: ArchiveSave): void {
+  write(`archive:${s.day}`, s);
+}
+
+/** The ship decorations the player switched on (see cosmetics.ts; locked ones stay off). */
+export function loadCosmetics(): Partial<Record<string, boolean>> {
+  const c = read<Partial<Record<string, boolean>>>('cosmetics');
+  return c && typeof c === 'object' ? c : {};
+}
+
+export function saveCosmetics(c: Partial<Record<string, boolean>>): void {
+  write('cosmetics', c);
+}
