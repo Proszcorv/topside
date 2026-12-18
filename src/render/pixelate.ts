@@ -112,3 +112,20 @@ export function pixelateImage(img: HTMLImageElement, targetW: number): HTMLCanva
   out.getContext('2d')!.putImageData(new ImageData(data, width, height), 0, 0);
   return out;
 }
+
+/** Replace exact palette colors (from → to) in RGBA pixels; other pixels stay. */
+export function recolorRGBA(data: Uint8ClampedArray, swaps: readonly (readonly [RGB, RGB])[]): Uint8ClampedArray<ArrayBuffer> {
+  const out = new Uint8ClampedArray(data);
+  const map = new Map(swaps.map(([a, b]) => [(a[0] << 16) | (a[1] << 8) | a[2], b]));
+  for (let i = 0; i < out.length; i += 4) {
+    if (!out[i + 3]) continue;
+    const to = map.get((out[i] << 16) | (out[i + 1] << 8) | out[i + 2]);
+    if (to) out.set(to, i);
+  }
+  return out;
+}
+
+/** The canvas colors of SHIP_PALETTE, shadow to highlight (balloon and sails). */
+export const CANVAS = SHIP_PALETTE.slice(9, 13);
+/** The two brass colors (fittings and trim). */
+export const BRASS = SHIP_PALETTE.slice(5, 7);

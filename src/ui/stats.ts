@@ -6,6 +6,7 @@ import type { History, Stats } from '../game/storage';
 import type { Band } from '../game/types';
 import { clock } from './end';
 import { el } from './dom';
+import { COSMETICS, type CosmeticId, type Progress } from '../game/cosmetics';
 
 const num = new Intl.NumberFormat('en-US');
 const WEEKS = 6;
@@ -35,7 +36,11 @@ export class StatsPanel {
     this.root.hidden = true;
   }
 
-  show(o: { today: string; stats: Stats; history: History; streak: number; log: LogStats; onBack: () => void }): void {
+  show(o: {
+    today: string; stats: Stats; history: History; streak: number; log: LogStats;
+    ship: { progress: Progress; chosen: Partial<Record<string, boolean>>; onToggle: (id: CosmeticId, on: boolean) => void };
+    onBack: () => void;
+  }): void {
     const days = Object.keys(o.history).sort();
     const alts = days.map((d) => o.history[d].altitude);
     const avg = alts.length ? Math.round(alts.reduce((a, b) => a + b, 0) / alts.length) : 0;
@@ -145,6 +150,20 @@ export class StatsPanel {
       }
     } else cats.append(el('p', 'log-info', 'Fly a daily to see your categories.'));
 
+    // ship decorations: earned by dailies, switched on and off here
+    const ship = el('div', 'log-ship');
+    for (const c of COSMETICS) {
+      const open = c.unlocked(o.ship.progress);
+      const label = el('label', `log-cosmetic${open ? '' : ' locked'}`);
+      const box = el('input');
+      box.type = 'checkbox';
+      box.disabled = !open;
+      box.checked = open && Boolean(o.ship.chosen[c.id]);
+      box.addEventListener('change', () => o.ship.onToggle(c.id, box.checked));
+      label.append(box, el('b', '', c.name), el('span', '', open ? 'unlocked' : c.need));
+      ship.append(label);
+    }
+
     const endless = el('p', 'card-line');
     endless.append(
       el('span', 'k', 'Endless record: '),
@@ -156,7 +175,7 @@ export class StatsPanel {
     const row = el('div', 'end-actions');
     row.append(back);
 
-    this.root.replaceChildren(head, stats, el('h3', 'log-h', 'Daily flights'), cal, info, legend, el('h3', 'log-h', 'Highlights'), high, el('h3', 'log-h', 'All answers'), bars, el('h3', 'log-h', 'By category (nice or better)'), cats, endless, row);
+    this.root.replaceChildren(head, stats, el('h3', 'log-h', 'Daily flights'), cal, info, legend, el('h3', 'log-h', 'Highlights'), high, el('h3', 'log-h', 'All answers'), bars, el('h3', 'log-h', 'By category (nice or better)'), cats, el('h3', 'log-h', 'Your airship'), ship, endless, row);
     this.root.hidden = false;
     back.focus();
   }

@@ -2,7 +2,7 @@ import './style.css';
 import { addDays, dayNumber, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
-import { clearDaily, loadArchive, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, type Stats } from './game/storage';
+import { clearDaily, loadArchive, loadCosmetics, saveCosmetics, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, type Stats } from './game/storage';
 import { archiveDays } from './game/archive';
 import { ArchivePanel, type ArchiveDay } from './ui/archive';
 import { practiceCategories, practiceGame, practiceSummary } from './game/practice';
@@ -12,7 +12,8 @@ import { replayDaily } from './game/replay';
 import { dailyGame } from './game/dailyRounds';
 import { StatsPanel } from './ui/stats';
 import { HowToPanel } from './ui/howto';
-import { logStats } from './game/logStats';
+import { logStats, type LogStats } from './game/logStats';
+import { lookFor, type Progress } from './game/cosmetics';
 import { sound } from './audio/sound';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
@@ -223,6 +224,7 @@ function startDaily(): void {
       saveStats(stats);
     }
     recordHistory(today, { altitude: game.altitude, bands: [...game.bands] });
+    if (fresh) applyLook();
     hudRound.textContent = 'end';
     let compareText = '';
     let compareBetter: number | undefined;
@@ -500,20 +502,45 @@ function backfillHistory(): void {
 }
 backfillHistory();
 
+/** Highlights of all finished dailies (archive and practice never count). */
+const dailyLog = () =>
+  logStats(
+    loadHistory(),
+    savedDays()
+      .filter((d) => d <= today)
+      .map((d) => loadDaily(d))
+      .filter((s) => s.answers.length >= DAILY_ROUNDS),
+  );
+
+/** What the cosmetics unlock by. */
+const progress = (stats: Stats, log: LogStats): Progress => ({ bestStreak: stats.bestStreak, bestAltitude: stats.bestAltitude, bullseyes: log.bullseyes });
+
+/** Dress the ship in the decorations chosen and earned. */
+function applyLook(p: Progress = progress(loadStats(), dailyLog())): void {
+  const look = lookFor(loadCosmetics(), p);
+  const devBalloon = import.meta.env.DEV ? params.get('balloon') : null;
+  scene.setLook({ flag: look.flag, balloon: devBalloon ?? (look.balloon ? 'copper' : null), trim: look.trim, smoke: look.smoke });
+}
+applyLook();
+
 function openLog(back: () => void): void {
   const stats = loadStats();
+  const log = dailyLog();
+  const p = progress(stats, log);
   flightLog.show({
     today,
     stats,
     history: loadHistory(),
     streak: liveStreak(stats),
-    log: logStats(
-      loadHistory(),
-      savedDays()
-        .filter((d) => d <= today)
-        .map((d) => loadDaily(d))
-        .filter((s) => s.answers.length >= DAILY_ROUNDS),
-    ),
+    log,
+    ship: {
+      progress: p,
+      chosen: loadCosmetics(),
+      onToggle: (id, on) => {
+        saveCosmetics({ ...loadCosmetics(), [id]: on });
+        applyLook(p);
+      },
+    },
     onBack: () => {
       flightLog.hide();
       back();

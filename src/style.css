@@ -532,3 +532,12 @@ body[data-layout="stack"] .practice-cat, body[data-layout="side"] .practice-cat 
 .practice-bands li { display: flex; align-items: center; gap: calc(var(--u) * 1); }
 .card-result .card-buttons { display: flex; gap: calc(var(--u) * 2); }
 .card-result .card-buttons .btn { flex: 1; }
+
+/* ---- ship decorations (flight log) ---- */
+.log-ship { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1) calc(var(--u) * 2); font-size: 0.78em; }
+body[data-layout="stack"] .log-ship { grid-template-columns: 1fr; }
+.log-cosmetic { display: grid; grid-template-columns: auto 1fr; column-gap: calc(var(--u) * 1.5); align-items: center; cursor: pointer; min-height: calc(var(--u) * 7); }
+.log-cosmetic input { grid-row: span 2; width: calc(var(--u) * 3.5); height: calc(var(--u) * 3.5); accent-color: var(--brass); }
+.log-cosmetic span { font-size: 0.85em; opacity: 0.7; }
+.log-cosmetic.locked { cursor: default; opacity: 0.55; }
+body[data-layout="stack"] .log-cosmetic, body[data-layout="side"] .log-cosmetic { min-height: 44px; }
