@@ -6,7 +6,6 @@ import { BANDS } from '../game/scoring';
 import type { Stats } from '../game/storage';
 import type { Band } from '../game/types';
 import { dataLink, el } from './dom';
-import { cardBlob, drawShareCard } from './shareImage';
 
 const num = new Intl.NumberFormat('en-US');
 
@@ -34,32 +33,20 @@ async function copy(text: string): Promise<boolean> {
 }
 
 /**
- * Share the result picture: the phone's share sheet where it takes files,
- * else the clipboard, else a download. Returns the button's new label.
+ * Share the result text: the share sheet on touch devices (Messenger,
+ * Discord…), the clipboard elsewhere. The link in it unfurls into the
+ * preview picture. Returns the button's new label.
  */
-async function shareImage(canvas: HTMLCanvasElement, name: string, text: string): Promise<string> {
-  const blob = await cardBlob(canvas);
-  if (!blob) return 'Image failed';
-  const file = new File([blob], name, { type: 'image/png' });
-  if (navigator.canShare?.({ files: [file] })) {
+async function shareResult(text: string): Promise<string> {
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try {
-      await navigator.share({ files: [file], text });
+      await navigator.share({ text });
       return 'Shared!';
     } catch (e) {
-      if ((e as Error).name === 'AbortError') return 'Share image';
+      if ((e as Error).name === 'AbortError') return 'Share';
     }
   }
-  try {
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    return 'Image copied!';
-  } catch {
-    const a = el('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    return 'Image saved';
-  }
+  return (await copy(text)) ? 'Copied!' : 'Copy failed';
 }
 
 const hms = (ms: number) => {
@@ -103,7 +90,7 @@ export class EndScreen {
     this.better = better;
   }
 
-  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; stage?: HTMLCanvasElement; onEndless: () => void; onLog: () => void }): void {
+  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void }): void {
     const r = this.open();
     this.better = undefined;
     const combo = Math.max(0, ...opts.log.map((l) => l.out.combo));
@@ -123,29 +110,17 @@ export class EndScreen {
       stats.append(d);
     }
 
-    const copyBtn = el('button', 'btn', 'Copy text');
-    copyBtn.addEventListener('click', async () => {
-      copyBtn.textContent = (await copy(textNow())) ? 'Copied!' : 'Copy failed';
-      setTimeout(() => (copyBtn.textContent = 'Copy text'), 1600);
+    const shareBtn = el('button', 'btn primary', 'Share');
+    shareBtn.addEventListener('click', async () => {
+      shareBtn.textContent = await shareResult(textNow());
+      setTimeout(() => (shareBtn.textContent = 'Share'), 1600);
     });
-    const share = el('div', 'end-actions');
-    if (opts.stage) {
-      const stage = opts.stage;
-      const imgBtn = el('button', 'btn primary', 'Share image');
-      imgBtn.addEventListener('click', async () => {
-        const card = drawShareCard(stage, { day: opts.day, altitude: opts.altitude, bands: opts.bands, streak: opts.streak, site: location.host + location.pathname.replace(/\/(index\.html)?$/, '') });
-        imgBtn.textContent = await shareImage(card, `${GAME_NAME.toLowerCase()}-${opts.day}.png`, textNow());
-        setTimeout(() => (imgBtn.textContent = 'Share image'), 1600);
-      });
-      share.append(imgBtn);
-    } else copyBtn.classList.add('primary');
-    share.append(copyBtn);
     const endless = el('button', 'btn', 'Endless');
     endless.addEventListener('click', opts.onEndless, { once: true });
     const log = el('button', 'btn', 'Flight log');
     log.addEventListener('click', opts.onLog, { once: true });
     const row = el('div', 'end-actions');
-    row.append(log, endless);
+    row.append(log, endless, shareBtn);
     this.compare = el('p', 'end-compare');
 
     const next = el('p', 'card-note');
@@ -162,12 +137,11 @@ export class EndScreen {
       highlights(opts.altitude, opts.log),
       rounds(opts.log),
       stats,
-      share,
       row,
       next,
       dataLink('Check the answers in the data'),
     );
-    (share.firstElementChild as HTMLElement).focus();
+    shareBtn.focus();
   }
 
   endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onDaily: () => void; onBoard?: () => void }): void {
