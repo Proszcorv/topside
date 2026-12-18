@@ -497,3 +497,27 @@ body[data-layout="stack"] .howto-bands { grid-template-columns: 1fr; }
 .log-bar.best .log-fill { background: #5fbf5f; }
 .log-bar.worst .log-fill { background: #8a5a34; }
 .log-bar.best .log-cat::after { content: ' ★'; color: #8fd36a; }
+
+/* ---- archive ---- */
+.archive-list { list-style: none; display: grid; gap: calc(var(--u) * 0.8); }
+.archive-day {
+  font: inherit;
+  font-size: 0.8em;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 5ch 12ch 1fr;
+  align-items: center;
+  gap: calc(var(--u) * 1.5);
+  text-align: left;
+  min-height: calc(var(--u) * 7);
+  padding: 0 calc(var(--u) * 2);
+  color: var(--ink);
+  background: #0f0d0a;
+  border: calc(var(--u) * 0.5) solid #2a241b;
+  cursor: pointer;
+}
+.archive-day:hover, .archive-day:focus-visible { border-color: var(--brass); }
+.archive-no { color: var(--brass); }
+.archive-what { opacity: 0.6; text-align: right; }
+.archive-day.flown .archive-what { opacity: 1; color: #cbbf9f; }
+body[data-layout="stack"] .archive-day, body[data-layout="side"] .archive-day { min-height: 44px; }

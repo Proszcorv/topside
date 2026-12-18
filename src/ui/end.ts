@@ -144,6 +144,31 @@ export class EndScreen {
     shareBtn.focus();
   }
 
+  /** A past day flown from the archive: the same result, but no share, stats or comparison. */
+  archive(opts: { day: number; date: string; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; onArchive: () => void; onMenu: () => void }): void {
+    const r = this.open();
+    const head = el('div', 'card-head');
+    head.append(el('span', '', `Archive #${opts.day}`), el('span', 'card-title', opts.date));
+    const list = el('button', 'btn primary', 'Archive');
+    list.addEventListener('click', opts.onArchive, { once: true });
+    const menu = el('button', 'btn', 'Menu');
+    menu.addEventListener('click', opts.onMenu, { once: true });
+    const row = el('div', 'end-actions');
+    row.append(menu, list);
+    r.append(
+      head,
+      el('div', 'end-rank', rankFor(opts.altitude)),
+      el('div', 'card-target', `${num.format(opts.altitude)} m`),
+      squares(opts.bands),
+      highlights(opts.altitude, opts.log),
+      rounds(opts.log),
+      el('p', 'card-note', 'Archive flights do not count for your streak, stats or the leaderboard.'),
+      row,
+      dataLink('Check the answers in the data'),
+    );
+    list.focus();
+  }
+
   endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onDaily: () => void; onBoard?: () => void }): void {
     const r = this.open();
     const head = el('div', 'card-head');

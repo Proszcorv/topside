@@ -2,7 +2,9 @@ import './style.css';
 import { addDays, dayNumber, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
-import { clearDaily, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveDaily, savedDays, saveStats, seenHowTo, type Stats } from './game/storage';
+import { clearDaily, loadArchive, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, type Stats } from './game/storage';
+import { archiveDays } from './game/archive';
+import { ArchivePanel, type ArchiveDay } from './ui/archive';
 import { replayDaily } from './game/replay';
 import { dailyGame } from './game/dailyRounds';
 import { StatsPanel } from './ui/stats';
@@ -143,6 +145,7 @@ const end = new EndScreen(ui);
 const flightLog = new StatsPanel(ui);
 const howTo = new HowToPanel(ui);
 const board = new LeaderboardPanel(ui);
+const archive = new ArchivePanel(ui);
 const fmtNum = new Intl.NumberFormat('en-US');
 const params = new URLSearchParams(location.search);
 /** Dev only: ?day=YYYY-MM-DD plays another day's puzzle. */
@@ -265,6 +268,51 @@ function startDaily(): void {
     onDone: () => finish(true),
   });
 }
+
+/**
+ * A past day's puzzle from the archive: the same seven rounds as on the
+ * day, saved apart from the dailies. It counts nowhere (no streak, stats,
+ * history or online result) and has no share, so it cannot pass for the
+ * real daily. A reload simply goes on where it was.
+ */
+function startArchive(day: string): void {
+  end.hide();
+  hudLabel.textContent = `archive #${dayNumber(day)}`;
+  const game = dailyGame(day);
+  let save = loadArchive(day);
+  try {
+    for (const a of save.answers) {
+      game.answer(a);
+      if (!game.done) game.next();
+    }
+  } catch {
+    save = { day, answers: [] };
+    saveArchive(save);
+    return startArchive(day);
+  }
+  scene.jumpTo(game.altitude);
+  const finish = () => {
+    hudRound.textContent = 'end';
+    end.archive({
+      day: dayNumber(day),
+      date: archiveDate.format(new Date(`${day}T12:00:00Z`)),
+      altitude: game.altitude,
+      bands: game.bands,
+      log: replayDaily(day, save.answers).log,
+      onArchive: () => backToDock(openArchive),
+      onMenu: () => backToDock(openMenu),
+    });
+  };
+  if (game.done) return finish();
+  playRounds(game, {
+    onAnswered: (a) => {
+      save.answers.push(a);
+      saveArchive(save);
+    },
+    onDone: finish,
+  });
+}
+const archiveDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /**
  * Endless: the ship takes off gently to its start height. From the first
@@ -410,6 +458,36 @@ function openLog(back: () => void): void {
   });
 }
 
+/** The list of past puzzles, at the dock. */
+function openArchive(): void {
+  wrap.classList.add('at-dock');
+  const days: ArchiveDay[] = archiveDays(today).map((day) => {
+    const save = loadArchive(day);
+    let altitude: number | undefined;
+    if (save.answers.length >= DAILY_ROUNDS) {
+      try {
+        altitude = replayDaily(day, save.answers).game.altitude;
+      } catch {
+        // the data changed since: show it as not finished
+      }
+    }
+    return { day, answered: save.answers.length, altitude };
+  });
+  archive.show({
+    days,
+    rounds: DAILY_ROUNDS,
+    history: loadHistory(),
+    onPick: (day) => {
+      archive.hide();
+      depart(loadArchive(day).answers.length === 0, () => startArchive(day));
+    },
+    onBack: () => {
+      archive.hide();
+      openMenu();
+    },
+  });
+}
+
 function openHowTo(): void {
   howTo.show(openMenu);
 }
@@ -431,6 +509,7 @@ function openMenu(): void {
     streak: liveStreak(stats),
     onLog: () => openLog(openMenu),
     onHelp: openHowTo,
+    onArchive: openArchive,
     onBoard: online
       ? () =>
           board.show(() => {

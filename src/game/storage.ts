@@ -127,3 +127,22 @@ export function savedDays(): string[] {
   }
   return days.sort();
 }
+
+/**
+ * A past day's puzzle played from the archive. Kept apart from the daily
+ * saves (its own key prefix): an archive flight counts nowhere, neither in
+ * the streak, the stats and the history nor online.
+ */
+export interface ArchiveSave {
+  day: string;
+  answers: Answer[];
+}
+
+export function loadArchive(day: string): ArchiveSave {
+  const s = read<ArchiveSave>(`archive:${day}`);
+  return s && s.day === day && Array.isArray(s.answers) ? s : { day, answers: [] };
+}
+
+export function saveArchive(s: ArchiveSave): void {
+  write(`archive:${s.day}`, s);
+}
