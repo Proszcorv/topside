@@ -1,4 +1,5 @@
 import { addDays, dayNumber } from '../game/daily';
+import { MIN_ANSWERS, type LogStats } from '../game/logStats';
 import { RANKS, rankFor, SQUARE } from '../game/rank';
 import { BANDS } from '../game/scoring';
 import type { History, Stats } from '../game/storage';
@@ -34,7 +35,7 @@ export class StatsPanel {
     this.root.hidden = true;
   }
 
-  show(o: { today: string; stats: Stats; history: History; streak: number; onBack: () => void }): void {
+  show(o: { today: string; stats: Stats; history: History; streak: number; log: LogStats; onBack: () => void }): void {
     const days = Object.keys(o.history).sort();
     const alts = days.map((d) => o.history[d].altitude);
     const avg = alts.length ? Math.round(alts.reduce((a, b) => a + b, 0) / alts.length) : 0;
@@ -110,6 +111,40 @@ export class StatsPanel {
       bars.append(row);
     }
 
+    // highlights: bullseyes, the best combo, flights without a bad answer
+    const high = el('div', 'end-stats three');
+    for (const [v, k] of [
+      [o.log.bullseyes, 'bullseyes'],
+      [o.log.bestCombo, 'best combo'],
+      [o.log.clean, 'clean flights'],
+    ] as const) {
+      const d = el('div');
+      d.append(el('b', '', num.format(v)), el('span', '', k));
+      high.append(d);
+    }
+    high.title = 'Clean flight: a daily without an "off" or "way off" answer';
+
+    // categories: share of bullseye / so close / nice answers
+    const cats = el('div', 'log-cats');
+    if (o.log.categories.length) {
+      const verdict = el('p', 'log-info');
+      verdict.textContent = o.log.strongest
+        ? `Strongest: ${o.log.strongest}${o.log.weakest ? ` · weakest: ${o.log.weakest}` : ''}`
+        : `Strongest and weakest show up after ${MIN_ANSWERS} answers in a category.`;
+      cats.append(verdict);
+      for (const c of o.log.categories) {
+        const row = el('div', `log-bar${c.category === o.log.strongest ? ' best' : c.category === o.log.weakest ? ' worst' : ''}`);
+        const pct = Math.round((c.good / c.answers) * 100);
+        const fill = el('i', 'log-fill');
+        fill.style.width = `${Math.max(3, pct)}%`;
+        const track = el('span', 'log-track');
+        track.append(fill);
+        row.title = `${c.category}: ${c.good} of ${c.answers} answers nice or better, ${c.perfect} bullseye${c.perfect === 1 ? '' : 's'}`;
+        row.append(el('span', 'log-band log-cat', c.category), track, el('span', 'log-n', `${pct}%`));
+        cats.append(row);
+      }
+    } else cats.append(el('p', 'log-info', 'Fly a daily to see your categories.'));
+
     const endless = el('p', 'card-line');
     endless.append(
       el('span', 'k', 'Endless record: '),
@@ -121,7 +156,7 @@ export class StatsPanel {
     const row = el('div', 'end-actions');
     row.append(back);
 
-    this.root.replaceChildren(head, stats, el('h3', 'log-h', 'Daily flights'), cal, info, legend, el('h3', 'log-h', 'All answers'), bars, endless, row);
+    this.root.replaceChildren(head, stats, el('h3', 'log-h', 'Daily flights'), cal, info, legend, el('h3', 'log-h', 'Highlights'), high, el('h3', 'log-h', 'All answers'), bars, el('h3', 'log-h', 'By category (nice or better)'), cats, endless, row);
     this.root.hidden = false;
     back.focus();
   }

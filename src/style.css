@@ -487,3 +487,13 @@ body[data-layout="stack"] .howto-kinds { grid-template-columns: 1fr; }
 .howto-bands .down { color: #e07a5a; }
 .howto-ranks { color: #cbbf9f; font-size: 0.9em; }
 body[data-layout="stack"] .howto-bands { grid-template-columns: 1fr; }
+
+/* flight log: highlights and categories */
+.end-stats.three { grid-template-columns: repeat(3, 1fr); }
+.log-cats { display: grid; gap: calc(var(--u) * 0.8); font-size: 0.75em; }
+.log-cats .log-bar { grid-template-columns: 15ch 1fr 4ch; }
+.log-cat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.log-fill { display: block; height: 100%; background: var(--brass-d); }
+.log-bar.best .log-fill { background: #5fbf5f; }
+.log-bar.worst .log-fill { background: #8a5a34; }
+.log-bar.best .log-cat::after { content: ' ★'; color: #8fd36a; }

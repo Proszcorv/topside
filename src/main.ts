@@ -7,6 +7,7 @@ import { replayDaily } from './game/replay';
 import { dailyGame } from './game/dailyRounds';
 import { StatsPanel } from './ui/stats';
 import { HowToPanel } from './ui/howto';
+import { logStats } from './game/logStats';
 import { sound } from './audio/sound';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
@@ -395,6 +396,13 @@ function openLog(back: () => void): void {
     stats,
     history: loadHistory(),
     streak: liveStreak(stats),
+    log: logStats(
+      loadHistory(),
+      savedDays()
+        .filter((d) => d <= today)
+        .map((d) => loadDaily(d))
+        .filter((s) => s.answers.length >= DAILY_ROUNDS),
+    ),
     onBack: () => {
       flightLog.hide();
       back();
