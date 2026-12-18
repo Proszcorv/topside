@@ -1,17 +1,24 @@
 import { sound } from '../audio/sound';
-import { champions, items, meta } from '../data';
+import { champions, items, meta, monsters } from '../data';
 import { comboMultiplier } from '../game/scoring';
 import type { Scored } from '../game/state';
 import { NameIndex, type Searchable } from '../game/search';
 import type { Band } from '../game/types';
 import type { Answer, Round } from '../puzzles/rounds';
-import { itemLabel } from '../puzzles/templates';
+import { askOf, itemLabel, type NameableTemplate } from '../puzzles/templates';
 import { el } from './dom';
 
 const champIndex = new NameIndex(champions);
 // mode items show their mode ("Sword of Blossoming Dawn (ARAM)"); search still matches the name
 const itemIndex = new NameIndex(items.map((i) => ({ id: i.id, name: itemLabel(i) })));
+const monsterIndex = new NameIndex(monsters);
 const patch = meta.patch.split('.').slice(0, 2).join('.');
+
+const NAME_POOL: Record<NameableTemplate['pool'], { index: NameIndex<Searchable>; placeholder: string }> = {
+  champion: { index: champIndex, placeholder: 'Champion name…' },
+  item: { index: itemIndex, placeholder: 'Item name…' },
+  monster: { index: monsterIndex, placeholder: 'Monster or minion…' },
+};
 
 const BAND_TEXT: Record<Band, string> = {
   perfect: 'BULLSEYE! Exact!',
@@ -160,8 +167,9 @@ export class RoundCard {
     let typed: () => Answer = () => null;
     if (round.kind === 'name') {
       r.append(head, el('p', 'card-q', t.question), el('div', 'card-target', t.format(round.target)), box);
-      const current = this.nameInput(round.template.pool === 'champion' ? champIndex : itemIndex, input, box, t.question, (id) => finish({ id }));
-      input.placeholder = t.pool === 'champion' ? 'Champion name…' : 'Item name…';
+      const pool = NAME_POOL[round.template.pool];
+      const current = this.nameInput(pool.index, input, box, t.question, (id) => finish({ id }));
+      input.placeholder = pool.placeholder;
       typed = () => {
         const id = current();
         return id ? { id } : null;
@@ -171,10 +179,10 @@ export class RoundCard {
         if (id) finish({ id });
       };
     } else {
-      r.append(head, el('div', 'card-target subject', round.subject.name), el('p', 'card-q', t.ask(round.subject.name)), box);
+      r.append(head, el('div', 'card-target subject', round.subject.name), el('p', 'card-q', askOf(t, round.subject)), box);
       input.inputMode = 'numeric';
       input.placeholder = 'Type a number…';
-      input.setAttribute('aria-label', t.ask(round.subject.name));
+      input.setAttribute('aria-label', askOf(t, round.subject));
       if (t.unit) box.append(el('span', 'card-unit', t.unit));
       box.classList.add('number');
       typed = () => {

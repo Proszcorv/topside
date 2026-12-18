@@ -54,7 +54,7 @@ export class Menu {
       el('p', 'menu-how', 'Fly from the smog of Zaun up topside to Piltover and the stars. Seven questions a day: the closer your answer, the higher your airship climbs.'),
       buttons,
       el('p', 'menu-facts', facts.join(' · ')),
-      dataLink('Browse champions, items and skins'),
+      dataLink('Browse champions, items, monsters and buffs'),
       el('p', 'menu-legal', LEGAL),
     );
     this.root.hidden = false;

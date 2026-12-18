@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { champions, items } from '../data';
 import { evaluate, hasPerfect, makeGuessRound, makeNameRound, type GuessRound, type NameRound } from '../puzzles/rounds';
-import { canName, CLOSEST_TEMPLATES, valuesOf, type NameableTemplate } from '../puzzles/templates';
+import { canName, CLOSEST_TEMPLATES, MONSTERS_FROM, valuesOf, type NameableTemplate } from '../puzzles/templates';
 import { mulberry32 } from '../render/random';
 import { bandFor, climbFor, CLIMB, nextCombo } from './scoring';
 import { NameIndex, normalize } from './search';
@@ -252,17 +252,48 @@ describe('replayDaily', () => {
 });
 
 describe('daily variety', () => {
-  it('keeps days before VARIETY_FROM unchanged', async () => {
-    const { dailyGame, VARIETY_FROM } = await import('./dailyRounds');
-    const { addDays, seedFor } = await import('./daily');
-    const day = addDays(VARIETY_FROM, -1);
-    const a = dailyGame(day);
-    const b = new RoundSource(mulberry32(seedFor(day)));
-    for (let i = 0; i < DAILY_ROUNDS; i++) {
-      expect(questionKey(a.current)).toBe(questionKey(b.get(i)));
-      a.answer(null);
-      if (!a.done) a.next();
+  it('replays every day already played exactly as it was', async () => {
+    const { dailyGame } = await import('./dailyRounds');
+    // question keys of the first dailies, as they were played
+    const PLAYED: Record<string, string[]> = {
+      '2026-12-11': ['champ-hp=545', 'region-size=region:Bilgewater', 'item-gold=1250', 'champ-skins=Volibear', 'item-ad=15', 'lore-height=height:Corki', 'champ-year=2009'],
+      '2026-12-12': ['champ-range=225', 'lore-giant=height:Trundle', 'champ-year=2022', 'item-mr=3050', 'item-gold=3200', 'region-size=region:Bandle City', 'champ-skins=22'],
+      '2026-12-13': ['item-gold=3250', 'champ-year=Braum', 'champ-skins=3', 'lore-age=age:Fiora', 'item-mr=80', 'lore-giant=height:Ornn', 'champ-hp=540'],
+      '2026-12-14': ['champ-range=175', 'item-hp=446656', 'item-gold=2700', 'region-size=region:Ionia', 'champ-year=2023', 'lore-giant=height:Chogath', 'champ-skins=20'],
+      '2026-12-15': ['champ-year=2016', 'item-gold=3087', 'item-armor=40', 'lore-age=age:Caitlyn', 'champ-skins=11', 'lore-height=height:Seraphine', 'champ-hp=615'],
+      '2026-12-16': ['champ-hp=640', 'lore-height=height:Talon', 'item-ad=45', 'lore-age=age:Akali', 'champ-skins=3', 'champ-year=Jayce', 'item-gold=350'],
+      '2026-12-17': ['champ-year=2022', 'skin-cost=Nautilus-5', 'item-mr=45', 'lore-height=height:Neeko', 'champ-range=450', 'region-size=region:Demacia', 'item-gold=1250'],
+      '2026-12-18': ['item-hp=450', 'champ-year=Smolder', 'champ-hp=595', 'region-size=region:Bandle City', 'champ-skins=19', 'lore-giant=height:Cassiopeia', 'item-gold=300'],
+    };
+    for (const [day, want] of Object.entries(PLAYED)) {
+      const g = dailyGame(day);
+      const got: string[] = [];
+      for (let i = 0; i < DAILY_ROUNDS; i++) {
+        got.push(questionKey(g.current));
+        g.answer(null);
+        if (!g.done) g.next();
+      }
+      expect(got, day).toEqual(want);
     }
+  });
+
+  it('asks Monsters and Buffs questions only from MONSTERS_FROM', async () => {
+    const { dailyGame } = await import('./dailyRounds');
+    const { addDays } = await import('./daily');
+    const cats = (day: string) => {
+      const g = dailyGame(day);
+      const out: string[] = [];
+      for (let i = 0; i < DAILY_ROUNDS; i++) {
+        out.push(g.current.template.category);
+        g.answer(null);
+        if (!g.done) g.next();
+      }
+      return out;
+    };
+    for (let d = 1; d <= 20; d++) expect(cats(addDays(MONSTERS_FROM, -d))).not.toContain('Monsters');
+    let seen = 0;
+    for (let d = 0; d < 20; d++) seen += cats(addDays(MONSTERS_FROM, d)).filter((c) => c === 'Monsters' || c === 'Buffs').length;
+    expect(seen).toBeGreaterThan(10);
   });
 
   it('never repeats a question from the two days before', async () => {

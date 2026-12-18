@@ -183,3 +183,5 @@ footer { padding: 8px 20px; font-size: 12px; color: var(--dim); border-top: 1px 
   .splash { margin-top: -16px; }
   footer { padding: 6px 12px; font-size: 11px; max-height: 64px; overflow: auto; }
 }
+.unsure { color: var(--dim); text-decoration: underline dotted; cursor: help; }
+.table-note { margin: 8px 4px; color: var(--dim); font-size: 13px; max-width: 70ch; }

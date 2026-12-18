@@ -1,14 +1,22 @@
-import { champions, items, lore, skins, type Champion, type Item } from '../data';
+import { buffs, champions, items, lore, monsterMeta, monsters, skins, type Buff, type Champion, type Item, type Monster, type MonsterStat } from '../data';
 
 const num = new Intl.NumberFormat('en-US');
 
 /** Question categories; one daily never repeats a category. */
-export const CATEGORIES = ['Champion stats', 'Release', 'Skins', 'Item cost', 'Item stats', 'Regions', 'Height', 'Age'] as const;
+export const CATEGORIES = ['Champion stats', 'Release', 'Skins', 'Item cost', 'Item stats', 'Regions', 'Height', 'Age', 'Monsters', 'Buffs'] as const;
+
+/**
+ * First daily with the Monsters and Buffs questions. Earlier dailies draw
+ * from the older templates only, so they replay exactly as they were played.
+ */
+export const MONSTERS_FROM = '2026-12-19';
 export type Category = (typeof CATEGORIES)[number];
 
 interface TemplateBase {
   id: string;
   category: Category;
+  /** First daily (YYYY-MM-DD) that may ask it; endless asks every template. */
+  since?: string;
   /** false: never asked as a 'name' round (too many champions share a value). */
   nameable?: false;
   /** Short title shown above the question. */
@@ -39,6 +47,11 @@ export type ClosestTemplate =
     pool: 'item';
     value: (i: Item) => number | null;
     targetable?: (i: Item) => boolean;
+  })
+  | (TemplateBase & {
+    pool: 'monster';
+    value: (m: Monster) => number | null;
+    targetable?: (m: Monster) => boolean;
   })
   | (TemplateBase & {
     /** Guess rounds only: a fixed list of subjects (skins, skin lines, regions). */
@@ -93,6 +106,33 @@ function itemStat(id: string, key: string, stat: string, scale: number): Closest
     note: ITEM_NOTE,
   }];
 }
+
+
+const MONSTER_NOTE = `Summoner's Rift monsters and lane minions when they first spawn, patch ${monsterMeta.patch}.`;
+const BUFF_NOTE = 'Numbers from the League of Legends Wiki buff data.';
+
+/** A monster value, or null when it is kept out of the questions (see scripts/fetch-monsters.ts). */
+const monsterValue = (stat: MonsterStat) => (m: Monster): number | null => (m.excluded?.[stat] ? null : m[stat]);
+
+/** "Which monster or minion gives closest to 80 gold?" / "How much gold does Gromp give?" */
+function monsterStat(id: string, stat: MonsterStat, title: string, question: string, ask: (n: string) => string, unit: string, scaleFor: (v: number) => number, format: (v: number) => string): ClosestTemplate {
+  return {
+    id, category: 'Monsters', since: MONSTERS_FROM, pool: 'monster', title, question, ask, unit,
+    scale: scaleFor(100), scaleFor, value: monsterValue(stat), format, note: MONSTER_NOTE,
+  };
+}
+
+/** Buff numbers of one kind; each subject brings its own question. */
+function buffQuestions(id: string, kind: Buff['kind'], title: string, unit: string, scaleFor: (v: number) => number, format: (v: number) => string): ClosestTemplate {
+  return {
+    id, category: 'Buffs', since: MONSTERS_FROM, pool: 'fixed', title, question: '',
+    ask: (n) => `How much is it for ${n}?`, unit, scale: scaleFor(10), scaleFor,
+    subjects: lazy(() => buffs.filter((b) => b.kind === kind).map((b) => ({ id: `buff:${b.id}`, name: b.name, value: b.value, ask: b.ask }))),
+    format, note: BUFF_NOTE,
+  };
+}
+
+const plain = (v: number) => num.format(v);
 
 export const CLOSEST_TEMPLATES: readonly ClosestTemplate[] = [
   {
@@ -294,6 +334,19 @@ export const CLOSEST_TEMPLATES: readonly ClosestTemplate[] = [
     format: (v) => count(v, 'year'),
     note: LORE_NOTE,
   },
+  monsterStat('monster-gold', 'gold', 'Monster gold', 'Which monster or minion gives closest to this much gold?',
+    (n) => `How much gold does killing ${n} give the champion who lands the last hit?`, 'gold', (v) => Math.max(3, v * 0.1), gold),
+  monsterStat('monster-xp', 'xp', 'Monster XP', 'Which monster or minion gives closest to this much experience?',
+    (n) => `How much experience does killing ${n} give?`, 'XP', (v) => Math.max(3, v * 0.1), (v) => `${num.format(v)} XP`),
+  monsterStat('monster-hp', 'hp', 'Monster HP', 'Which monster or minion has closest to this much HP when it first spawns?',
+    (n) => `How much HP does ${n} have when it first spawns?`, 'HP', (v) => Math.max(40, v * 0.08), (v) => `${num.format(v)} HP`),
+  monsterStat('monster-ad', 'ad', 'Monster damage', 'Which monster or minion has closest to this much attack damage when it first spawns?',
+    (n) => `How much attack damage does ${n} have when it first spawns?`, 'AD', (v) => Math.max(2, v * 0.1), (v) => `${num.format(v)} AD`),
+  monsterStat('monster-ms', 'moveSpeed', 'Monster speed', 'Which monster or minion has a move speed closest to this?',
+    (n) => `What is ${n}'s move speed?`, '', () => 15, plain),
+  buffQuestions('buff-percent', 'percent', 'Buff %', '%', (v) => Math.max(1, v * 0.25), (v) => `${num.format(v)}%`),
+  buffQuestions('buff-seconds', 'seconds', 'Buff timer', 'seconds', (v) => Math.max(1, v * 0.12), (v) => count(v, 'second')),
+  buffQuestions('buff-amount', 'amount', 'Buff value', '', (v) => Math.max(1, v * 0.15), plain),
 ];
 
 /** The banding scale of a template for a given true value. */
@@ -303,6 +356,16 @@ export interface Valued {
   id: string;
   name: string;
   value: number;
+  /** Its own question, when the template's `ask` does not fit (buffs). */
+  ask?: string;
+}
+
+/** The question of a guess round. */
+export const askOf = (t: ClosestTemplate, s: Valued): string => s.ask ?? t.ask(s.name);
+
+/** Templates a daily of `day` may use (all of them when no day is given, as in endless). */
+export function templatesFor(day?: string): readonly ClosestTemplate[] {
+  return day === undefined ? CLOSEST_TEMPLATES : CLOSEST_TEMPLATES.filter((t) => !t.since || t.since <= day);
 }
 
 /** An item's name, with its mode when it is not a Summoner's Rift item. */
@@ -316,6 +379,11 @@ export function valuesOf(t: ClosestTemplate, onlyTargetable = false): Valued[] {
     for (const c of champions) {
       const v = t.value(c);
       if (v !== null && (!onlyTargetable || (t.targetable?.(c) ?? true))) out.push({ id: c.id, name: c.name, value: v });
+    }
+  } else if (t.pool === 'monster') {
+    for (const m of monsters) {
+      const v = t.value(m);
+      if (v !== null && (!onlyTargetable || (t.targetable?.(m) ?? true))) out.push({ id: m.id, name: m.name, value: v });
     }
   } else {
     for (const i of items) {

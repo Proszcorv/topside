@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "fetch-data": "node scripts/fetch-data.ts",
     "build-lore": "node scripts/build-lore.ts",
+    "fetch-monsters": "node scripts/fetch-monsters.ts",
     "db": "vite --open /db.html"
   },
   "devDependencies": {

@@ -76,3 +76,60 @@ export interface Skin {
   /** Skin lines (wiki "set"), e.g. ["Star Guardian"]. */
   lines: string[];
 }
+
+/** Values a monster question may ask about. */
+export type MonsterStat = 'gold' | 'xp' | 'hp' | 'ad' | 'moveSpeed';
+
+/**
+ * A Summoner's Rift monster or lane minion (scripts/fetch-monsters.ts), with
+ * its values when it first spawns: game files (CommunityDragon) checked
+ * against the League of Legends Wiki.
+ */
+export interface Monster {
+  id: string;
+  name: string;
+  group: 'Jungle camp' | 'Epic monster' | 'Minion';
+  /** Seconds into the game of the first spawn; null when it has no fixed time (Elder). */
+  spawn: number | null;
+  /** Level at the first spawn: camps start at 1, epic monsters at a fixed level. */
+  level: number;
+  /** Gold to the champion who lands the killing blow (a global share included). */
+  gold: number;
+  /** Experience to the killer (a global share included). */
+  xp: number;
+  hp: number;
+  ad: number;
+  armor: number;
+  magicResist: number;
+  /** null for Baron Nashor, who never moves. */
+  moveSpeed: number | null;
+  attackRange: number;
+  /** Growth per level after the first spawn (epic monsters). */
+  perLevel?: { hp?: number; ad?: number; armor?: number; magicResist?: number };
+  /** Values kept out of the questions, with the reason (sources disagree, value depends on the game). */
+  excluded?: Partial<Record<MonsterStat, string>>;
+  notes?: string[];
+}
+
+/** A number from a monster's buff, from the League of Legends Wiki's buff data. */
+export interface Buff {
+  id: string;
+  /** Buff name, shown as the subject, e.g. "Infernal Might". */
+  name: string;
+  /** The monster that grants it. */
+  source: string;
+  kind: 'percent' | 'seconds' | 'amount';
+  value: number;
+  /** The full question (game text is English). */
+  ask: string;
+  /** Wiki page the number comes from. */
+  wiki: string;
+}
+
+export interface MonsterData {
+  patch: string;
+  fetchedAt: string;
+  sources: Record<string, { url: string; fields: string[]; license?: string; note?: string }>;
+  monsters: Monster[];
+  buffs: Buff[];
+}

@@ -37,7 +37,12 @@ export class RoundSource {
   /** Categories already used in the current block of CATEGORY_BLOCK rounds. */
   private readonly usedCategories = new Set<string>();
 
-  constructor(private readonly rng: () => number, private readonly avoid: Avoid = NO_AVOID) {}
+  constructor(
+    private readonly rng: () => number,
+    private readonly avoid: Avoid = NO_AVOID,
+    /** The question types it may ask (a daily: those of its day, see templatesFor). */
+    private readonly templates: readonly ClosestTemplate[] = CLOSEST_TEMPLATES,
+  ) {}
 
   get(i: number): Round {
     while (this.rounds.length <= i) this.rounds.push(this.make(this.rounds.length));
@@ -53,7 +58,7 @@ export class RoundSource {
     const naming = i % 2 === 0;
     const eligible = (t: ClosestTemplate) => !this.recent.includes(t.id) && (!naming || canName(t));
     const fresh = (t: ClosestTemplate) => eligible(t) && !this.avoid.templates.has(t.id);
-    const nameable = new Set(CLOSEST_TEMPLATES.filter(canName).map((t) => t.category));
+    const nameable = new Set(this.templates.filter(canName).map((t) => t.category));
     // name rounds still to come in this block, and categories left for them
     const blockEnd = i - (i % CATEGORY_BLOCK) + CATEGORY_BLOCK;
     let namesLeft = 0;
@@ -62,18 +67,18 @@ export class RoundSource {
 
     let retries = 0;
     for (;;) {
-      let cats = [...new Set(CLOSEST_TEMPLATES.filter(eligible).map((t) => t.category))]
+      let cats = [...new Set(this.templates.filter(eligible).map((t) => t.category))]
         .filter((c) => !this.usedCategories.has(c));
       // a guess round leaves enough nameable categories for the name rounds ahead
       if (!naming && freeNameable <= namesLeft) {
         const others = cats.filter((c) => !nameable.has(c));
         if (others.length) cats = others;
       }
-      if (!cats.length) cats = [...new Set(CLOSEST_TEMPLATES.filter(eligible).map((t) => t.category))];
+      if (!cats.length) cats = [...new Set(this.templates.filter(eligible).map((t) => t.category))];
       // prefer categories that still have a question type the last days did not ask
-      const freshCats = cats.filter((c) => CLOSEST_TEMPLATES.some((x) => fresh(x) && x.category === c));
+      const freshCats = cats.filter((c) => this.templates.some((x) => fresh(x) && x.category === c));
       const category = this.pick(freshCats.length ? freshCats : cats);
-      const inCat = CLOSEST_TEMPLATES.filter((x) => eligible(x) && x.category === category);
+      const inCat = this.templates.filter((x) => eligible(x) && x.category === category);
       const freshInCat = inCat.filter(fresh);
       const t = this.pick(freshInCat.length ? freshInCat : inCat);
       const round = naming && canName(t) ? makeNameRound(t, this.rng) : makeGuessRound(t, this.rng, this.asked);
@@ -94,6 +99,8 @@ export interface GameOptions {
   startAltitude?: number;
   /** Daily: what the previous days asked (see dailyAvoid). */
   avoid?: Avoid;
+  /** Daily: the question types of its day (see templatesFor); endless uses all. */
+  templates?: readonly ClosestTemplate[];
 }
 
 /**
@@ -129,7 +136,7 @@ export class Game {
   private readonly source: RoundSource;
 
   constructor(rng: () => number, opts: GameOptions) {
-    this.source = new RoundSource(rng, opts.avoid);
+    this.source = new RoundSource(rng, opts.avoid, opts.templates);
     this.total = opts.total;
     this.altitude = opts.startAltitude ?? 0;
     this.peak = this.altitude;

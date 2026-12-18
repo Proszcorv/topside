@@ -4,11 +4,11 @@
  * Dragon CDN, which is fine here because this page is not part of the game.
  */
 import './db.css';
-import { champions, items, lore, meta, type Champion, type Item } from '../data';
+import { buffs, champions, items, lore, meta, monsterMeta, monsters, type Buff, type Champion, type Item, type Monster, type MonsterStat } from '../data';
 import { normalize } from '../game/search';
 import { LEGAL } from '../game/name';
 import { CATEGORY_BLOCK } from '../game/state';
-import { canName, CATEGORIES, CLOSEST_TEMPLATES, scaleOf, valuesOf } from '../puzzles/templates';
+import { askOf, canName, CATEGORIES, CLOSEST_TEMPLATES, scaleOf, valuesOf } from '../puzzles/templates';
 import { el } from '../ui/dom';
 
 const CDN = `https://ddragon.leagueoflegends.com/cdn/${meta.patch}/img`;
@@ -106,9 +106,46 @@ const ITEM_COLS: Column<Item>[] = [
   { key: 'tags', label: 'Tags', value: (i) => i.tags.join(', '), render: (i) => i.tags.join(', ') },
 ];
 
+const clock = (sec: number | null) => (sec === null ? '–' : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`);
+/** A monster value; values kept out of the questions get a mark and the reason on hover. */
+const mval = (stat: MonsterStat) => (m: Monster): Node | string => {
+  const v = m[stat];
+  const text = v === null ? '–' : dec.format(v);
+  const why = m.excluded?.[stat];
+  if (!why) return text;
+  const s = el('span', 'unsure', `${text}*`);
+  s.title = why;
+  return s;
+};
+
+const MONSTER_COLS: Column<Monster>[] = [
+  { key: 'name', label: 'Name', value: (m) => m.name },
+  { key: 'group', label: 'Type', value: (m) => m.group },
+  { key: 'spawn', label: 'First spawn', value: (m) => m.spawn ?? 99999, render: (m) => clock(m.spawn), num: true },
+  { key: 'level', label: 'Level', value: (m) => m.level, num: true },
+  { key: 'gold', label: 'Gold', value: (m) => m.gold, render: mval('gold'), num: true },
+  { key: 'xp', label: 'XP', value: (m) => m.xp, render: mval('xp'), num: true },
+  { key: 'hp', label: 'HP', value: (m) => m.hp, render: mval('hp'), num: true },
+  { key: 'ad', label: 'AD', value: (m) => m.ad, render: mval('ad'), num: true },
+  { key: 'armor', label: 'Armor', value: (m) => m.armor, num: true },
+  { key: 'mr', label: 'MR', value: (m) => m.magicResist, num: true },
+  { key: 'ms', label: 'MS', value: (m) => m.moveSpeed ?? -1, render: mval('moveSpeed'), num: true },
+  { key: 'range', label: 'Range', value: (m) => m.attackRange, render: (m) => (m.attackRange ? num.format(m.attackRange) : '–'), num: true },
+];
+
+const buffValue = (b: Buff) => (b.kind === 'percent' ? `${dec.format(b.value)}%` : b.kind === 'seconds' ? `${dec.format(b.value)} s` : dec.format(b.value));
+
+const BUFF_COLS: Column<Buff>[] = [
+  { key: 'name', label: 'Buff', value: (b) => b.name },
+  { key: 'source', label: 'From', value: (b) => b.source },
+  { key: 'value', label: 'Value', value: (b) => b.value, render: buffValue, num: true },
+  { key: 'ask', label: 'Question', value: (b) => b.ask },
+];
+
 // ------------------------------------------------------------------ state
 
-type Tab = 'champions' | 'items' | 'questions';
+type Tab = 'champions' | 'items' | 'monsters' | 'buffs' | 'questions';
+type Row = Champion | Item | Monster | Buff;
 const state = {
   tab: 'champions' as Tab,
   q: '',
@@ -116,8 +153,10 @@ const state = {
   role: '',
   tag: '',
   mode: '',
+  group: '',
+  source: '',
   hideConsumables: true,
-  sort: { champions: { key: 'name', dir: 1 }, items: { key: 'gold', dir: -1 }, questions: { key: '', dir: 1 } } as Record<Tab, { key: string; dir: number }>,
+  sort: { champions: { key: 'name', dir: 1 }, items: { key: 'gold', dir: -1 }, monsters: { key: 'spawn', dir: 1 }, buffs: { key: 'source', dir: 1 }, questions: { key: '', dir: 1 } } as Record<Tab, { key: string; dir: number }>,
   selected: null as string | null,
 };
 
@@ -126,9 +165,10 @@ const table = $<HTMLTableElement>('table');
 const tools = $<HTMLElement>('tools');
 const detail = $<HTMLElement>('detail');
 
-$('meta').textContent = `Patch ${meta.patch} · updated ${meta.fetchedAt} · ${champions.length} champions, ${items.length} items`;
+$('meta').textContent = `Patch ${meta.patch} · updated ${meta.fetchedAt} · ${champions.length} champions, ${items.length} items, ${monsters.length} monsters and minions, ${buffs.length} buff numbers`;
 $('sources').innerHTML = `Sources: <a href="https://developer.riotgames.com/docs/lol#data-dragon" target="_blank" rel="noreferrer">Riot Data Dragon</a> (stats, prices, skins),
-  <a href="https://wiki.leagueoflegends.com/" target="_blank" rel="noreferrer">League of Legends Wiki</a> (release dates, BE/RP, skin data; CC BY-SA 3.0),
+  <a href="https://wiki.leagueoflegends.com/" target="_blank" rel="noreferrer">League of Legends Wiki</a> (release dates, BE/RP, skin data, monster spawn times and buffs; CC BY-SA 3.0),
+  <a href="https://www.communitydragon.org/" target="_blank" rel="noreferrer">CommunityDragon</a> (monster and minion stats from the game files, checked against the wiki),
   <a href="https://universe.leagueoflegends.com/" target="_blank" rel="noreferrer">Riot Universe</a> (regions), community charts and the official Arcane account (height, age). ${LEGAL}`;
 
 const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, 'en'));
@@ -151,7 +191,7 @@ function renderTools(): void {
   }
   const search = el('input', 'search');
   search.type = 'search';
-  search.placeholder = state.tab === 'champions' ? 'Search by name or title…' : 'Search by name…';
+  search.placeholder = state.tab === 'champions' ? 'Search by name or title…' : state.tab === 'buffs' ? 'Search buffs and questions…' : 'Search by name…';
   search.value = state.q;
   search.addEventListener('input', () => {
     state.q = search.value;
@@ -163,6 +203,10 @@ function renderTools(): void {
       select('Region', uniq(champions.map((c) => c.region)), state.region, (v) => { state.region = v; renderTable(); }),
       select('Role', uniq(champions.flatMap((c) => c.tags)), state.role, (v) => { state.role = v; renderTable(); }),
     );
+  } else if (state.tab === 'monsters') {
+    parts.push(select('Type', uniq(monsters.map((m) => m.group)), state.group, (v) => { state.group = v; renderTable(); }));
+  } else if (state.tab === 'buffs') {
+    parts.push(select('From', uniq(buffs.map((b) => b.source)), state.source, (v) => { state.source = v; renderTable(); }));
   } else {
     const cb = el('label', 'field check');
     const box = el('input');
@@ -177,8 +221,16 @@ function renderTools(): void {
   tools.replaceChildren(...parts);
 }
 
-function rows(): (Champion | Item)[] {
+function rows(): Row[] {
   const q = normalize(state.q);
+  if (state.tab === 'monsters') {
+    return monsters.filter((m) => (!q || normalize(m.name).includes(q)) && (!state.group || m.group === state.group));
+  }
+  if (state.tab === 'buffs') {
+    return buffs.filter((b) =>
+      (!q || normalize(b.name).includes(q) || normalize(b.ask).includes(q) || normalize(b.source).includes(q)) &&
+      (!state.source || b.source === state.source));
+  }
   if (state.tab === 'champions') {
     return champions.filter((c) =>
       (!q || normalize(c.name).includes(q) || normalize(c.title).includes(q)) &&
@@ -209,7 +261,7 @@ function renderQuestions(): void {
         cat,
         canName(t) ? 'Name it + How much?' : 'How much? only',
         canName(t) ? t.question : '–',
-        `${t.ask(sample.name)} → ${t.format(sample.value)}`,
+        `${askOf(t, sample)} → ${t.format(sample.value)}`,
         num.format(subjects.length),
         scale,
         t.note ?? '',
@@ -221,9 +273,12 @@ function renderQuestions(): void {
   detail.hidden = true;
 }
 
+const note = el('p', 'hint table-note');
+
 function renderTable(): void {
-  if (state.tab === 'questions') return renderQuestions();
-  const cols = (state.tab === 'champions' ? CHAMP_COLS : ITEM_COLS) as Column<Champion | Item>[];
+  if (state.tab === 'questions') { note.remove(); return renderQuestions(); }
+  const COLS: Record<Exclude<Tab, 'questions'>, Column<never>[]> = { champions: CHAMP_COLS, items: ITEM_COLS, monsters: MONSTER_COLS, buffs: BUFF_COLS };
+  const cols = COLS[state.tab] as unknown as Column<Row>[];
   const sort = state.sort[state.tab];
   const col = cols.find((c) => c.key === sort.key) ?? cols[0];
   const list = rows().sort((a, b) => {
@@ -270,6 +325,10 @@ function renderTable(): void {
   table.replaceChildren(thead, tbody);
   const count = tools.querySelector('.count');
   if (count) count.textContent = `${list.length} results`;
+  if (state.tab === 'monsters') {
+    table.after(note);
+    note.textContent = `Values when each one first spawns (patch ${monsterMeta.patch}, fetched ${monsterMeta.fetchedAt}), from the game files and checked against the League of Legends Wiki. * not asked in the game: the sources disagree or the value depends on the match (hover for why).`;
+  } else note.remove();
 }
 
 // ------------------------------------------------------------------ detail
@@ -295,7 +354,7 @@ function chip(i: Item): HTMLElement {
   return b;
 }
 
-function showDetail(r: Champion | Item): void {
+function showDetail(r: Row): void {
   detail.hidden = false;
   const close = el('button', 'close', '×');
   close.setAttribute('aria-label', 'Close');
@@ -305,7 +364,53 @@ function showDetail(r: Champion | Item): void {
     renderTable();
   });
 
-  if ('stats' in r && 'region' in r) {
+  if ('group' in r) {
+    const m = r;
+    const growth = m.perLevel ? Object.entries(m.perLevel).map(([k, v]) => `+${dec.format(v)} ${({ hp: 'HP', ad: 'AD', armor: 'armor', magicResist: 'MR' } as Record<string, string>)[k]}`).join(', ') : '';
+    const head = el('div', 'dhead');
+    const t = el('div');
+    t.append(el('h2', '', m.name), el('p', 'sub', `${m.group} · first spawn ${clock(m.spawn)}`));
+    head.append(t);
+    const val = (stat: MonsterStat, label: string): [string, string | Node] => [label, mval(stat)(m)];
+    const parts: Node[] = [close, head, dl([
+      ['First spawn', m.spawn === null ? 'no fixed time' : clock(m.spawn)],
+      ['Level at spawn', String(m.level)],
+      val('gold', 'Gold (killer)'),
+      val('xp', 'Experience'),
+      val('hp', 'HP'),
+      val('ad', 'Attack damage'),
+      ['Armor', dec.format(m.armor)],
+      ['Magic resist', dec.format(m.magicResist)],
+      val('moveSpeed', 'Move speed'),
+      ['Attack range', m.attackRange ? num.format(m.attackRange) : '–'],
+      ...(growth ? [['Per level', `${growth} (up to level 18)`] as [string, string]] : []),
+    ])];
+    const why = Object.entries(m.excluded ?? {});
+    if (why.length) {
+      const ul = el('ul', 'stats');
+      ul.append(...why.map(([k, v]) => el('li', '', `${k === 'moveSpeed' ? 'move speed' : k.toUpperCase()}: ${v}`)));
+      parts.push(el('h3', '', 'Not asked in the game'), ul);
+    }
+    for (const n of m.notes ?? []) parts.push(el('p', 'note', n));
+    const asks = buffs.filter((b) => b.source === m.name || (m.name.endsWith('Drake') && b.source === 'Elemental drakes'));
+    if (asks.length) {
+      const ul = el('ul', 'stats');
+      ul.append(...asks.map((b) => el('li', '', `${b.name}: ${buffValue(b)}`)));
+      parts.push(el('h3', '', 'Buff'), ul);
+    }
+    detail.replaceChildren(...parts);
+  } else if ('ask' in r) {
+    const b = r;
+    const head = el('div', 'dhead');
+    const t = el('div');
+    t.append(el('h2', '', b.name), el('p', 'sub', `from ${b.source}`));
+    head.append(t);
+    const link = el('a', '', 'League of Legends Wiki');
+    link.href = b.wiki;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    detail.replaceChildren(close, head, dl([['Question', b.ask], ['Answer', buffValue(b)], ['Source', link]]));
+  } else if ('stats' in r && 'region' in r) {
     const c = r;
     const s = c.stats;
     const head = el('div', 'dhead');
@@ -356,7 +461,7 @@ function showDetail(r: Champion | Item): void {
     if (st.length) {
       const ul = el('ul', 'stats');
       ul.append(...st.map((x) => el('li', '', x)));
-      parts.push(el('h3', '', 'Statok'), ul);
+      parts.push(el('h3', '', 'Stats'), ul);
     }
     const from = i.from.map((f) => itemById.get(f)).filter((x): x is Item => !!x);
     if (from.length) {

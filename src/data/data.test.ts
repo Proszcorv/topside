@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { champions, items, lore, meta, skins } from './index';
+import { CLOSEST_TEMPLATES, valuesOf } from '../puzzles/templates';
+import { buffs, champions, items, lore, meta, monsters, skins } from './index';
 
 describe('snapshot consistency', () => {
   it('has no removed skins without a skin number', () => {
@@ -92,5 +93,36 @@ describe('item snapshot', () => {
   it('records the patch and sources', () => {
     expect(meta.patch).toMatch(/^\d+\.\d+\.\d+$/);
     expect(meta.sources.leagueWiki.license).toBe('CC BY-SA 3.0');
+  });
+});
+
+describe('monsters and buffs', () => {
+  it('have unique ids and sensible first-spawn values', () => {
+    expect(new Set(monsters.map((m) => m.id)).size).toBe(monsters.length);
+    expect(monsters.length).toBeGreaterThanOrEqual(20);
+    for (const m of monsters) {
+      expect(m.gold, m.name).toBeGreaterThan(0);
+      expect(m.hp, m.name).toBeGreaterThan(0);
+      expect(m.level, m.name).toBeGreaterThanOrEqual(1);
+      if (m.group === 'Epic monster') expect(m.level, m.name).toBeGreaterThan(1);
+    }
+    // spot checks against the patch 16.24 game files and wiki
+    const by = (name: string) => monsters.find((m) => m.name === name)!;
+    expect(by('Gromp')).toMatchObject({ gold: 80, hp: 2050, spawn: 67 });
+    expect(by('Baron Nashor')).toMatchObject({ gold: 250, hp: 16300, level: 11, spawn: 1200 });
+    expect(by('Infernal Drake')).toMatchObject({ gold: 75, xp: 160, level: 6 });
+    expect(by('Siege Minion').gold).toBe(50);
+  });
+
+  it('keeps the Atakhan out (removed in patch 26.01)', () => {
+    expect(monsters.some((m) => m.name.includes('Atakhan'))).toBe(false);
+  });
+
+  it('give every monster and buff question enough subjects', () => {
+    for (const t of CLOSEST_TEMPLATES.filter((x) => x.category === 'Monsters' || x.category === 'Buffs')) {
+      expect(valuesOf(t).length, t.id).toBeGreaterThanOrEqual(6);
+    }
+    expect(new Set(buffs.map((b) => b.id)).size).toBe(buffs.length);
+    for (const b of buffs) expect(b.ask.endsWith('?'), b.id).toBe(true);
   });
 });

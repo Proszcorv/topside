@@ -1,0 +1,772 @@
+{
+ "patch": "16.24",
+ "fetchedAt": "2026-12-18",
+ "sources": {
+  "communityDragon": {
+   "url": "https://raw.communitydragon.org/latest/game/data/characters/",
+   "fields": [
+    "monster and minion stats, gold, experience, per-level growth"
+   ],
+   "note": "Riot Games game files, patch 16.24.8469498+branch.releases-16-24.content.release. Not endorsed by Riot Games."
+  },
+  "leagueWiki": {
+   "url": "https://wiki.leagueoflegends.com/en-us/Summoner%27s_Rift",
+   "fields": [
+    "every monster number checked against its infobox",
+    "first spawn time, starting level",
+    "buff numbers (buff data templates)"
+   ],
+   "license": "CC BY-SA 3.0"
+  }
+ },
+ "monsters": [
+  {
+   "id": "blue",
+   "name": "Blue Sentinel",
+   "group": "Jungle camp",
+   "spawn": 55,
+   "level": 1,
+   "gold": 90,
+   "xp": 95,
+   "hp": 2300,
+   "ad": 66,
+   "armor": 42,
+   "magicResist": 42,
+   "moveSpeed": 275,
+   "attackRange": 0,
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "red",
+   "name": "Red Brambleback",
+   "group": "Jungle camp",
+   "spawn": 55,
+   "level": 1,
+   "gold": 90,
+   "xp": 95,
+   "hp": 2300,
+   "ad": 66,
+   "armor": 42,
+   "magicResist": 42,
+   "moveSpeed": 275,
+   "attackRange": 200,
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "gromp",
+   "name": "Gromp",
+   "group": "Jungle camp",
+   "spawn": 67,
+   "level": 1,
+   "gold": 80,
+   "xp": 120,
+   "hp": 2050,
+   "ad": 70,
+   "armor": 42,
+   "magicResist": 42,
+   "moveSpeed": 330,
+   "attackRange": 150,
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "murkwolf",
+   "name": "Greater Murk Wolf",
+   "group": "Jungle camp",
+   "spawn": 55,
+   "level": 1,
+   "gold": 55,
+   "xp": 50,
+   "hp": 1600,
+   "ad": 30,
+   "armor": 42,
+   "magicResist": 42,
+   "moveSpeed": 525,
+   "attackRange": 175,
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "murkwolfmini",
+   "name": "Murk Wolf",
+   "group": "Jungle camp",
+   "spawn": 55,
+   "level": 1,
+   "gold": 15,
+   "xp": 15,
+   "hp": 630,
+   "ad": 10,
+   "armor": 20,
+   "magicResist": 20,
+   "moveSpeed": 525,
+   "attackRange": 175,
+   "excluded": {
+    "ad": "Only the wiki has this number."
+   },
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "razorbeak",
+   "name": "Crimson Raptor",
+   "group": "Jungle camp",
+   "spawn": 55,
+   "level": 1,
+   "gold": 35,
+   "xp": 20,
+   "hp": 1200,
+   "ad": 17,
+   "armor": 42,
+   "magicResist": 42,
+   "moveSpeed": 450,
+   "attackRange": 200,
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "razorbeakmini",
+   "name": "Raptor",
+   "group": "Jungle camp",
+   "spawn": 55,
+   "level": 1,
+   "gold": 8,
+   "xp": 10,
+   "hp": 500,
+   "ad": 7,
+   "armor": 20,
+   "magicResist": 20,
+   "moveSpeed": 525,
+   "attackRange": 125,
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "krug",
+   "name": "Ancient Krug",
+   "group": "Jungle camp",
+   "spawn": 67,
+   "level": 1,
+   "gold": 15,
+   "xp": 15,
+   "hp": 1400,
+   "ad": 57,
+   "armor": 42,
+   "magicResist": 42,
+   "moveSpeed": 250,
+   "attackRange": 150,
+   "excluded": {
+    "hp": "Sources disagree: 1400 in the game files, 1350 on the wiki."
+   },
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "krugmini",
+   "name": "Krug",
+   "group": "Jungle camp",
+   "spawn": 67,
+   "level": 1,
+   "gold": 10,
+   "xp": 10,
+   "hp": 650,
+   "ad": 20,
+   "armor": 20,
+   "magicResist": 20,
+   "moveSpeed": 400,
+   "attackRange": 110,
+   "excluded": {
+    "moveSpeed": "Sources disagree: 400 in the game files, 350 on the wiki."
+   },
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "krugminimini",
+   "name": "Mini Krug",
+   "group": "Jungle camp",
+   "spawn": 67,
+   "level": 1,
+   "gold": 14,
+   "xp": 16,
+   "hp": 60,
+   "ad": 13,
+   "armor": 20,
+   "magicResist": 20,
+   "moveSpeed": 400,
+   "attackRange": 110,
+   "notes": [
+    "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
+   ]
+  },
+  {
+   "id": "crab",
+   "name": "Rift Scuttler",
+   "group": "Jungle camp",
+   "spawn": 175,
+   "level": 1,
+   "gold": 55,
+   "xp": 100,
+   "hp": 1550,
+   "ad": 35,
+   "armor": 42,
+   "magicResist": 42,
+   "moveSpeed": 255,
+   "attackRange": 300,
+   "excluded": {
+    "gold": "Rift Scuttler scales with the average champion level and first spawns at 2:55, when champions are past level 1; base values shown.",
+    "xp": "Rift Scuttler scales with the average champion level and first spawns at 2:55, when champions are past level 1; base values shown.",
+    "hp": "Rift Scuttler scales with the average champion level and first spawns at 2:55, when champions are past level 1; base values shown.",
+    "ad": "Rift Scuttler scales with the average champion level and first spawns at 2:55, when champions are past level 1; base values shown."
+   },
+   "notes": [
+    "The first Rift Scuttler of the game has 65% of its health."
+   ]
+  },
+  {
+   "id": "horde",
+   "name": "Voidgrub",
+   "group": "Epic monster",
+   "spawn": 480,
+   "level": 7,
+   "gold": 30,
+   "xp": 65,
+   "hp": 1300,
+   "ad": 12,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": 350,
+   "attackRange": 500,
+   "perLevel": {
+    "hp": 200,
+    "ad": 2,
+    "armor": 8,
+    "magicResist": 4
+   }
+  },
+  {
+   "id": "riftherald",
+   "name": "Rift Herald",
+   "group": "Epic monster",
+   "spawn": 900,
+   "level": 9,
+   "gold": 100,
+   "xp": 240,
+   "hp": 7000,
+   "ad": 60,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": 325,
+   "attackRange": 250,
+   "perLevel": {
+    "hp": 700,
+    "ad": 10,
+    "armor": 8,
+    "magicResist": 4
+   },
+   "excluded": {
+    "ad": "Sources disagree: 60 in the game files, 99.5 on the wiki."
+   }
+  },
+  {
+   "id": "baron",
+   "name": "Baron Nashor",
+   "group": "Epic monster",
+   "spawn": 1200,
+   "level": 11,
+   "gold": 250,
+   "xp": 650,
+   "hp": 16300,
+   "ad": 175,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": null,
+   "attackRange": 900,
+   "perLevel": {
+    "hp": 170,
+    "ad": 20,
+    "armor": 8,
+    "magicResist": 4
+   },
+   "notes": [
+    "Gold and experience: 150 gold and 650 experience to every member of the team, plus 100 gold to the killer."
+   ]
+  },
+  {
+   "id": "dragon_elder",
+   "name": "Elder Dragon",
+   "group": "Epic monster",
+   "spawn": null,
+   "level": 13,
+   "gold": 250,
+   "xp": 650,
+   "hp": 11500,
+   "ad": 150,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": 330,
+   "attackRange": 500,
+   "perLevel": {
+    "hp": 575,
+    "armor": 8,
+    "magicResist": 4
+   },
+   "excluded": {
+    "ad": "Sources disagree: 150 in the game files, 105 on the wiki."
+   },
+   "notes": [
+    "Spawns after a team takes the Dragon Soul. 150 gold and 650 experience to every member of the team, plus 100 gold to the killer."
+   ]
+  },
+  {
+   "id": "dragon_fire",
+   "name": "Infernal Drake",
+   "group": "Epic monster",
+   "spawn": 300,
+   "level": 6,
+   "gold": 75,
+   "xp": 160,
+   "hp": 3625,
+   "ad": 70,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": 330,
+   "attackRange": 500,
+   "perLevel": {
+    "hp": 375,
+    "armor": 8,
+    "magicResist": 4
+   }
+  },
+  {
+   "id": "dragon_earth",
+   "name": "Mountain Drake",
+   "group": "Epic monster",
+   "spawn": 300,
+   "level": 6,
+   "gold": 75,
+   "xp": 160,
+   "hp": 4200,
+   "ad": 105,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": 330,
+   "attackRange": 500,
+   "perLevel": {
+    "hp": 430,
+    "armor": 8,
+    "magicResist": 4
+   }
+  },
+  {
+   "id": "dragon_water",
+   "name": "Ocean Drake",
+   "group": "Epic monster",
+   "spawn": 300,
+   "level": 6,
+   "gold": 75,
+   "xp": 160,
+   "hp": 3625,
+   "ad": 70,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": 330,
+   "attackRange": 500,
+   "perLevel": {
+    "hp": 375,
+    "armor": 8,
+    "magicResist": 4
+   }
+  },
+  {
+   "id": "dragon_air",
+   "name": "Cloud Drake",
+   "group": "Epic monster",
+   "spawn": 300,
+   "level": 6,
+   "gold": 75,
+   "xp": 160,
+   "hp": 3625,
+   "ad": 35,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": 330,
+   "attackRange": 500,
+   "perLevel": {
+    "hp": 375,
+    "armor": 8,
+    "magicResist": 4
+   }
+  },
+  {
+   "id": "dragon_hextech",
+   "name": "Hextech Drake",
+   "group": "Epic monster",
+   "spawn": 300,
+   "level": 6,
+   "gold": 75,
+   "xp": 160,
+   "hp": 3625,
+   "ad": 47,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": 330,
+   "attackRange": 500,
+   "perLevel": {
+    "hp": 375,
+    "armor": 8,
+    "magicResist": 4
+   }
+  },
+  {
+   "id": "dragon_chemtech",
+   "name": "Chemtech Drake",
+   "group": "Epic monster",
+   "spawn": 300,
+   "level": 6,
+   "gold": 75,
+   "xp": 160,
+   "hp": 3625,
+   "ad": 47,
+   "armor": 34,
+   "magicResist": 32,
+   "moveSpeed": 330,
+   "attackRange": 500,
+   "perLevel": {
+    "hp": 375,
+    "armor": 8,
+    "magicResist": 4
+   },
+   "excluded": {
+    "ad": "Sources disagree: 47 in the game files, 50 on the wiki."
+   }
+  },
+  {
+   "id": "orderminionmelee",
+   "name": "Melee Minion",
+   "group": "Minion",
+   "spawn": 30,
+   "level": 1,
+   "gold": 20,
+   "xp": 62,
+   "hp": 430,
+   "ad": 11,
+   "armor": 0,
+   "magicResist": 0,
+   "moveSpeed": 350,
+   "attackRange": 110,
+   "excluded": {
+    "hp": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
+    "ad": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
+    "moveSpeed": "Only one source has this number."
+   }
+  },
+  {
+   "id": "orderminionranged",
+   "name": "Caster Minion",
+   "group": "Minion",
+   "spawn": 30,
+   "level": 1,
+   "gold": 14,
+   "xp": 31,
+   "hp": 275,
+   "ad": 19.5,
+   "armor": 0,
+   "magicResist": 0,
+   "moveSpeed": 350,
+   "attackRange": 550,
+   "excluded": {
+    "hp": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
+    "ad": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
+    "moveSpeed": "Only one source has this number."
+   }
+  },
+  {
+   "id": "orderminionsiege",
+   "name": "Siege Minion",
+   "group": "Minion",
+   "spawn": 90,
+   "level": 1,
+   "gold": 50,
+   "xp": 75,
+   "hp": 750,
+   "ad": 36,
+   "armor": 0,
+   "magicResist": 0,
+   "moveSpeed": 350,
+   "attackRange": 300,
+   "excluded": {
+    "hp": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
+    "ad": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
+    "moveSpeed": "Only one source has this number."
+   },
+   "notes": [
+    "Worth 1 more gold with every upgrade; the first siege minions (wave 3, 1:30) give 50."
+   ]
+  }
+ ],
+ "buffs": [
+  {
+   "id": "infernal-stack",
+   "name": "Infernal Might",
+   "source": "Infernal Drake",
+   "kind": "percent",
+   "value": 3,
+   "ask": "How much % attack damage and ability power does one Infernal Drake give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Might"
+  },
+  {
+   "id": "mountain-stack",
+   "name": "Mountainous Vigor",
+   "source": "Mountain Drake",
+   "kind": "percent",
+   "value": 5,
+   "ask": "How much % armor and magic resist does one Mountain Drake give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountainous_Vigor"
+  },
+  {
+   "id": "ocean-stack",
+   "name": "Oceanic Will",
+   "source": "Ocean Drake",
+   "kind": "percent",
+   "value": 2,
+   "ask": "One Ocean Drake restores how much % of your missing health every 5 seconds?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Oceanic_Will"
+  },
+  {
+   "id": "cloud-stack",
+   "name": "Cloudbringer's Grace",
+   "source": "Cloud Drake",
+   "kind": "percent",
+   "value": 5,
+   "ask": "How much % slow resist and out-of-combat move speed does one Cloud Drake give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloudbringer's_Grace"
+  },
+  {
+   "id": "hextech-stack-as",
+   "name": "Hextech Prowess",
+   "source": "Hextech Drake",
+   "kind": "percent",
+   "value": 5,
+   "ask": "How much % bonus attack speed does one Hextech Drake give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Prowess"
+  },
+  {
+   "id": "hextech-stack-ah",
+   "name": "Hextech Prowess",
+   "source": "Hextech Drake",
+   "kind": "amount",
+   "value": 5,
+   "ask": "How much ability haste does one Hextech Drake give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Prowess"
+  },
+  {
+   "id": "chemtech-stack",
+   "name": "Chemtech Blight",
+   "source": "Chemtech Drake",
+   "kind": "percent",
+   "value": 6,
+   "ask": "How much % tenacity and heal and shield power does one Chemtech Drake give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Chemtech_Blight"
+  },
+  {
+   "id": "soul-drakes",
+   "name": "Dragon Soul",
+   "source": "Elemental drakes",
+   "kind": "amount",
+   "value": 4,
+   "ask": "How many drakes does a team need to slay to get the Dragon Soul?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Dragon_Slayer"
+  },
+  {
+   "id": "infernal-soul-dmg",
+   "name": "Infernal Dragon Soul",
+   "source": "Infernal Drake",
+   "kind": "amount",
+   "value": 100,
+   "ask": "How much base damage does the Infernal Dragon Soul explosion deal?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Dragon_Soul"
+  },
+  {
+   "id": "infernal-soul-cd",
+   "name": "Infernal Dragon Soul",
+   "source": "Infernal Drake",
+   "kind": "seconds",
+   "value": 3,
+   "ask": "What is the cooldown of the Infernal Dragon Soul explosion (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Dragon_Soul"
+  },
+  {
+   "id": "mountain-soul-shield",
+   "name": "Mountain Dragon Soul",
+   "source": "Mountain Drake",
+   "kind": "amount",
+   "value": 220,
+   "ask": "How big is the base shield of the Mountain Dragon Soul?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountain_Dragon_Soul"
+  },
+  {
+   "id": "mountain-soul-wait",
+   "name": "Mountain Dragon Soul",
+   "source": "Mountain Drake",
+   "kind": "seconds",
+   "value": 5,
+   "ask": "How many seconds without taking damage until the Mountain Dragon Soul shields you?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountain_Dragon_Soul"
+  },
+  {
+   "id": "ocean-soul-heal",
+   "name": "Ocean Dragon Soul",
+   "source": "Ocean Drake",
+   "kind": "amount",
+   "value": 150,
+   "ask": "How much base health does the Ocean Dragon Soul restore when you damage a champion?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Ocean_Dragon_Soul"
+  },
+  {
+   "id": "cloud-soul-ms",
+   "name": "Cloud Dragon Soul",
+   "source": "Cloud Drake",
+   "kind": "percent",
+   "value": 15,
+   "ask": "How much % bonus move speed does the Cloud Dragon Soul always give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul"
+  },
+  {
+   "id": "cloud-soul-ult",
+   "name": "Cloud Dragon Soul",
+   "source": "Cloud Drake",
+   "kind": "percent",
+   "value": 60,
+   "ask": "How much % bonus move speed does the Cloud Dragon Soul give right after you cast your ultimate?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul"
+  },
+  {
+   "id": "cloud-soul-cd",
+   "name": "Cloud Dragon Soul",
+   "source": "Cloud Drake",
+   "kind": "seconds",
+   "value": 30,
+   "ask": "What is the cooldown of the Cloud Dragon Soul's speed burst (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul"
+  },
+  {
+   "id": "hextech-soul-cd",
+   "name": "Hextech Dragon Soul",
+   "source": "Hextech Drake",
+   "kind": "seconds",
+   "value": 8,
+   "ask": "What is the cooldown of the Hextech Dragon Soul chain lightning (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Dragon_Soul"
+  },
+  {
+   "id": "chemtech-soul",
+   "name": "Chemtech Dragon Soul",
+   "source": "Chemtech Drake",
+   "kind": "percent",
+   "value": 13,
+   "ask": "Below 50% health, how much % increased damage and damage reduction does the Chemtech Dragon Soul give?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Chemtech_Dragon_Soul"
+  },
+  {
+   "id": "elder-duration",
+   "name": "Aspect of the Dragon",
+   "source": "Elder Dragon",
+   "kind": "seconds",
+   "value": 150,
+   "ask": "How many seconds does the Elder Dragon buff last?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Aspect_of_the_Dragon"
+  },
+  {
+   "id": "elder-execute",
+   "name": "Aspect of the Dragon",
+   "source": "Elder Dragon",
+   "kind": "percent",
+   "value": 20,
+   "ask": "Below what % of maximum health does the Elder Dragon buff execute a champion?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Aspect_of_the_Dragon"
+  },
+  {
+   "id": "baron-duration",
+   "name": "Hand of Baron",
+   "source": "Baron Nashor",
+   "kind": "seconds",
+   "value": 180,
+   "ask": "How many seconds does Hand of Baron last?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron"
+  },
+  {
+   "id": "baron-ad",
+   "name": "Hand of Baron",
+   "source": "Baron Nashor",
+   "kind": "amount",
+   "value": 12,
+   "ask": "How much bonus attack damage does Hand of Baron give when Baron is slain at 20:00?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron"
+  },
+  {
+   "id": "baron-ap",
+   "name": "Hand of Baron",
+   "source": "Baron Nashor",
+   "kind": "amount",
+   "value": 20,
+   "ask": "How much ability power does Hand of Baron give when Baron is slain at 20:00?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron"
+  },
+  {
+   "id": "blue-duration",
+   "name": "Crest of Insight",
+   "source": "Blue Sentinel",
+   "kind": "seconds",
+   "value": 120,
+   "ask": "How many seconds does the blue buff (Crest of Insight) last?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Insight"
+  },
+  {
+   "id": "blue-ah",
+   "name": "Crest of Insight",
+   "source": "Blue Sentinel",
+   "kind": "amount",
+   "value": 10,
+   "ask": "How much ability haste does the blue buff give at level 1?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Insight"
+  },
+  {
+   "id": "red-duration",
+   "name": "Crest of Cinders",
+   "source": "Red Brambleback",
+   "kind": "seconds",
+   "value": 120,
+   "ask": "How many seconds does the red buff (Crest of Cinders) last?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders"
+  },
+  {
+   "id": "red-slow",
+   "name": "Crest of Cinders",
+   "source": "Red Brambleback",
+   "kind": "percent",
+   "value": 10,
+   "ask": "How much % does the red buff's slow slow at level 1?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders"
+  },
+  {
+   "id": "red-burn",
+   "name": "Crest of Cinders",
+   "source": "Red Brambleback",
+   "kind": "amount",
+   "value": 15,
+   "ask": "How much total true damage does the red buff's burn deal at level 1?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders"
+  }
+ ]
+}

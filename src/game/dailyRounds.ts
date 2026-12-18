@@ -1,3 +1,4 @@
+import { templatesFor } from '../puzzles/templates';
 import { mulberry32 } from '../render/random';
 import { addDays, seedFor } from './daily';
 import { DAILY_ROUNDS, Game, questionKey, RoundSource, type Avoid } from './state';
@@ -17,7 +18,7 @@ const roundsMemo = new Map<string, string[][]>();
 function dayRounds(day: string): string[][] {
   const hit = roundsMemo.get(day);
   if (hit) return hit;
-  const src = new RoundSource(mulberry32(seedFor(day)), dailyAvoid(day));
+  const src = new RoundSource(mulberry32(seedFor(day)), dailyAvoid(day), templatesFor(day));
   const out: string[][] = [[], []];
   for (let i = 0; i < DAILY_ROUNDS; i++) {
     const r = src.get(i);
@@ -45,5 +46,5 @@ export function dailyAvoid(day: string): Avoid | undefined {
 
 /** A fresh game of a day's daily. */
 export function dailyGame(day: string): Game {
-  return new Game(mulberry32(seedFor(day)), { total: DAILY_ROUNDS, avoid: dailyAvoid(day) });
+  return new Game(mulberry32(seedFor(day)), { total: DAILY_ROUNDS, avoid: dailyAvoid(day), templates: templatesFor(day) });
 }
