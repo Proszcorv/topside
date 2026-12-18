@@ -521,3 +521,14 @@ body[data-layout="stack"] .howto-bands { grid-template-columns: 1fr; }
 .archive-what { opacity: 0.6; text-align: right; }
 .archive-day.flown .archive-what { opacity: 1; color: #cbbf9f; }
 body[data-layout="stack"] .archive-day, body[data-layout="side"] .archive-day { min-height: 44px; }
+
+/* ---- practice ---- */
+.practice-cats { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.5); }
+body[data-layout="stack"] .practice-cats { grid-template-columns: 1fr; }
+.practice-cat { display: grid; gap: calc(var(--u) * 0.3); padding: calc(var(--u) * 1.2) calc(var(--u) * 2); text-align: left; height: auto; min-height: calc(var(--u) * 9); }
+.practice-cat span { font-size: 0.7em; opacity: 0.7; font-weight: normal; }
+body[data-layout="stack"] .practice-cat, body[data-layout="side"] .practice-cat { min-height: 44px; }
+.practice-bands { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 0.8) calc(var(--u) * 2); font-size: 0.8em; }
+.practice-bands li { display: flex; align-items: center; gap: calc(var(--u) * 1); }
+.card-result .card-buttons { display: flex; gap: calc(var(--u) * 2); }
+.card-result .card-buttons .btn { flex: 1; }

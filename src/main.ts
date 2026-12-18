@@ -5,6 +5,9 @@ import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state'
 import { clearDaily, loadArchive, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, type Stats } from './game/storage';
 import { archiveDays } from './game/archive';
 import { ArchivePanel, type ArchiveDay } from './ui/archive';
+import { practiceCategories, practiceGame, practiceSummary } from './game/practice';
+import { PracticePanel } from './ui/practice';
+import type { Category } from './puzzles/templates';
 import { replayDaily } from './game/replay';
 import { dailyGame } from './game/dailyRounds';
 import { StatsPanel } from './ui/stats';
@@ -146,6 +149,7 @@ const flightLog = new StatsPanel(ui);
 const howTo = new HowToPanel(ui);
 const board = new LeaderboardPanel(ui);
 const archive = new ArchivePanel(ui);
+const practice = new PracticePanel(ui);
 const fmtNum = new Intl.NumberFormat('en-US');
 const params = new URLSearchParams(location.search);
 /** Dev only: ?day=YYYY-MM-DD plays another day's puzzle. */
@@ -313,6 +317,65 @@ function startArchive(day: string): void {
   });
 }
 const archiveDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/**
+ * Practice: questions from one category until the player stops, with the
+ * daily's clock and card. The ship climbs and falls as usual but never
+ * sinks for good. Nothing is saved, logged or sent.
+ */
+function startPractice(category: Category): void {
+  end.hide();
+  hudLabel.textContent = 'practice';
+  const game = practiceGame(category, mulberry32(Math.floor(Math.random() * 2 ** 31)));
+  scene.setTarget(game.altitude, 0.7);
+  let bestCombo = 0;
+  const stop = () => {
+    card.hide();
+    hudRound.textContent = 'end';
+    end.practice({
+      category,
+      summary: practiceSummary(game.bands),
+      bestCombo,
+      onAgain: () => backToDock(() => depart(false, () => startPractice(category))),
+      onOther: () => backToDock(openPractice),
+      onMenu: () => backToDock(openMenu),
+    });
+  };
+  const play = () => {
+    const round = game.current;
+    const label = `Practice ${game.index + 1}`;
+    hudRound.textContent = String(game.index + 1);
+    card.ask(round, label, TIME_LIMIT[round.kind], (a) => {
+      const out = game.answer(a);
+      bestCombo = Math.max(bestCombo, out.combo);
+      scene.setTarget(game.altitude);
+      scene.feedback(out.band, out.combo);
+      sound.band(out.band, out.combo);
+      popup(wrap, out.band, out.climb, out.combo, a === null);
+      card.result(round, out, 'Next →', () => {
+        game.next();
+        play();
+      }, { label: 'Finish', onClick: stop });
+    });
+  };
+  play();
+}
+
+/** The category picker for practice, at the dock. */
+function openPractice(): void {
+  wrap.classList.add('at-dock');
+  practice.show({
+    categories: practiceCategories(),
+    onPick: (category) => {
+      practice.hide();
+      depart(false, () => startPractice(category));
+    },
+    onBack: () => {
+      practice.hide();
+      openMenu();
+    },
+  });
+}
 
 /**
  * Endless: the ship takes off gently to its start height. From the first
@@ -510,6 +573,7 @@ function openMenu(): void {
     onLog: () => openLog(openMenu),
     onHelp: openHowTo,
     onArchive: openArchive,
+    onPractice: openPractice,
     onBoard: online
       ? () =>
           board.show(() => {

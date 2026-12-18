@@ -294,8 +294,8 @@ export class RoundCard {
     };
   }
 
-  /** Show how the answer did; `onNext` continues. */
-  result(round: Round, out: Scored, nextLabel: string, onNext: () => void): void {
+  /** Show how the answer did; `onNext` continues, `stop` (practice) adds a button to end. */
+  result(round: Round, out: Scored, nextLabel: string, onNext: () => void, stop?: { label: string; onClick: () => void }): void {
     const t = round.template;
     this.root.querySelector('.suggest')?.replaceChildren();
     const res = el('div', `card-result band-${out.band}`);
@@ -320,7 +320,13 @@ export class RoundCard {
 
     const next = el('button', 'btn card-next', nextLabel);
     next.addEventListener('click', onNext, { once: true });
-    res.append(next);
+    if (stop) {
+      const end = el('button', 'btn', stop.label);
+      end.addEventListener('click', stop.onClick, { once: true });
+      const row = el('div', 'card-buttons');
+      row.append(end, next);
+      res.append(row);
+    } else res.append(next);
     this.root.querySelector('.card-note')?.remove();
     this.root.append(res);
     next.focus();

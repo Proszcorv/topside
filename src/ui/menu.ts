@@ -12,6 +12,7 @@ export interface MenuOptions {
   onLog: () => void;
   onHelp: () => void;
   onArchive: () => void;
+  onPractice: () => void;
   /** Only when the online leaderboard is configured. */
   onBoard?: () => void;
 }
@@ -46,11 +47,14 @@ export class Menu {
       log.classList.add('half');
       board.classList.add('half');
     }
+    const practice = el('button', 'btn menu-log half', 'Practice');
+    practice.addEventListener('click', () => this.pick(o.onPractice));
     const archive = el('button', 'btn menu-log half', 'Archive');
     archive.addEventListener('click', () => this.pick(o.onArchive));
-    const help = el('button', 'btn menu-log half', 'How to play');
+    buttons.prepend(daily, endless, practice, archive);
+    const help = el('button', 'btn menu-log', 'How to play');
     help.addEventListener('click', () => this.pick(o.onHelp));
-    buttons.append(archive, help);
+    buttons.append(help);
     const facts: string[] = [];
     if (o.streak > 0) facts.push(`Streak ${o.streak}`);
     if (o.endlessBest > 0) facts.push(`Endless best ${fmt.format(o.endlessBest)} m`);
