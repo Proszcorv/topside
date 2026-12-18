@@ -43,6 +43,15 @@ function write(key: string, value: unknown): void {
   }
 }
 
+/** Whether the how-to-play sheet was shown once (it opens by itself on the first visit). */
+export function seenHowTo(): boolean {
+  return read<boolean>('howto') === true;
+}
+
+export function markHowTo(): void {
+  write('howto', true);
+}
+
 export function loadDaily(day: string): DailySave {
   const s = read<DailySave>(`daily:${day}`);
   return s && s.day === day && Array.isArray(s.answers) ? s : { day, answers: [], started: -1 };

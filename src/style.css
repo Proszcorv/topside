@@ -468,3 +468,22 @@ body[data-layout="stack"] .audio-toggles button, body[data-layout="side"] .audio
 .lb-status { font-size: 0.75em; opacity: 0.7; min-height: 1em; }
 body[data-layout="stack"] .lb-name input, body[data-layout="side"] .lb-name input { min-height: 44px; font-size: 16px; }
 .menu-log.half { grid-column: auto; }
+
+/* how to play */
+.howto { font-size: 0.85em; }
+.howto p { margin: 0; }
+.howto-intro { color: var(--ink); }
+.howto-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2); }
+body[data-layout="stack"] .howto-kinds { grid-template-columns: 1fr; }
+.howto-kind { border: calc(var(--u) * 0.5) solid #3a3020; padding: calc(var(--u) * 2); display: grid; gap: calc(var(--u) * 1); align-content: start; }
+.howto-kind b { color: var(--brass); letter-spacing: 1px; text-transform: uppercase; }
+.howto-example { color: #cbbf9f; font-style: italic; }
+.howto-time { color: var(--brass); font-size: 0.9em; }
+.howto-h { margin: 0; font-size: 1em; color: var(--brass); letter-spacing: 1px; text-transform: uppercase; }
+.howto-bands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.2) calc(var(--u) * 4); }
+.howto-bands li { display: flex; align-items: center; gap: calc(var(--u) * 2); }
+.howto-bands li span { flex: 1; }
+.howto-bands .up { color: #8fd36a; }
+.howto-bands .down { color: #e07a5a; }
+.howto-ranks { color: #cbbf9f; font-size: 0.9em; }
+body[data-layout="stack"] .howto-bands { grid-template-columns: 1fr; }

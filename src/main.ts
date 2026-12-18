@@ -2,10 +2,11 @@ import './style.css';
 import { addDays, dayNumber, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
-import { clearDaily, loadDaily, loadHistory, loadStats, recordDaily, recordHistory, saveDaily, savedDays, saveStats, type Stats } from './game/storage';
+import { clearDaily, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveDaily, savedDays, saveStats, seenHowTo, type Stats } from './game/storage';
 import { replayDaily } from './game/replay';
 import { dailyGame } from './game/dailyRounds';
 import { StatsPanel } from './ui/stats';
+import { HowToPanel } from './ui/howto';
 import { sound } from './audio/sound';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
@@ -139,6 +140,7 @@ const hudLabel = document.getElementById('hud-label') as HTMLElement;
 const card = new RoundCard(ui);
 const end = new EndScreen(ui);
 const flightLog = new StatsPanel(ui);
+const howTo = new HowToPanel(ui);
 const board = new LeaderboardPanel(ui);
 const fmtNum = new Intl.NumberFormat('en-US');
 const params = new URLSearchParams(location.search);
@@ -400,17 +402,27 @@ function openLog(back: () => void): void {
   });
 }
 
+function openHowTo(): void {
+  howTo.show(openMenu);
+}
+
 /** The title menu, with the airship moored at the sewer dock. */
 function openMenu(): void {
   wrap.classList.add('at-dock');
   const save = loadDaily(today);
   const stats = loadStats();
+  // first visit: the rules sheet comes before the menu (not for players who already flew)
+  if (!seenHowTo()) {
+    markHowTo();
+    if (stats.played === 0 && save.answers.length === 0) return openHowTo();
+  }
   const daily = save.answers.length >= DAILY_ROUNDS ? 'done' : save.answers.length > 0 || save.started >= 0 ? 'going' : 'new';
   menu.show({
     day: dayNumber(today),
     daily,
     streak: liveStreak(stats),
     onLog: () => openLog(openMenu),
+    onHelp: openHowTo,
     onBoard: online
       ? () =>
           board.show(() => {
