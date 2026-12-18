@@ -38,7 +38,8 @@
    "attackRange": 0,
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_blue/hud/bluesentinel_square.png"
   },
   {
    "id": "red",
@@ -56,7 +57,8 @@
    "attackRange": 200,
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_red/hud/brambleback_square.png"
   },
   {
    "id": "gromp",
@@ -74,7 +76,8 @@
    "attackRange": 150,
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_gromp/hud/gromp_square.png"
   },
   {
    "id": "murkwolf",
@@ -92,7 +95,8 @@
    "attackRange": 175,
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_murkwolf/hud/greatermurkwolf_square.png"
   },
   {
    "id": "murkwolfmini",
@@ -113,7 +117,8 @@
    },
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_murkwolfmini/hud/murkwolf_square.png"
   },
   {
    "id": "razorbeak",
@@ -131,7 +136,8 @@
    "attackRange": 200,
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_razorbeak/hud/razorbeak_square.png"
   },
   {
    "id": "razorbeakmini",
@@ -149,7 +155,8 @@
    "attackRange": 125,
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_razorbeakmini/hud/razorbeakmini_square.png"
   },
   {
    "id": "krug",
@@ -170,7 +177,8 @@
    },
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_krug/hud/ancientkrug_square.png"
   },
   {
    "id": "krugmini",
@@ -191,7 +199,8 @@
    },
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_krugmini/hud/krug_square.png"
   },
   {
    "id": "krugminimini",
@@ -209,7 +218,8 @@
    "attackRange": 110,
    "notes": [
     "Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_krugmini/hud/krug_square.png"
   },
   {
    "id": "crab",
@@ -233,7 +243,8 @@
    },
    "notes": [
     "The first Rift Scuttler of the game has 65% of its health."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_crab/hud/crab_square_0.png"
   },
   {
    "id": "horde",
@@ -254,7 +265,8 @@
     "ad": 2,
     "armor": 8,
     "magicResist": 4
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_horde/hud/sru_voidgrub_square.png"
   },
   {
    "id": "riftherald",
@@ -278,7 +290,8 @@
    },
    "excluded": {
     "ad": "Sources disagree: 60 in the game files, 99.5 on the wiki."
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_riftherald/hud/sruriftherald_square.png"
   },
   {
    "id": "baron",
@@ -302,7 +315,8 @@
    },
    "notes": [
     "Gold and experience: 150 gold and 650 experience to every member of the team, plus 100 gold to the killer."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_baron/hud/baron_square.png"
   },
   {
    "id": "dragon_elder",
@@ -328,7 +342,8 @@
    },
    "notes": [
     "Spawns after a team takes the Dragon Soul. 150 gold and 650 experience to every member of the team, plus 100 gold to the killer."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_elder/hud/dragon_square_elder.png"
   },
   {
    "id": "dragon_fire",
@@ -348,7 +363,8 @@
     "hp": 375,
     "armor": 8,
     "magicResist": 4
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_fire/hud/dragon_square_fire.png"
   },
   {
    "id": "dragon_earth",
@@ -368,7 +384,8 @@
     "hp": 430,
     "armor": 8,
     "magicResist": 4
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_earth/hud/dragon_square_earth.png"
   },
   {
    "id": "dragon_water",
@@ -388,7 +405,8 @@
     "hp": 375,
     "armor": 8,
     "magicResist": 4
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_water/hud/dragon_square_water.png"
   },
   {
    "id": "dragon_air",
@@ -408,7 +426,8 @@
     "hp": 375,
     "armor": 8,
     "magicResist": 4
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_air/hud/dragon_air_square.png"
   },
   {
    "id": "dragon_hextech",
@@ -428,7 +447,8 @@
     "hp": 375,
     "armor": 8,
     "magicResist": 4
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_hextech/hud/icons2d/dragon_square_hextech.png"
   },
   {
    "id": "dragon_chemtech",
@@ -451,7 +471,8 @@
    },
    "excluded": {
     "ad": "Sources disagree: 47 in the game files, 50 on the wiki."
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_chemtech/hud/icons2d/dragon_square_chemtech.png"
   },
   {
    "id": "orderminionmelee",
@@ -471,7 +492,8 @@
     "hp": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
     "ad": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
     "moveSpeed": "Only one source has this number."
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_orderminionmelee/hud/bluemelee_square.png"
   },
   {
    "id": "orderminionranged",
@@ -491,7 +513,8 @@
     "hp": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
     "ad": "Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.",
     "moveSpeed": "Only one source has this number."
-   }
+   },
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_orderminionranged/hud/bluerange_square.png"
   },
   {
    "id": "orderminionsiege",
@@ -514,7 +537,8 @@
    },
    "notes": [
     "Worth 1 more gold with every upgrade; the first siege minions (wave 3, 1:30) give 50."
-   ]
+   ],
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_orderminionsiege/hud/bluemechcannon_square.png"
   }
  ],
  "buffs": [
@@ -525,7 +549,8 @@
    "kind": "percent",
    "value": 3,
    "ask": "How much % attack damage and ability power does one Infernal Drake give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Might"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Might",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_fire/hud/dragon_square_fire.png"
   },
   {
    "id": "mountain-stack",
@@ -534,7 +559,8 @@
    "kind": "percent",
    "value": 5,
    "ask": "How much % armor and magic resist does one Mountain Drake give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountainous_Vigor"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountainous_Vigor",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_earth/hud/dragon_square_earth.png"
   },
   {
    "id": "ocean-stack",
@@ -543,7 +569,8 @@
    "kind": "percent",
    "value": 2,
    "ask": "One Ocean Drake restores how much % of your missing health every 5 seconds?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Oceanic_Will"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Oceanic_Will",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_water/hud/dragon_square_water.png"
   },
   {
    "id": "cloud-stack",
@@ -552,7 +579,8 @@
    "kind": "percent",
    "value": 5,
    "ask": "How much % slow resist and out-of-combat move speed does one Cloud Drake give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloudbringer's_Grace"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloudbringer's_Grace",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_air/hud/dragon_air_square.png"
   },
   {
    "id": "hextech-stack-as",
@@ -561,7 +589,8 @@
    "kind": "percent",
    "value": 5,
    "ask": "How much % bonus attack speed does one Hextech Drake give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Prowess"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Prowess",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_hextech/hud/icons2d/dragon_square_hextech.png"
   },
   {
    "id": "hextech-stack-ah",
@@ -570,7 +599,8 @@
    "kind": "amount",
    "value": 5,
    "ask": "How much ability haste does one Hextech Drake give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Prowess"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Prowess",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_hextech/hud/icons2d/dragon_square_hextech.png"
   },
   {
    "id": "chemtech-stack",
@@ -579,7 +609,8 @@
    "kind": "percent",
    "value": 6,
    "ask": "How much % tenacity and heal and shield power does one Chemtech Drake give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Chemtech_Blight"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Chemtech_Blight",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_chemtech/hud/icons2d/dragon_square_chemtech.png"
   },
   {
    "id": "soul-drakes",
@@ -588,7 +619,8 @@
    "kind": "amount",
    "value": 4,
    "ask": "How many drakes does a team need to slay to get the Dragon Soul?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Dragon_Slayer"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Dragon_Slayer",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon/hud/dragon_square.png"
   },
   {
    "id": "infernal-soul-dmg",
@@ -597,7 +629,8 @@
    "kind": "amount",
    "value": 100,
    "ask": "How much base damage does the Infernal Dragon Soul explosion deal?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_fire/hud/dragon_square_fire.png"
   },
   {
    "id": "infernal-soul-cd",
@@ -606,7 +639,8 @@
    "kind": "seconds",
    "value": 3,
    "ask": "What is the cooldown of the Infernal Dragon Soul explosion (in seconds)?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_fire/hud/dragon_square_fire.png"
   },
   {
    "id": "mountain-soul-shield",
@@ -615,7 +649,8 @@
    "kind": "amount",
    "value": 220,
    "ask": "How big is the base shield of the Mountain Dragon Soul?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountain_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountain_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_earth/hud/dragon_square_earth.png"
   },
   {
    "id": "mountain-soul-wait",
@@ -624,7 +659,8 @@
    "kind": "seconds",
    "value": 5,
    "ask": "How many seconds without taking damage until the Mountain Dragon Soul shields you?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountain_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountain_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_earth/hud/dragon_square_earth.png"
   },
   {
    "id": "ocean-soul-heal",
@@ -633,7 +669,8 @@
    "kind": "amount",
    "value": 150,
    "ask": "How much base health does the Ocean Dragon Soul restore when you damage a champion?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Ocean_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Ocean_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_water/hud/dragon_square_water.png"
   },
   {
    "id": "cloud-soul-ms",
@@ -642,7 +679,8 @@
    "kind": "percent",
    "value": 15,
    "ask": "How much % bonus move speed does the Cloud Dragon Soul always give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_air/hud/dragon_air_square.png"
   },
   {
    "id": "cloud-soul-ult",
@@ -651,7 +689,8 @@
    "kind": "percent",
    "value": 60,
    "ask": "How much % bonus move speed does the Cloud Dragon Soul give right after you cast your ultimate?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_air/hud/dragon_air_square.png"
   },
   {
    "id": "cloud-soul-cd",
@@ -660,7 +699,8 @@
    "kind": "seconds",
    "value": 30,
    "ask": "What is the cooldown of the Cloud Dragon Soul's speed burst (in seconds)?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_air/hud/dragon_air_square.png"
   },
   {
    "id": "hextech-soul-cd",
@@ -669,7 +709,8 @@
    "kind": "seconds",
    "value": 8,
    "ask": "What is the cooldown of the Hextech Dragon Soul chain lightning (in seconds)?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_hextech/hud/icons2d/dragon_square_hextech.png"
   },
   {
    "id": "chemtech-soul",
@@ -678,7 +719,8 @@
    "kind": "percent",
    "value": 13,
    "ask": "Below 50% health, how much % increased damage and damage reduction does the Chemtech Dragon Soul give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Chemtech_Dragon_Soul"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Chemtech_Dragon_Soul",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_chemtech/hud/icons2d/dragon_square_chemtech.png"
   },
   {
    "id": "elder-duration",
@@ -687,7 +729,8 @@
    "kind": "seconds",
    "value": 150,
    "ask": "How many seconds does the Elder Dragon buff last?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Aspect_of_the_Dragon"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Aspect_of_the_Dragon",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_elder/hud/dragon_square_elder.png"
   },
   {
    "id": "elder-execute",
@@ -696,7 +739,8 @@
    "kind": "percent",
    "value": 20,
    "ask": "Below what % of maximum health does the Elder Dragon buff execute a champion?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Aspect_of_the_Dragon"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Aspect_of_the_Dragon",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_elder/hud/dragon_square_elder.png"
   },
   {
    "id": "baron-duration",
@@ -705,7 +749,8 @@
    "kind": "seconds",
    "value": 180,
    "ask": "How many seconds does Hand of Baron last?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_baron/hud/baron_square.png"
   },
   {
    "id": "baron-ad",
@@ -714,7 +759,8 @@
    "kind": "amount",
    "value": 12,
    "ask": "How much bonus attack damage does Hand of Baron give when Baron is slain at 20:00?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_baron/hud/baron_square.png"
   },
   {
    "id": "baron-ap",
@@ -723,7 +769,8 @@
    "kind": "amount",
    "value": 20,
    "ask": "How much ability power does Hand of Baron give when Baron is slain at 20:00?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_baron/hud/baron_square.png"
   },
   {
    "id": "blue-duration",
@@ -732,7 +779,8 @@
    "kind": "seconds",
    "value": 120,
    "ask": "How many seconds does the blue buff (Crest of Insight) last?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Insight"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Insight",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_blue/hud/bluesentinel_square.png"
   },
   {
    "id": "blue-ah",
@@ -741,7 +789,8 @@
    "kind": "amount",
    "value": 10,
    "ask": "How much ability haste does the blue buff give at level 1?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Insight"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Insight",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_blue/hud/bluesentinel_square.png"
   },
   {
    "id": "red-duration",
@@ -750,7 +799,8 @@
    "kind": "seconds",
    "value": 120,
    "ask": "How many seconds does the red buff (Crest of Cinders) last?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_red/hud/brambleback_square.png"
   },
   {
    "id": "red-slow",
@@ -759,7 +809,8 @@
    "kind": "percent",
    "value": 10,
    "ask": "How much % does the red buff's slow slow at level 1?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_red/hud/brambleback_square.png"
   },
   {
    "id": "red-burn",
@@ -768,7 +819,8 @@
    "kind": "amount",
    "value": 15,
    "ask": "How much total true damage does the red buff's burn deal at level 1?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_red/hud/brambleback_square.png"
   }
  ],
  "rift": [
@@ -779,7 +831,8 @@
    "kind": "health",
    "value": 9000,
    "ask": "How much health does an outer turret have (plates included)?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sruap_turret_order5/hud/turret_blue_square.png"
   },
   {
    "id": "inner-turret-hp",
@@ -788,7 +841,8 @@
    "kind": "health",
    "value": 5000,
    "ask": "How much health does an inner turret have?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sruap_turret_order5/hud/turret_blue_square.png"
   },
   {
    "id": "inhib-turret-hp",
@@ -797,7 +851,8 @@
    "kind": "health",
    "value": 4750,
    "ask": "How much health does an inhibitor turret have?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sruap_turret_order5/hud/turret_blue_square.png"
   },
   {
    "id": "nexus-turret-hp",
@@ -806,7 +861,8 @@
    "kind": "health",
    "value": 3500,
    "ask": "How much health does a Nexus turret have?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sruap_turret_order5/hud/turret_blue_square.png"
   },
   {
    "id": "inhibitor-hp",
@@ -815,7 +871,8 @@
    "kind": "health",
    "value": 4000,
    "ask": "How much health does an inhibitor have?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Inhibitor"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Inhibitor",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/inhibitor/hud/inhibitor_blue_square.png"
   },
   {
    "id": "nexus-hp",
@@ -824,7 +881,8 @@
    "kind": "health",
    "value": 5500,
    "ask": "How much health does the Nexus have?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Nexus"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Nexus",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/nexus/hud/nexus_blue_square.png"
   },
   {
    "id": "passive-gold",
@@ -834,6 +892,7 @@
    "value": 20.4,
    "ask": "How much passive gold does a champion earn every 10 seconds?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Gold",
+   "icon": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/icon_gold.png",
    "gameFile": "map11.bin.json"
   },
   {
@@ -843,7 +902,8 @@
    "kind": "gold",
    "value": 120,
    "ask": "How much local gold does destroying one turret plate give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sruap_turret_order5/hud/turret_blue_square.png"
   },
   {
    "id": "outer-turret-gold",
@@ -852,7 +912,8 @@
    "kind": "gold",
    "value": 50,
    "ask": "How much global gold does each player get when an outer turret falls (before 11:00)?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sruap_turret_order5/hud/turret_blue_square.png"
   },
   {
    "id": "inner-turret-gold",
@@ -861,7 +922,8 @@
    "kind": "gold",
    "value": 25,
    "ask": "How much global gold does each player get when an inner turret falls?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sruap_turret_order5/hud/turret_blue_square.png"
   },
   {
    "id": "first-turret-gold",
@@ -870,7 +932,8 @@
    "kind": "gold",
    "value": 300,
    "ask": "How much bonus gold does the first turret takedown of the game give?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sruap_turret_order5/hud/turret_blue_square.png"
   },
   {
    "id": "kill-bounty",
@@ -879,7 +942,8 @@
    "kind": "gold",
    "value": 300,
    "ask": "How much is the base gold bounty for killing a champion below level 6 (no streaks)?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Champion_gold_bounties"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Champion_gold_bounties",
+   "icon": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/kills.png"
   },
   {
    "id": "kill-bounty-max",
@@ -888,7 +952,8 @@
    "kind": "gold",
    "value": 420,
    "ask": "How much is the base gold bounty for killing a level 18 champion (no streaks)?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Champion_gold_bounties"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Champion_gold_bounties",
+   "icon": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/kills.png"
   },
   {
    "id": "passive-gold-start",
@@ -897,7 +962,8 @@
    "kind": "other",
    "value": 65,
    "ask": "How many seconds into the game does passive gold start?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Gold"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Gold",
+   "icon": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/icon_gold.png"
   },
   {
    "id": "death-timer-1",
@@ -907,6 +973,7 @@
    "value": 10,
    "ask": "How many seconds is the death timer of a level 1 champion (before 15:00)?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Death",
+   "icon": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default/dead_blue.png",
    "gameFile": "map11.bin.json"
   },
   {
@@ -916,7 +983,8 @@
    "kind": "other",
    "value": 300,
    "ask": "How many seconds after it is destroyed does an inhibitor respawn?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Inhibitor"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Inhibitor",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/inhibitor/hud/inhibitor_blue_square.png"
   },
   {
    "id": "nexus-turret-respawn",
@@ -925,7 +993,8 @@
    "kind": "other",
    "value": 180,
    "ask": "How many seconds after it is destroyed does a Nexus turret respawn?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Turret",
+   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sruap_turret_order5/hud/turret_blue_square.png"
   },
   {
    "id": "homestart-ms",
@@ -934,7 +1003,8 @@
    "kind": "other",
    "value": 175,
    "ask": "How much % bonus move speed does Homestart give at the start of the game?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Homeguard"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Homeguard",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1001.png"
   },
   {
    "id": "stealth-ward-sight",
@@ -943,7 +1013,8 @@
    "kind": "other",
    "value": 900,
    "ask": "What is the sight radius of a Stealth Ward?",
-   "wiki": "https://wiki.leagueoflegends.com/en-us/Stealth_Ward"
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Stealth_Ward",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3340.png"
   }
  ]
 }

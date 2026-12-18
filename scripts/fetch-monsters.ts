@@ -15,7 +15,7 @@
  * so they come from the wiki's buff data templates. The script checks that
  * each expected number still appears there, and stops when one does not.
  */
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import type { Buff, Monster, MonsterData, MonsterStat, RiftFact } from '../src/data/types.ts';
 
 const UA = { 'User-Agent': 'topside-data-snapshot/0.1 (hobby project, build-time only)' };
@@ -49,6 +49,41 @@ interface Config {
 const CAMP_SCALING = 'Camp monsters gain HP, attack damage and experience with the average champion level; the values here are at level 1, when they first spawn.';
 const MINION_UPGRADES = 'Minions upgrade every 90 seconds from 0:30 and gain HP and attack damage; base values shown.';
 const SCUTTLE = 'Rift Scuttler scales with the average champion level and first spawns at 2:55, when champions are past level 1; base values shown.';
+
+/** Square HUD portraits (CommunityDragon, game/assets/characters/…), for the data page. */
+const ICONS: Record<string, string> = {
+  sru_blue: 'sru_blue/hud/bluesentinel_square.png',
+  sru_red: 'sru_red/hud/brambleback_square.png',
+  sru_gromp: 'sru_gromp/hud/gromp_square.png',
+  sru_murkwolf: 'sru_murkwolf/hud/greatermurkwolf_square.png',
+  sru_murkwolfmini: 'sru_murkwolfmini/hud/murkwolf_square.png',
+  sru_razorbeak: 'sru_razorbeak/hud/razorbeak_square.png',
+  sru_razorbeakmini: 'sru_razorbeakmini/hud/razorbeakmini_square.png',
+  sru_krug: 'sru_krug/hud/ancientkrug_square.png',
+  sru_krugmini: 'sru_krugmini/hud/krug_square.png',
+  sru_krugminimini: 'sru_krugmini/hud/krug_square.png',
+  sru_crab: 'sru_crab/hud/crab_square_0.png',
+  sru_horde: 'sru_horde/hud/sru_voidgrub_square.png',
+  sru_riftherald: 'sru_riftherald/hud/sruriftherald_square.png',
+  sru_baron: 'sru_baron/hud/baron_square.png',
+  sru_dragon_elder: 'sru_dragon_elder/hud/dragon_square_elder.png',
+  sru_dragon_fire: 'sru_dragon_fire/hud/dragon_square_fire.png',
+  sru_dragon_earth: 'sru_dragon_earth/hud/dragon_square_earth.png',
+  sru_dragon_water: 'sru_dragon_water/hud/dragon_square_water.png',
+  sru_dragon_air: 'sru_dragon_air/hud/dragon_air_square.png',
+  sru_dragon_hextech: 'sru_dragon_hextech/hud/icons2d/dragon_square_hextech.png',
+  sru_dragon_chemtech: 'sru_dragon_chemtech/hud/icons2d/dragon_square_chemtech.png',
+  sru_orderminionmelee: 'sru_orderminionmelee/hud/bluemelee_square.png',
+  sru_orderminionranged: 'sru_orderminionranged/hud/bluerange_square.png',
+  sru_orderminionsiege: 'sru_orderminionsiege/hud/bluemechcannon_square.png',
+};
+const ICON_ROOT = `${CDRAGON}/game/assets/characters/`;
+/** Buffs show the portrait of the monster that grants them. */
+const ELEMENTAL_ICON = 'sru_dragon/hud/dragon_square.png';
+const UI = `${CDRAGON}/plugins/rcp-fe-lol-match-history/global/default`;
+/** Data Dragon item icon, at the patch of src/data/meta.json. */
+const ddragonPatch = (JSON.parse(await readFile(new URL('../src/data/meta.json', import.meta.url), 'utf8')) as { patch: string }).patch;
+const ITEM_ICON = (id: number) => `https://ddragon.leagueoflegends.com/cdn/${ddragonPatch}/img/item/${id}.png`;
 
 const UNITS: Config[] = [
   { unit: 'sru_blue', name: 'Blue Sentinel', group: 'Jungle camp', wiki: 'Blue_Sentinel', notes: [CAMP_SCALING] },
@@ -288,6 +323,7 @@ async function main(): Promise<void> {
     if (m.spawn === null && u.unit !== 'sru_dragon_elder') report.push(`${u.name}: no spawn time`);
     if (Object.keys(excluded).length) m.excluded = excluded;
     if (u.notes) m.notes = u.notes;
+    m.icon = ICON_ROOT + ICONS[u.unit];
     monsters.push(m);
   }
 
@@ -295,7 +331,8 @@ async function main(): Promise<void> {
   for (const { page: title, check, ...b } of BUFFS) {
     const raw = await page(title);
     if (!raw.includes(check)) throw new Error(`${b.id}: "${check}" not found on ${title}; the value may have changed`);
-    buffs.push({ ...b, wiki: `${WIKI}/${title}` });
+    const from = monsters.find((m) => m.name === b.source);
+    buffs.push({ ...b, wiki: `${WIKI}/${title}`, icon: from?.icon ?? ICON_ROOT + ELEMENTAL_ICON });
   }
 
   // rift numbers: wiki check, plus the game files where they hold the number
@@ -312,16 +349,35 @@ async function main(): Promise<void> {
     'passive-gold': constant('ai_AmbientGoldAmount').some((g) => Math.abs(g * (10 / interval) - 20.4) < 0.01),
     'death-timer-1': deathTables.some((t) => t.slice(0, 10).join() === '10,10,12,12,14,16,20,25,28,32.5'),
   };
+  const turret = `${ICON_ROOT}sruap_turret_order5/hud/turret_blue_square.png`;
+  const RIFT_ICONS: Record<string, string> = {
+    'Outer turret': turret, 'Inner turret': turret, 'Inhibitor turret': turret, 'Nexus turret': turret, 'Turret plate': turret, 'First turret': turret,
+    Inhibitor: `${ICON_ROOT}inhibitor/hud/inhibitor_blue_square.png`,
+    Nexus: `${ICON_ROOT}nexus/hud/nexus_blue_square.png`,
+    'Passive gold': `${UI}/icon_gold.png`,
+    'Champion kill': `${UI}/kills.png`,
+    'Death timer': `${UI}/dead_blue.png`,
+    Homestart: ITEM_ICON(1001), // Boots: move speed
+    'Stealth Ward': ITEM_ICON(3340),
+  };
   const rift: RiftFact[] = [];
   for (const { page: title, check, ...f } of RIFT) {
     const raw = await page(title);
     if (typeof check === 'string' ? !raw.includes(check) : !check.test(raw)) throw new Error(`${f.id}: ${String(check)} not found on ${title}; the value may have changed`);
-    const fact: RiftFact = { ...f, wiki: `${WIKI}/${title}` };
+    const fact: RiftFact = { ...f, wiki: `${WIKI}/${title}`, icon: RIFT_ICONS[f.name] };
     if (f.id in inGame) {
       if (!inGame[f.id]) throw new Error(`${f.id}: the game files no longer hold ${f.value}`);
       fact.gameFile = 'map11.bin.json';
     }
     rift.push(fact);
+  }
+
+  // every icon must load; a renamed file would show as a broken image
+  const icons = [...new Set([...monsters, ...buffs, ...rift].map((x) => x.icon))];
+  for (const url of icons) {
+    if (!url) throw new Error('an entry has no icon');
+    const res = await fetch(url, { method: 'HEAD', headers: UA });
+    if (!res.ok) throw new Error(`${res.status} ${url}`);
   }
 
   const data: MonsterData = {

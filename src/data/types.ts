@@ -109,6 +109,8 @@ export interface Monster {
   /** Values kept out of the questions, with the reason (sources disagree, value depends on the game). */
   excluded?: Partial<Record<MonsterStat, string>>;
   notes?: string[];
+  /** Square portrait (CommunityDragon), for the data page. */
+  icon?: string;
 }
 
 /** A number from a monster's buff, from the League of Legends Wiki's buff data. */
@@ -124,6 +126,8 @@ export interface Buff {
   ask: string;
   /** Wiki page the number comes from. */
   wiki: string;
+  /** Portrait of the monster that grants it, for the data page. */
+  icon?: string;
 }
 
 /** A Summoner's Rift rule or structure number (turrets, gold, timers). */
@@ -140,6 +144,8 @@ export interface RiftFact {
   wiki: string;
   /** Set when the game files hold the same number. */
   gameFile?: string;
+  /** Icon for the data page. */
+  icon?: string;
 }
 
 export interface MonsterData {

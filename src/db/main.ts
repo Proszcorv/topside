@@ -64,6 +64,36 @@ const icon = (src: string, alt: string) => {
   return img;
 };
 
+/** Name with its icon, as in the Champions and Items tables. */
+const nameCell = (src: string | undefined, name: string) => {
+  const d = el('div', 'namecell');
+  if (src) d.append(icon(src, ''));
+  d.append(el('span', '', name));
+  return d;
+};
+
+/** Detail header: big icon, title and a line under it. */
+function detailHead(src: string | undefined, title: string, sub: string): HTMLElement {
+  const head = el('div', 'dhead');
+  if (src) {
+    const big = icon(src, title);
+    big.className = 'big';
+    head.append(big);
+  }
+  const t = el('div');
+  t.append(el('h2', '', title), el('p', 'sub', sub));
+  head.append(t);
+  return head;
+}
+
+const wikiLink = (href: string) => {
+  const a = el('a', '', 'League of Legends Wiki');
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noreferrer';
+  return a;
+};
+
 const CHAMP_COLS: Column<Champion>[] = [
   {
     key: 'name', label: 'Name', value: (c) => c.name,
@@ -119,7 +149,7 @@ const mval = (stat: MonsterStat) => (m: Monster): Node | string => {
 };
 
 const MONSTER_COLS: Column<Monster>[] = [
-  { key: 'name', label: 'Name', value: (m) => m.name },
+  { key: 'name', label: 'Name', value: (m) => m.name, render: (m) => nameCell(m.icon, m.name) },
   { key: 'group', label: 'Type', value: (m) => m.group },
   { key: 'spawn', label: 'First spawn', value: (m) => m.spawn ?? 99999, render: (m) => clock(m.spawn), num: true },
   { key: 'level', label: 'Level', value: (m) => m.level, num: true },
@@ -136,7 +166,7 @@ const MONSTER_COLS: Column<Monster>[] = [
 const buffValue = (b: Buff) => (b.kind === 'percent' ? `${dec.format(b.value)}%` : b.kind === 'seconds' ? `${dec.format(b.value)} s` : dec.format(b.value));
 
 const BUFF_COLS: Column<Buff>[] = [
-  { key: 'name', label: 'Buff', value: (b) => b.name },
+  { key: 'name', label: 'Buff', value: (b) => b.name, render: (b) => nameCell(b.icon, b.name) },
   { key: 'source', label: 'From', value: (b) => b.source },
   { key: 'value', label: 'Value', value: (b) => b.value, render: buffValue, num: true },
   { key: 'ask', label: 'Question', value: (b) => b.ask },
@@ -145,7 +175,7 @@ const BUFF_COLS: Column<Buff>[] = [
 const riftValue = (f: RiftFact) => (f.kind === 'health' ? `${dec.format(f.value)} HP` : f.kind === 'gold' ? `${dec.format(f.value)} gold` : dec.format(f.value));
 
 const RIFT_COLS: Column<RiftFact>[] = [
-  { key: 'name', label: 'Subject', value: (f) => f.name },
+  { key: 'name', label: 'Subject', value: (f) => f.name, render: (f) => nameCell(f.icon, f.name) },
   { key: 'topic', label: 'Topic', value: (f) => f.topic },
   { key: 'value', label: 'Value', value: (f) => f.value, render: riftValue, num: true },
   { key: 'ask', label: 'Question', value: (f) => f.ask },
@@ -386,10 +416,7 @@ function showDetail(r: Row): void {
   if ('group' in r) {
     const m = r;
     const growth = m.perLevel ? Object.entries(m.perLevel).map(([k, v]) => `+${dec.format(v)} ${({ hp: 'HP', ad: 'AD', armor: 'armor', magicResist: 'MR' } as Record<string, string>)[k]}`).join(', ') : '';
-    const head = el('div', 'dhead');
-    const t = el('div');
-    t.append(el('h2', '', m.name), el('p', 'sub', `${m.group} · first spawn ${clock(m.spawn)}`));
-    head.append(t);
+    const head = detailHead(m.icon, m.name, `${m.group} · first spawn ${clock(m.spawn)}`);
     const val = (stat: MonsterStat, label: string): [string, string | Node] => [label, mval(stat)(m)];
     const parts: Node[] = [close, head, dl([
       ['First spawn', m.spawn === null ? 'no fixed time' : clock(m.spawn)],
@@ -414,34 +441,26 @@ function showDetail(r: Row): void {
     const asks = buffs.filter((b) => b.source === m.name || (m.name.endsWith('Drake') && b.source === 'Elemental drakes'));
     if (asks.length) {
       const ul = el('ul', 'stats');
-      ul.append(...asks.map((b) => el('li', '', `${b.name}: ${buffValue(b)}`)));
-      parts.push(el('h3', '', 'Buff'), ul);
+      ul.append(...asks.map((b) => el('li', '', `${b.name}: ${buffValue(b)} (${b.ask.replace(/\?$/, '')})`)));
+      parts.push(el('h3', '', asks.length > 1 ? 'Buff numbers' : 'Buff number'), ul);
     }
     detail.replaceChildren(...parts);
   } else if ('topic' in r) {
     const f = r;
-    const head = el('div', 'dhead');
-    const t = el('div');
-    t.append(el('h2', '', f.name), el('p', 'sub', f.topic));
-    head.append(t);
-    const link = el('a', '', 'League of Legends Wiki');
-    link.href = f.wiki;
-    link.target = '_blank';
-    link.rel = 'noreferrer';
-    const rowsList: [string, string | HTMLElement][] = [['Question', f.ask], ['Answer', riftValue(f)], ['Source', link]];
+    const rowsList: [string, string | Node][] = [['Question', f.ask], ['Answer', riftValue(f)], ['Source', wikiLink(f.wiki)]];
     if (f.gameFile) rowsList.push(['Checked', `Same number in the game files (${f.gameFile}, patch ${monsterMeta.patch})`]);
-    detail.replaceChildren(close, head, dl(rowsList));
+    const parts: Node[] = [close, detailHead(f.icon, f.name, f.topic), dl(rowsList)];
+    const more = rift.filter((o) => o.name === f.name && o.id !== f.id);
+    if (more.length) parts.push(el('h3', '', `More about the ${f.name.toLowerCase()}`), dl(more.map((o) => [o.ask, riftValue(o)])));
+    detail.replaceChildren(...parts);
   } else if ('ask' in r) {
     const b = r;
-    const head = el('div', 'dhead');
-    const t = el('div');
-    t.append(el('h2', '', b.name), el('p', 'sub', `from ${b.source}`));
-    head.append(t);
-    const link = el('a', '', 'League of Legends Wiki');
-    link.href = b.wiki;
-    link.target = '_blank';
-    link.rel = 'noreferrer';
-    detail.replaceChildren(close, head, dl([['Question', b.ask], ['Answer', buffValue(b)], ['Source', link]]));
+    const parts: Node[] = [close, detailHead(b.icon, b.name, `from ${b.source}`), dl([['Question', b.ask], ['Answer', buffValue(b)], ['Source', wikiLink(b.wiki)]])];
+    const more = buffs.filter((o) => o.name === b.name && o.id !== b.id);
+    if (more.length) parts.push(el('h3', '', `More of ${b.name}`), dl(more.map((o) => [o.ask, buffValue(o)])));
+    const from = monsters.find((m) => m.name === b.source);
+    if (from) parts.push(el('h3', '', b.source), dl([['First spawn', from.spawn === null ? 'no fixed time' : clock(from.spawn)], ['Gold (killer)', num.format(from.gold)], ['HP', num.format(from.hp)]]));
+    detail.replaceChildren(...parts);
   } else if ('stats' in r && 'region' in r) {
     const c = r;
     const s = c.stats;

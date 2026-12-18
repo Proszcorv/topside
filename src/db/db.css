@@ -151,7 +151,10 @@ footer { padding: 8px 20px; font-size: 12px; color: var(--dim); border-top: 1px 
   .top { flex-wrap: wrap; gap: 2px 12px; padding: 10px 12px 4px; }
   .top p { font-size: 12px; }
   .tabs { padding: 6px 12px 0; }
-  .tabs button { padding: 10px 14px; min-height: 44px; }
+  /* six tabs do not fit a phone: the row scrolls sideways instead of widening the page */
+  .tabs { overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; padding: 10px 12px; min-height: 44px; }
   .tools { gap: 8px; padding: 8px 12px; }
   .search { flex: 1 1 100%; min-height: 44px; font-size: 16px; }
   .field select { min-height: 40px; font-size: 16px; }
