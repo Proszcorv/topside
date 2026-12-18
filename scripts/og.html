@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!--
+    Draws public/og.png, the link preview picture. With `npm run dev` running:
+    msedge --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=6000
+      --screenshot=public/og.png http://localhost:5173/scripts/og.html
+    (?alt=1350 picks the altitude of the backdrop.)
+  -->
+  <style>html,body{margin:0;background:#000;overflow:hidden}#scene{position:absolute;left:-9999px}#out{display:block}</style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <canvas id="out" width="1200" height="630"></canvas>
+  <script type="module">
+    import { Scene } from '/src/render/scene.ts';
+    import { GAME_NAME, TAGLINE } from '/src/game/name.ts';
+    import { SHIP_X } from '/src/render/world.ts';
+    const stage = document.getElementById('scene');
+    const scene = new Scene(stage, { reducedMotion: true, onAltitude: () => {} });
+    scene.resize(320);
+    scene.start();
+    scene.depart?.();
+    scene.jumpTo(Number(new URLSearchParams(location.search).get('alt') ?? 1350));
+    setTimeout(() => {
+      const g = document.getElementById('out').getContext('2d');
+      g.imageSmoothingEnabled = false;
+      const sx = SHIP_X - 120;
+      g.drawImage(stage, Math.max(0, sx), 0, 320, 180, 0, -22, 1200, 675);
+      const FONT = 'ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace';
+      const px = 640, py = 70, pw = 510, ph = 490;
+      g.fillStyle = 'rgba(13, 15, 14, 0.86)'; g.fillRect(px, py, pw, ph);
+      g.lineWidth = 8; g.strokeStyle = '#d7a64a'; g.strokeRect(px + 4, py + 4, pw - 8, ph - 8);
+      g.lineWidth = 3; g.strokeStyle = '#8a6420'; g.strokeRect(px + 16, py + 16, pw - 32, ph - 32);
+      const t = (s, y, size, color, bold) => { g.font = `${bold ? 'bold ' : ''}${size}px ${FONT}`; g.fillStyle = color; g.fillText(s, px + 44, y, pw - 88); };
+      t(GAME_NAME.toUpperCase(), py + 120, 80, '#d7a64a', true);
+      t(TAGLINE, py + 170, 24, '#f3ead6', true);
+      ['Seven questions a day.', 'Closer answers lift', 'your airship from Zaun', 'up to the stars.'].forEach((l, i) => t(l, py + 240 + i * 38, 28, '#f3ead6'));
+      const SQ = ['#ffd23c', '#4aa3e8', '#f0c43c', '#5fbf5f', '#4aa3e8', '#8a5a34', '#f0c43c'];
+      SQ.forEach((c, i) => { const x = px + 44 + i * 58, y = py + ph - 100; g.fillStyle = '#000'; g.fillRect(x - 3, y - 3, 50, 50); g.fillStyle = c; g.fillRect(x, y, 44, 44); });
+      document.title = 'ready';
+    }, 2500);
+  </script>
+</body>
+</html>

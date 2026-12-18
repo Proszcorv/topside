@@ -6,6 +6,7 @@ import { BANDS } from '../game/scoring';
 import type { Stats } from '../game/storage';
 import type { Band } from '../game/types';
 import { dataLink, el } from './dom';
+import { cardBlob, drawShareCard } from './shareImage';
 
 const num = new Intl.NumberFormat('en-US');
 
@@ -29,6 +30,35 @@ async function copy(text: string): Promise<boolean> {
     }
     ta.remove();
     return ok;
+  }
+}
+
+/**
+ * Share the result picture: the phone's share sheet where it takes files,
+ * else the clipboard, else a download. Returns the button's new label.
+ */
+async function shareImage(canvas: HTMLCanvasElement, name: string, text: string): Promise<string> {
+  const blob = await cardBlob(canvas);
+  if (!blob) return 'Image failed';
+  const file = new File([blob], name, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text });
+      return 'Shared!';
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return 'Share image';
+    }
+  }
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    return 'Image copied!';
+  } catch {
+    const a = el('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    return 'Image saved';
   }
 }
 
@@ -70,7 +100,7 @@ export class EndScreen {
     if (this.compare) this.compare.textContent = text;
   }
 
-  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void }): void {
+  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; stage?: HTMLCanvasElement; onEndless: () => void; onLog: () => void }): void {
     const r = this.open();
     const text = shareText(opts.day, opts.altitude, opts.bands, location.origin + location.pathname);
 
@@ -88,17 +118,29 @@ export class EndScreen {
       stats.append(d);
     }
 
-    const copyBtn = el('button', 'btn primary', 'Copy');
+    const copyBtn = el('button', 'btn', 'Copy text');
     copyBtn.addEventListener('click', async () => {
       copyBtn.textContent = (await copy(text)) ? 'Copied!' : 'Copy failed';
-      setTimeout(() => (copyBtn.textContent = 'Copy'), 1600);
+      setTimeout(() => (copyBtn.textContent = 'Copy text'), 1600);
     });
+    const share = el('div', 'end-actions');
+    if (opts.stage) {
+      const stage = opts.stage;
+      const imgBtn = el('button', 'btn primary', 'Share image');
+      imgBtn.addEventListener('click', async () => {
+        const card = drawShareCard(stage, { day: opts.day, altitude: opts.altitude, bands: opts.bands, streak: opts.streak, site: location.host + location.pathname.replace(/\/(index\.html)?$/, '') });
+        imgBtn.textContent = await shareImage(card, `${GAME_NAME.toLowerCase()}-${opts.day}.png`, text);
+        setTimeout(() => (imgBtn.textContent = 'Share image'), 1600);
+      });
+      share.append(imgBtn);
+    } else copyBtn.classList.add('primary');
+    share.append(copyBtn);
     const endless = el('button', 'btn', 'Endless');
     endless.addEventListener('click', opts.onEndless, { once: true });
     const log = el('button', 'btn', 'Flight log');
     log.addEventListener('click', opts.onLog, { once: true });
     const row = el('div', 'end-actions');
-    row.append(log, endless, copyBtn);
+    row.append(log, endless);
     this.compare = el('p', 'end-compare');
 
     const next = el('p', 'card-note');
@@ -115,11 +157,12 @@ export class EndScreen {
       highlights(opts.altitude, opts.log),
       rounds(opts.log),
       stats,
+      share,
       row,
       next,
       dataLink('Check the answers in the data'),
     );
-    copyBtn.focus();
+    (share.firstElementChild as HTMLElement).focus();
   }
 
   endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onDaily: () => void; onBoard?: () => void }): void {

@@ -223,6 +223,7 @@ function startDaily(): void {
         log: replayDaily(today, save.answers).log,
         stats,
         streak: liveStreak(stats),
+        stage: canvas,
         onEndless: () => backToDock(() => depart(true, startEndless)),
         onLog: () => {
           end.hide();
