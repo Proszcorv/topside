@@ -75,7 +75,70 @@ A sorrend szempontja az, hogy előbb azok jöjjenek, amikhez nem kell a felhaszn
 - Titkos kulcs nem kerülhet a kódba. A játék szövegei angolok, a riport magyar.
 
 ## Riport
-Ág: `ux-batch` (a `main` 2ec48c3-ból). Minden pont előtt lefutott a `npx vitest run` és az `npm run build`, mindkettő zöld volt. A végén 11 tesztfájl és 75 teszt fut, a régi napi kérdéseket őrző snapshot-teszt végig zöld maradt. A böngészős próbák Playwrighttal mentek a dev szerveren (asztali 1280×720 és iPhone 13 nézet). A Supabase-hívásokat mindig mock fogta el, és a cloud környezetből a Supabase amúgy sem érhető el, így semmi nem ment fel.
+Ág: `ux-batch` (a `main` 2ec48c3-ból). Minden pont előtt lefutott a `npx vitest run` és az `npm run build`, mindkettő zöld volt. A végén 12 tesztfájl és 77 teszt fut, a régi napi kérdéseket őrző snapshot-teszt végig zöld maradt. A böngészős próbák Playwrighttal mentek a dev szerveren (asztali 1280×720 és iPhone 13 nézet). A Supabase-hívásokat mindig mock fogta el, és a cloud környezetből a Supabase amúgy sem érhető el, így semmi nem ment fel.
+
+### A. Buffok saját ikonjai – **részben kész**, commit `63fca95`
+- **Előzmény:** az első körben elakadt, mert a cloud környezetből a CommunityDragon, a Data Dragon és a wiki nem volt elérhető. Ezért előbb a C–F pontokat csináltam meg. Utána egy új, csak ezekkel a hostokkal bővített környezetet kértem (`topside`), és miután jóváhagytad, ott folytattam.
+- **Mi készült:** a Hand of Baron (3 sor) és a hat Dragon Soul (10 sor) a db.html-ben már a saját játékbeli buff-ikonját mutatja, a szörny portréja helyett. A `scripts/fetch-monsters.ts` kapott egy `BUFF_ICONS` táblát, a script ezeket is ellenőrzi (HEAD), mint a többi ikont.
+- **Hogyan kerestem:** a CommunityDragon teljes fájllistájában (`files.exported.txt`) kerestem jelölteket, és mindegyiket összevetettem a wiki buff-ikonjával (`File:<buff> buff.png`). A Hand of Baron fájlja (`exaltedwithbaron.png`) pixelre egyezik, a soul-ikonok (`dragonsoulicon<elem>.png`) csak az átméretezés miatt térnek el kicsit.
+- **Mi maradt nyitva:** a Crest of Insight, a Crest of Cinders, az Aspect of the Dragon (Elder) és a Dragon Slayer stackek (Infernal Might stb.) mai ikonját nem találtam meg a játékfájlokban. A talált `crestofcinders.png` és `s3_crestoftheancientgolem.png` régi (Season 3-as) ikon, nem egyezik a wikivel. Ezért ezeknél a terv szerint maradt a szörny portréja.
+- **Kipróbálva:** a script újrafuttatása után a `monsters.json`-ban csak a 13 ikon-URL és a `fetchedAt` változott, minden szám ugyanaz (a Krug és a Chemtech is, ahogy kérted). A db.html Buffs fülén Playwrighttal megnéztem: minden ikon betöltődik, törött kép nincs.
+- **Döntöttem:** a wiki képeit nem vettem át, csak a játékfájlokat (CommunityDragon), ahogy a terv írta. Ahol nem volt biztos egyezés, ott maradt a portré.
+
+### B. Ikonok az autocomplete-ben – **kész**, commit `a2aedb4`
+- **Mi készült:** a javaslatlistában minden név mellett ott a kis ikon (champion-portré, item-ikon, szörny-portré). Az új `scripts/fetch-icons.ts` (`npm run fetch-icons`) mind a 457 ikont egyetlen 24×24-es sprite-ba teszi (`src/data/icons.png` + `icons.json`). Új npm-függőség nincs: a PNG olvasása és írása a `scripts/png.ts`-ben van, Node zlib-bel (canvas és headless böngésző sem kell hozzá).
+- **Méret:** az első változat 746 KB volt. A színeket 6-os lépésekre kerekítettem (24 px-en szemmel nem látszik, egymás mellé tett képen összevetettem), így 491 KB lett (a buildben 503 KB).
+- **Lusta betöltés:** a sprite CSS-háttér, így a böngésző csak az első javaslatlista megjelenésekor tölti le. Playwrighttal ellenőriztem: a kép kérése csak a gépelés után ment ki. Futás közben külső hívás nincs.
+- **Kipróbálva:** `src/data/icons.test.ts` (minden championnak, itemnek és szörnynek van ikonja; a sprite mérete egyezik az indexszel; 600 KB alatt van). Playwrighttal asztali és iPhone nézetben a Practice / Item cost körben „bla”-ra 8 javaslat jött, mindegyik ikonnal.
+- **Döntöttem:** (Kérdések 6.) a javaslatod szerint belefér a kb. 0,5 MB, mert csak gépeléskor töltődik be. A sprite-ot a terv szerint egyben hagytam, nem lett belőle sok kis fájl.
+- **Nyitva:** új patch után a `fetch-data` mellett a `fetch-icons`-t is futtatni kell. Ha elmarad, a teszt jelzi.
+
+### C. Archívum (lista 8.)
+- **Mit:** a korábbi napok feladványai visszajátszhatók a menüből („Archive”). A streaket, a statisztikát és a Supabase-t nem érinti, és megosztás sincs.
+- **Hogyan:** a seed-alapú generálás már most is bármelyik napot előállítja (`?day=` a dev módban). Kell egy naplista (az 1. naptól tegnapig), és a játékos látja, melyik napot játszotta már. A mentés külön kulcson megy (`archive:<day>`), hogy ne keveredjen a napi mentéssel és a history-val. A vége-képernyőn „Archive #N” felirat lesz, Share gomb nélkül.
+- **Kockázat:** közepes. Az a fő veszély, hogy egy archív kör véletlenül beírja magát a napi statisztikába vagy elküldi az eredményt. Ezt teszttel védeném.
+- **Méret:** 2–3 óra.
+
+### D. Gyakorlás kategóriánként (lista 9.)
+- **Mit:** a menüben „Practice”: kiválasztasz egy kategóriát (például Item cost), és végtelen kérdést kapsz belőle, süllyedés és rekord nélkül. A végén összegzés.
+- **Hogyan:** az endless körgenerátorát használnám kategóriaszűrővel. Az idő a napi időkorlát, a kártya és az eredményjelzés ugyanaz. Ez nem kerül a Flight logba, és nem megy fel online.
+- **Kockázat:** kicsi.
+- **Méret:** 2 óra.
+
+### E. Hajó-kozmetikumok (lista 7.)
+- **Mit:** a streak vagy a rang feloldhat más hajószínt vagy díszt: zászlót, más színű ballont, a gőzpamacs színét.
+- **Hogyan:** a hajó sprite-ja palettára van kvantálva, így a színcsere egyszerű palettacserével megoldható, új rajz nem kell. Feloldások például: 3 napos streak → zászló, 7 → réz ballon, „To the stars” rang → arany díszítés, 10 bullseye → szivárványos füst. Választó a Flight logban, a választás a localStorage-ba kerül.
+- **Kockázat:** ízlés kérdése, ezért előbb 2–3 változatot csinálnék, és képernyőképet raknék a riportba.
+- **Méret:** 3–4 óra.
+
+### F. Baráti csoportok (lista 6.)
+- **Mit:** privát csoport kóddal vagy linkkel (például `?group=K7Q2`). A csoport tagjai a vége-képernyőn és egy külön fülön látják egymás napi eredményét.
+- **Hogyan:** új Supabase-táblák (`groups`, `group_members`) és egy `group_day(p_group, p_day)` függvény, RLS-sel, a meglévő minta szerint (`supabase/schema.sql`). A kliens oldalon csoport létrehozása, csatlakozás linkről, név megadása (a toplista nevét használja), és kilépés.
+- **Kockázat:** **a sémát a felhasználónak kell lefuttatnia** a Supabase SQL-szerkesztőjében, mert a cloud chat nem fér hozzá. A kódot úgy írnám meg, hogy séma nélkül a csoport-rész rejtve maradjon (mint most az online részek), így a deploy séma nélkül sem tör el semmit.
+- **Méret:** 4–5 óra.
+
+## Kisebb, nyitott dolgok
+- **Ancient Krug HP 1400 és Chemtech AD 47:** felajánlottam, hogy beengedjük őket (ezek most „excluded”), de nem jött válasz.
+- **Békák száma:** a havas pálya miatt elhalasztva.
+
+## Kérdések (reggelre)
+1. **Sorrend:** jó az A → F sorrend, vagy valamit előrébb vennél?
+2. **Archívum:** az archív körök eredménye ne számítson sehova (se streak, se statisztika)? Ez a javaslatom.
+3. **Gyakorlás:** legyen időkorlát, vagy nyugodt tempó, óra nélkül?
+4. **Kozmetikumok:** jók a feloldási ötletek (streak, rang, bullseye), vagy legyen minden elérhető már az elején?
+5. **Baráti csoportok:** kell egyáltalán (ehhez neked kell SQL-t futtatnod)? Hány fős csoportokkal számoljunk, és lehessen-e egy játékos több csoportban?
+6. **Autocomplete-ikonok:** belefér kb. +0,5 MB letöltés (csak az első gépeléskor töltődik be)?
+7. **Krug/Chemtech:** beengedjük a két vitatott értéket?
+
+## Munkaszabályok a cloud chatnek
+- Minden pont külön commit(ok), és minden lépés után `npx vitest run` és `npm run build`.
+- Ha a régi napok kérdései megváltoznának, a daily snapshot teszt megfogja. A már lejátszott napok nem változhatnak.
+- Napi kört a dev szerveren csak régi nappal (`?day=2026-12-14` stb.) szabad végigjátszani, mert a mai és a tegnapi eredmény felmegy a Supabase-be. Utána a `leghajo:daily:<day>` kulcsot törölni kell.
+- Új npm-függőség csak a felhasználó jóváhagyásával.
+- Titkos kulcs nem kerülhet a kódba. A játék szövegei angolok, a riport magyar.
+
+## Riport
+Ág: `ux-batch` (a `main` 2ec48c3-ból). Minden pont előtt lefutott a `npx vitest run` és az `npm run build`, mindkettő zöld volt. A végén 12 tesztfájl és 77 teszt fut, a régi napi kérdéseket őrző snapshot-teszt végig zöld maradt. A böngészős próbák Playwrighttal mentek a dev szerveren (asztali 1280×720 és iPhone 13 nézet). A Supabase-hívásokat mindig mock fogta el, és a cloud környezetből a Supabase amúgy sem érhető el, így semmi nem ment fel.
 
 ### A. Buffok saját ikonjai – **nem készült el (elakadt)**
 - **Miért:** ehhez a CommunityDragon játékfájljaiban kellene megkeresni a buff-ikonokat, de ebből a cloud környezetből nem érhető el sem a `raw.communitydragon.org`, sem a `ddragon.leagueoflegends.com`, sem a wiki (a proxy 403-mal tiltja). Ikont találgatni vagy ellenőrizetlen útvonalat beírni nem akartam.
@@ -114,6 +177,6 @@ A sorrend szempontja az, hogy előbb azok jöjjenek, amikhez nem kell a felhaszn
 
 ### Egyéb
 - **Krug/Chemtech:** nem nyúltam hozzájuk, ahogy kérted (Kérdések 7.).
-- **Sorrend (Kérdések 1.):** A → F maradt, de az A és a B hálózat híján kimaradt, ezért a C–F pontokon dolgoztam.
-- **Autocomplete-ikonok mérete (Kérdések 6.):** a B nem készült el, így ebben nem kellett döntenem.
-- A CLAUDE.md-be bekerült az Archive, a Practice, a kozmetikumok és a csoportok rövid leírása, a `supabase/README.md`-be a csoportok telepítése.
+- **Sorrend (Kérdések 1.):** A → F volt a terv. Az A és a B hálózat híján először elakadt, ezért a C–F-et vettem előre, és az A-t meg a B-t a hálózat engedélyezése után csináltam meg.
+- A CLAUDE.md-be bekerült az Archive, a Practice, a kozmetikumok, a csoportok, a buff-ikonok és az autocomplete-ikonok rövid leírása, a `supabase/README.md`-be a csoportok telepítése.
+- **Környezet:** a cloud sessionhöz létrejött egy személyes `topside` környezet, amely eléri a CommunityDragont, a Data Dragont és a wikit (a Supabase-t nem). Az adat-scriptek ott futtathatók, a Node-nak `NODE_USE_ENV_PROXY=1` kell a proxyhoz.
