@@ -86,8 +86,17 @@ const ELEMENTAL_ICON = 'sru_dragon/hud/dragon_square.png';
  * the souls up to resampling. The crests, Elder and the Dragon Slayer stacks
  * have no matching file in the game files, so they keep the portrait.
  */
+/** The game's own buff icons (game/data/spells/icons2d), each checked by eye against the wiki's buff icon. */
+const SPELL_ICON = (f: string) => `${CDRAGON}/game/data/spells/icons2d/${f}.png`;
 const BUFF_ICONS: Record<string, string> = {
   'Hand of Baron': `${CDRAGON}/game/assets/shared/spells/icons2d/exaltedwithbaron.png`,
+  'Crest of Insight': SPELL_ICON('buffcampblue'),
+  'Crest of Cinders': SPELL_ICON('buffcampred'),
+  'Aspect of the Dragon': SPELL_ICON('dragonbuff_final'),
+  // the drakes' stacking buffs share the Dragon Slayer icon
+  ...Object.fromEntries(
+    ['Infernal Might', 'Mountainous Vigor', 'Oceanic Will', "Cloudbringer's Grace", 'Hextech Prowess', 'Chemtech Blight'].map((n) => [n, SPELL_ICON('dragonbuff_stack')]),
+  ),
   ...Object.fromEntries(
     ['Infernal', 'Mountain', 'Ocean', 'Cloud', 'Hextech', 'Chemtech'].map((e) => [
       `${e} Dragon Soul`, `${CDRAGON}/game/data/shared/spells/icons2d/dragonsoulicon${e.toLowerCase()}.png`,
@@ -371,7 +380,7 @@ async function main(): Promise<void> {
     'Passive gold': `${UI}/icon_gold.png`,
     'Champion kill': `${UI}/kills.png`,
     'Death timer': `${UI}/dead_blue.png`,
-    Homestart: ITEM_ICON(1001), // Boots: move speed
+    Homestart: SPELL_ICON('summoner_haste'), // Homeguard shows the Ghost icon in game
     'Stealth Ward': ITEM_ICON(3340),
   };
   const rift: RiftFact[] = [];

@@ -550,7 +550,7 @@
    "value": 3,
    "ask": "How much % attack damage and ability power does one Infernal Drake give?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Might",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_fire/hud/dragon_square_fire.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/dragonbuff_stack.png"
   },
   {
    "id": "mountain-stack",
@@ -560,7 +560,7 @@
    "value": 5,
    "ask": "How much % armor and magic resist does one Mountain Drake give?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountainous_Vigor",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_earth/hud/dragon_square_earth.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/dragonbuff_stack.png"
   },
   {
    "id": "ocean-stack",
@@ -570,7 +570,7 @@
    "value": 2,
    "ask": "One Ocean Drake restores how much % of your missing health every 5 seconds?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Oceanic_Will",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_water/hud/dragon_square_water.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/dragonbuff_stack.png"
   },
   {
    "id": "cloud-stack",
@@ -580,7 +580,7 @@
    "value": 5,
    "ask": "How much % slow resist and out-of-combat move speed does one Cloud Drake give?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloudbringer's_Grace",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_air/hud/dragon_air_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/dragonbuff_stack.png"
   },
   {
    "id": "hextech-stack-as",
@@ -590,7 +590,7 @@
    "value": 5,
    "ask": "How much % bonus attack speed does one Hextech Drake give?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Prowess",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_hextech/hud/icons2d/dragon_square_hextech.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/dragonbuff_stack.png"
   },
   {
    "id": "hextech-stack-ah",
@@ -600,7 +600,7 @@
    "value": 5,
    "ask": "How much ability haste does one Hextech Drake give?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Prowess",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_hextech/hud/icons2d/dragon_square_hextech.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/dragonbuff_stack.png"
   },
   {
    "id": "chemtech-stack",
@@ -610,7 +610,7 @@
    "value": 6,
    "ask": "How much % tenacity and heal and shield power does one Chemtech Drake give?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Chemtech_Blight",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_chemtech/hud/icons2d/dragon_square_chemtech.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/dragonbuff_stack.png"
   },
   {
    "id": "soul-drakes",
@@ -730,7 +730,7 @@
    "value": 150,
    "ask": "How many seconds does the Elder Dragon buff last?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Aspect_of_the_Dragon",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_elder/hud/dragon_square_elder.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/dragonbuff_final.png"
   },
   {
    "id": "elder-execute",
@@ -740,7 +740,7 @@
    "value": 20,
    "ask": "Below what % of maximum health does the Elder Dragon buff execute a champion?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Aspect_of_the_Dragon",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_elder/hud/dragon_square_elder.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/dragonbuff_final.png"
   },
   {
    "id": "baron-duration",
@@ -780,7 +780,7 @@
    "value": 120,
    "ask": "How many seconds does the blue buff (Crest of Insight) last?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Insight",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_blue/hud/bluesentinel_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/buffcampblue.png"
   },
   {
    "id": "blue-ah",
@@ -790,7 +790,7 @@
    "value": 10,
    "ask": "How much ability haste does the blue buff give at level 1?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Insight",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_blue/hud/bluesentinel_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/buffcampblue.png"
   },
   {
    "id": "red-duration",
@@ -800,7 +800,7 @@
    "value": 120,
    "ask": "How many seconds does the red buff (Crest of Cinders) last?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_red/hud/brambleback_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/buffcampred.png"
   },
   {
    "id": "red-slow",
@@ -810,7 +810,7 @@
    "value": 10,
    "ask": "How much % does the red buff's slow slow at level 1?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_red/hud/brambleback_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/buffcampred.png"
   },
   {
    "id": "red-burn",
@@ -820,7 +820,7 @@
    "value": 15,
    "ask": "How much total true damage does the red buff's burn deal at level 1?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Crest_of_Cinders",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_red/hud/brambleback_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/buffcampred.png"
   }
  ],
  "rift": [
@@ -1004,7 +1004,7 @@
    "value": 175,
    "ask": "How much % bonus move speed does Homestart give at the start of the game?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Homeguard",
-   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1001.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/spells/icons2d/summoner_haste.png"
   },
   {
    "id": "stealth-ward-sight",
