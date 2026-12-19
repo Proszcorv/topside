@@ -78,8 +78,22 @@ const ICONS: Record<string, string> = {
   sru_orderminionsiege: 'sru_orderminionsiege/hud/bluemechcannon_square.png',
 };
 const ICON_ROOT = `${CDRAGON}/game/assets/characters/`;
-/** Buffs show the portrait of the monster that grants them. */
+/** Buffs without an icon of their own show the portrait of the monster that grants them. */
 const ELEMENTAL_ICON = 'sru_dragon/hud/dragon_square.png';
+/**
+ * Buffs with their own in-game icon, by buff name. Each was matched against
+ * the wiki's buff icon (File:<buff> buff.png): Hand of Baron pixel for pixel,
+ * the souls up to resampling. The crests, Elder and the Dragon Slayer stacks
+ * have no matching file in the game files, so they keep the portrait.
+ */
+const BUFF_ICONS: Record<string, string> = {
+  'Hand of Baron': `${CDRAGON}/game/assets/shared/spells/icons2d/exaltedwithbaron.png`,
+  ...Object.fromEntries(
+    ['Infernal', 'Mountain', 'Ocean', 'Cloud', 'Hextech', 'Chemtech'].map((e) => [
+      `${e} Dragon Soul`, `${CDRAGON}/game/data/shared/spells/icons2d/dragonsoulicon${e.toLowerCase()}.png`,
+    ]),
+  ),
+};
 const UI = `${CDRAGON}/plugins/rcp-fe-lol-match-history/global/default`;
 /** Data Dragon item icon, at the patch of src/data/meta.json. */
 const ddragonPatch = (JSON.parse(await readFile(new URL('../src/data/meta.json', import.meta.url), 'utf8')) as { patch: string }).patch;
@@ -332,7 +346,7 @@ async function main(): Promise<void> {
     const raw = await page(title);
     if (!raw.includes(check)) throw new Error(`${b.id}: "${check}" not found on ${title}; the value may have changed`);
     const from = monsters.find((m) => m.name === b.source);
-    buffs.push({ ...b, wiki: `${WIKI}/${title}`, icon: from?.icon ?? ICON_ROOT + ELEMENTAL_ICON });
+    buffs.push({ ...b, wiki: `${WIKI}/${title}`, icon: BUFF_ICONS[b.name] ?? from?.icon ?? ICON_ROOT + ELEMENTAL_ICON });
   }
 
   // rift numbers: wiki check, plus the game files where they hold the number
