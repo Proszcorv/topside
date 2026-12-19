@@ -25,5 +25,5 @@ invite link (`?group=CODE`).
 
 Until `groups.sql` has run, the game hides everything about groups: it calls
 `my_groups` once on load, and a missing function means "no groups here".
-Limits (in `groups.sql`): 30 members a group, 3 groups per player, 3 new
-groups per player a day.
+Limits (in `groups.sql`): 30 members a group, 3 groups per player, and one
+group of their own at a time (after leaving it they may make another).

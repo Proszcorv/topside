@@ -24,6 +24,9 @@ describe('friend groups', () => {
     expect(sql).toContain("'^[A-HJKMNP-Z2-9]{6}$'");
     expect(CODE_PATTERN.source).toBe('^[A-HJKMNP-Z2-9]{6}$');
     expect(sql).toContain(`>= ${MAX_GROUPS} then`);
+    // one group of their own at a time, no daily allowance
+    expect(sql).toMatch(/where g\.created_by = p_player\) then\s+raise exception 'You have a group of your own already/);
+    expect(sql).not.toContain("interval '1 day'");
     // the server's alphabet makes only codes the pattern accepts
     const alphabet = /alphabet constant text := '([A-Z0-9]+)'/.exec(sql)![1];
     expect([...alphabet].every((c) => CODE_PATTERN.test(c.repeat(6)))).toBe(true);

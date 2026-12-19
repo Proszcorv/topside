@@ -11,8 +11,8 @@
 -- private as the links people share. Groups only ever show names, altitudes
 -- and the colored squares of a day, never answers.
 --
--- Limits: at most 30 members a group, at most 3 groups per player, and at
--- most 3 new groups per player a day.
+-- Limits: at most 30 members a group, at most 3 groups per player, and one
+-- group of their own at a time (after leaving it they may make another).
 
 -- ------------------------------------------------------------ tables
 
@@ -87,8 +87,10 @@ declare
   alphabet constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   c text;
 begin
-  if (select count(*) from groups g where g.created_by = p_player and g.created_at > now() - interval '1 day') >= 3 then
-    raise exception 'too many new groups today';
+  -- one group of their own at a time (leaving it frees the slot)
+  if exists (select 1 from groups g join group_members m on m.group_code = g.code and m.player = p_player
+             where g.created_by = p_player) then
+    raise exception 'You have a group of your own already: leave it to make another.';
   end if;
   if (select count(*) from group_members m where m.player = p_player) >= 3 then
     raise exception 'you are in 3 groups already';
