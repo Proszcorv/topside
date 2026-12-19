@@ -17,6 +17,8 @@ export interface MenuOptions {
   onBoard?: () => void;
   /** Only when friend groups are installed on the server. */
   onGroups?: () => void;
+  /** Only when online: the name, and playing on another device. */
+  onProfile?: () => void;
 }
 
 const fmt = new Intl.NumberFormat('en-US');
@@ -38,31 +40,29 @@ export class Menu {
     daily.addEventListener('click', () => this.pick(o.onDaily));
     endless.addEventListener('click', () => this.pick(o.onEndless));
 
-    const log = el('button', 'btn menu-log', 'Flight log');
-    log.addEventListener('click', () => this.pick(o.onLog));
-    const buttons = el('div', 'menu-buttons');
-    buttons.append(daily, endless, log);
-    if (o.onBoard) {
-      const board = el('button', 'btn menu-log', 'Leaderboard');
-      board.addEventListener('click', () => this.pick(o.onBoard!));
-      buttons.append(board);
-      log.classList.add('half');
-      board.classList.add('half');
-    }
-    const practice = el('button', 'btn menu-log half', 'Practice');
-    practice.addEventListener('click', () => this.pick(o.onPractice));
-    const archive = el('button', 'btn menu-log half', 'Archive');
-    archive.addEventListener('click', () => this.pick(o.onArchive));
-    buttons.prepend(daily, endless, practice, archive);
-    const help = el('button', 'btn menu-log', 'How to play');
+    const main = el('div', 'menu-buttons');
+    main.append(daily, endless);
+
+    // the other places: real buttons, smaller than the two flights
+    const more = el('div', 'menu-more');
+    const place = (label: string, fn: () => void) => {
+      const b = el('button', 'btn menu-small', label);
+      b.addEventListener('click', () => this.pick(fn));
+      more.append(b);
+    };
+    place('Practice', o.onPractice);
+    place('Archive', o.onArchive);
+    place('Flight log', o.onLog);
+    if (o.onBoard) place('Leaderboard', o.onBoard);
+    if (o.onGroups) place('Groups', o.onGroups);
+    if (o.onProfile) place('Profile', o.onProfile);
+
+    // reading matter stays as links
+    const help = el('button', 'menu-link', 'How to play');
     help.addEventListener('click', () => this.pick(o.onHelp));
-    if (o.onGroups) {
-      const groups = el('button', 'btn menu-log half', 'Groups');
-      groups.addEventListener('click', () => this.pick(o.onGroups!));
-      help.classList.add('half');
-      buttons.append(groups);
-    }
-    buttons.append(help);
+    const links = el('div', 'menu-links');
+    links.append(help, dataLink('Browse the data'));
+
     const facts: string[] = [];
     if (o.streak > 0) facts.push(`Streak ${o.streak}`);
     if (o.endlessBest > 0) facts.push(`Endless best ${fmt.format(o.endlessBest)} m`);
@@ -71,9 +71,10 @@ export class Menu {
       el('h1', 'menu-title', GAME_NAME.toUpperCase()),
       el('p', 'menu-sub', TAGLINE),
       el('p', 'menu-how', 'Fly from the smog of Zaun up topside to Piltover and the stars. Seven questions a day: the closer your answer, the higher your airship climbs.'),
-      buttons,
+      main,
+      more,
       el('p', 'menu-facts', facts.join(' · ')),
-      dataLink('Browse champions, items, monsters and the Rift'),
+      links,
       el('p', 'menu-legal', LEGAL),
     );
     this.root.hidden = false;

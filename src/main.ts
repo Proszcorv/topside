@@ -9,6 +9,8 @@ import { practiceCategories, practiceGame, practiceSummary } from './game/practi
 import { PracticePanel } from './ui/practice';
 import { GroupsPanel } from './ui/groups';
 import { codeFromSearch, groupInfo, groupsReady, MAX_GROUPS, myGroups } from './online/groups';
+import { linkFromSearch, linkReady } from './online/link';
+import { ProfilePanel } from './ui/profile';
 import type { Category } from './puzzles/templates';
 import { replayDaily } from './game/replay';
 import { dailyGame } from './game/dailyRounds';
@@ -154,6 +156,9 @@ const board = new LeaderboardPanel(ui);
 const archive = new ArchivePanel(ui);
 const practice = new PracticePanel(ui);
 const groupsPanel = new GroupsPanel(ui);
+const profile = new ProfilePanel(ui);
+/** The device link shows once the server says it is installed (see supabase/link.sql). */
+let linkOn = false;
 /** Friend groups show once the server says they are installed (see supabase/groups.sql). */
 let groupsOn = false;
 const fmtNum = new Intl.NumberFormat('en-US');
@@ -598,6 +603,40 @@ async function offerInvite(): Promise<void> {
   });
 }
 
+/** A device link (?link=CODE) waits for the menu, like a group invite. */
+let pendingLink = linkFromSearch(location.search);
+
+/** The profile: the name, and playing on another device. */
+function openProfile(back: () => void, code?: string): void {
+  profile.show({
+    base: location.origin + location.pathname,
+    linking: linkOn,
+    code,
+    onBack: () => {
+      profile.hide();
+      back();
+    },
+  });
+}
+
+/** Offer the pending device link, once the server has it and the menu is up. */
+function offerLink(): void {
+  const code = pendingLink;
+  if (!code || !linkOn || !menu.visible) return;
+  pendingLink = null;
+  const url = new URL(location.href);
+  url.searchParams.delete('link');
+  history.replaceState(null, '', url);
+  menu.hide();
+  openProfile(openMenu, code);
+}
+
+void linkReady().then((ok) => {
+  if (!ok) return;
+  linkOn = true;
+  if (menu.visible) openMenu();
+});
+
 /** Turn groups on once the server has them (the menu then gains its Groups button). */
 void groupsReady().then((ok) => {
   if (!ok) return;
@@ -647,7 +686,8 @@ function openMenu(): void {
   // first visit: the rules sheet comes before the menu (not for players who already flew)
   if (!seenHowTo()) {
     markHowTo();
-    if (stats.played === 0 && save.answers.length === 0) return openHowTo();
+    // (not when a device link brings the progress of a player who already flew)
+    if (stats.played === 0 && save.answers.length === 0 && !pendingLink) return openHowTo();
   }
   const daily = save.answers.length >= DAILY_ROUNDS ? 'done' : save.answers.length > 0 || save.started >= 0 ? 'going' : 'new';
   menu.show({
@@ -659,6 +699,7 @@ function openMenu(): void {
     onArchive: openArchive,
     onGroups: groupsOn ? () => openGroups(openMenu) : undefined,
     onPractice: openPractice,
+    onProfile: online ? () => openProfile(openMenu) : undefined,
     onBoard: online
       ? () =>
           board.show(() => {
@@ -671,6 +712,7 @@ function openMenu(): void {
     onEndless: () => depart(true, startEndless),
   });
   void offerInvite();
+  offerLink();
 }
 
 /** Fade out, put the ship back at the sewer dock, fade in, then `then`. */

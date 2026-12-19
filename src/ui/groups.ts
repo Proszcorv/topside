@@ -8,7 +8,7 @@ import { el } from './dom';
 const num = new Intl.NumberFormat('en-US');
 
 /** A small form: one text box and a button, with a status line under it. */
-function inlineForm(o: { label: string; placeholder: string; button: string; value?: string; maxLength: number; onSubmit: (v: string, status: (s: string) => void) => Promise<void> | void }): HTMLElement {
+export function inlineForm(o: { label: string; placeholder: string; button: string; value?: string; maxLength: number; onSubmit: (v: string, status: (s: string) => void) => Promise<void> | void }): HTMLElement {
   const wrap = el('div', 'grp-form');
   const form = el('form', 'lb-name');
   const input = el('input');
@@ -91,6 +91,7 @@ export class GroupsPanel {
       }
       const parts: HTMLElement[] = [];
       if (!savedName()) parts.push(nameForm(() => void reload()));
+      else parts.push(el('p', 'card-note', `You show up as "${savedName()}": change it in Profile on the menu.`));
       if (!groups.length) parts.push(el('p', 'card-note', 'Make a private group for your friends and send them the link: you will see each other\'s daily results here.'));
       for (const g of groups) parts.push(await this.group(g, o, () => void reload()));
       if (groups.length < MAX_GROUPS) {
