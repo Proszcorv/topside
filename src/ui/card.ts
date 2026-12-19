@@ -7,6 +7,7 @@ import type { Band } from '../game/types';
 import type { Answer, Round } from '../puzzles/rounds';
 import { askOf, itemLabel, valuesOf, type NameableTemplate } from '../puzzles/templates';
 import { el } from './dom';
+import { iconEl, type IconPool } from './icons';
 
 const champIndex = new NameIndex(champions);
 // mode items show their mode ("Sword of Blossoming Dawn (ARAM)"); search still matches the name
@@ -14,10 +15,10 @@ const itemIndex = new NameIndex(items.map((i) => ({ id: i.id, name: itemLabel(i)
 const monsterIndex = new NameIndex(monsters);
 const patch = meta.patch.split('.').slice(0, 2).join('.');
 
-const NAME_POOL: Record<NameableTemplate['pool'], { index: NameIndex<Searchable>; placeholder: string }> = {
-  champion: { index: champIndex, placeholder: 'Champion name…' },
-  item: { index: itemIndex, placeholder: 'Item name…' },
-  monster: { index: monsterIndex, placeholder: 'Monster or minion…' },
+const NAME_POOL: Record<NameableTemplate['pool'], { index: NameIndex<Searchable>; placeholder: string; icons: IconPool }> = {
+  champion: { index: champIndex, placeholder: 'Champion name…', icons: 'champion' },
+  item: { index: itemIndex, placeholder: 'Item name…', icons: 'item' },
+  monster: { index: monsterIndex, placeholder: 'Monster or minion…', icons: 'monster' },
 };
 
 const BAND_TEXT: Record<Band, string> = {
@@ -168,15 +169,35 @@ export class RoundCard {
     if (round.kind === 'name') {
       r.append(head, el('p', 'card-q', t.question), el('div', 'card-target', t.format(round.target)), box);
       const pool = NAME_POOL[round.template.pool];
-      const current = this.nameInput(pool.index, new Set(valuesOf(round.template).map((v) => v.id)), input, box, t.question, (id) => finish({ id }));
+      // a name with no value for this question (Baron Nashor has no move speed) is no answer:
+      // the box shakes red, says so, and the clock keeps running
+      const valued = new Set(valuesOf(round.template).map((v) => v.id));
+      const noData = el('p', 'card-nodata');
+      noData.setAttribute('role', 'status');
+      const answer = (id: string) => {
+        if (valued.has(id)) return finish({ id });
+        noData.textContent = `No data for ${input.value} here: pick another.`;
+        box.querySelector('.suggest')?.replaceChildren();
+        input.setAttribute('aria-expanded', 'false');
+        box.classList.remove('nodata');
+        void box.offsetWidth; // restart the shake
+        box.classList.add('nodata');
+        sound.nope();
+      };
+      input.addEventListener('input', () => {
+        box.classList.remove('nodata');
+        noData.textContent = '';
+      });
+      const current = this.nameInput(pool.index, pool.icons, input, box, t.question, answer);
+      box.after(noData);
       input.placeholder = pool.placeholder;
       typed = () => {
         const id = current();
-        return id ? { id } : null;
+        return id && valued.has(id) ? { id } : null;
       };
       submit = () => {
         const id = current();
-        if (id) finish({ id });
+        if (id) answer(id);
       };
     } else {
       r.append(head, el('div', 'card-target subject', round.subject.name), el('p', 'card-q', askOf(t, round.subject)), box);
@@ -219,7 +240,7 @@ export class RoundCard {
    * right now (the highlighted suggestion or an exact name), or null.
    */
   private nameInput(
-    index: NameIndex<Searchable>, allowed: ReadonlySet<string>, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void,
+    index: NameIndex<Searchable>, icons: IconPool, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void,
   ): () => string | null {
     const list = el('ul', 'suggest');
     list.id = 'suggest-list';
@@ -238,8 +259,7 @@ export class RoundCard {
     const refresh = () => {
       if (input.value === query) return;
       query = input.value;
-      // only names with a value for this question (a monster without move speed would be no answer)
-      hits = index.search(query).filter((h) => allowed.has(h.id));
+      hits = index.search(query);
       active = 0;
       render();
     };
@@ -252,7 +272,10 @@ export class RoundCard {
     const render = () => {
       list.replaceChildren(
         ...hits.map((h, i) => {
-          const li = el('li', i === active ? 'on' : '', h.name);
+          const li = el('li', i === active ? 'on' : '');
+          const icon = iconEl(icons, h.id);
+          if (icon) li.append(icon);
+          li.append(el('span', '', h.name));
           li.id = `sg-${i}`;
           li.setAttribute('role', 'option');
           li.setAttribute('aria-selected', String(i === active));
@@ -289,15 +312,14 @@ export class RoundCard {
     return () => {
       refresh();
       if (!input.value.trim()) return null;
-      const exact = index.exact(input.value);
-      const h = hits[active] ?? (exact && allowed.has(exact.id) ? exact : undefined);
+      const h = hits[active] ?? index.exact(input.value);
       if (h) input.value = h.name;
       return h?.id ?? null;
     };
   }
 
-  /** Show how the answer did; `onNext` continues. */
-  result(round: Round, out: Scored, nextLabel: string, onNext: () => void): void {
+  /** Show how the answer did; `onNext` continues, `stop` (practice) adds a button to end. */
+  result(round: Round, out: Scored, nextLabel: string, onNext: () => void, stop?: { label: string; onClick: () => void }): void {
     const t = round.template;
     this.root.querySelector('.suggest')?.replaceChildren();
     const res = el('div', `card-result band-${out.band}`);
@@ -322,7 +344,13 @@ export class RoundCard {
 
     const next = el('button', 'btn card-next', nextLabel);
     next.addEventListener('click', onNext, { once: true });
-    res.append(next);
+    if (stop) {
+      const end = el('button', 'btn', stop.label);
+      end.addEventListener('click', stop.onClick, { once: true });
+      const row = el('div', 'card-buttons');
+      row.append(end, next);
+      res.append(row);
+    } else res.append(next);
     this.root.querySelector('.card-note')?.remove();
     this.root.append(res);
     next.focus();

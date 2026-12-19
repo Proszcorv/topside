@@ -4,7 +4,7 @@ import { Dock } from './dock';
 import { altAt, screenY, worldX, wrap, type Cam } from './draw';
 import { Particles } from './particles';
 import { mulberry32, range } from './random';
-import { Ship, type ShipStyle } from './ship';
+import { Ship, type ShipLook, type ShipStyle } from './ship';
 import { Sky } from './sky';
 import { FORWARD_SPEED, H, MAX_W, setViewWidth, SHIP_X, W, ZONE } from './world';
 
@@ -29,6 +29,8 @@ export class Scene {
   private readonly city = new City();
   private readonly sky = new Sky();
   private readonly ship = new Ship();
+  /** Cosmetic: the steam puffs cycle through the rainbow. */
+  private rainbowSteam = false;
   private readonly fx = new Particles();
   private readonly motes: Mote[] = [];
   readonly dock = new Dock();
@@ -129,6 +131,12 @@ export class Scene {
     this.launch();
     this.speed = FORWARD_SPEED;
     this.dock.hidden = true;
+  }
+
+  /** Ship decorations; `balloon` names a BALLOONS colorway. */
+  setLook(look: ShipLook & { smoke: boolean }): void {
+    this.ship.setLook(look);
+    this.rainbowSteam = look.smoke;
   }
 
   setShipStyle(style: ShipStyle): void {
@@ -306,7 +314,7 @@ export class Scene {
           x: worldX(box.x + 10, cam), alt: altAt(box.y + box.h * 0.6, cam),
           vx: -8 - this.rand() * 10, va: 9 + this.rand() * 12, ga: 0,
           life: choking ? 2.2 : 1.2, size: choking ? 3 + this.rand() * 3 : 2 + this.rand() * 2, grow: choking ? 3.4 : 2.4,
-          rgb: choking ? '22,20,20' : '240,240,235', alpha: choking ? 0.85 : 0.7,
+          rgb: choking ? '22,20,20' : this.rainbowSteam ? rainbow(t) : '240,240,235', alpha: choking ? 0.85 : 0.7,
         });
       }
     }
@@ -441,4 +449,14 @@ export class Scene {
       life: 3.2, size: 3, grow: 3.2, rgb: dark ? '58,60,58' : '120,130,122', alpha: dark ? 0.55 : 0.4,
     });
   };
+}
+
+/** A soft rainbow color for the time `t` (seconds), as "r,g,b". */
+function rainbow(t: number): string {
+  const h = (t * 0.25) % 1;
+  const f = (n: number) => {
+    const k = (n + h * 12) % 12;
+    return Math.round(255 * (0.74 - 0.24 * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return `${f(0)},${f(8)},${f(4)}`;
 }

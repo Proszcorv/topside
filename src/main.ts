@@ -2,12 +2,20 @@ import './style.css';
 import { addDays, dayNumber, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
-import { clearDaily, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveDaily, savedDays, saveStats, seenHowTo, type Stats } from './game/storage';
+import { clearDaily, loadArchive, loadCosmetics, saveCosmetics, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, type Stats } from './game/storage';
+import { archiveDays } from './game/archive';
+import { ArchivePanel, type ArchiveDay } from './ui/archive';
+import { practiceCategories, practiceGame, practiceSummary } from './game/practice';
+import { PracticePanel } from './ui/practice';
+import { GroupsPanel } from './ui/groups';
+import { codeFromSearch, groupInfo, groupsReady, MAX_GROUPS, myGroups } from './online/groups';
+import type { Category } from './puzzles/templates';
 import { replayDaily } from './game/replay';
 import { dailyGame } from './game/dailyRounds';
 import { StatsPanel } from './ui/stats';
 import { HowToPanel } from './ui/howto';
-import { logStats } from './game/logStats';
+import { logStats, type LogStats } from './game/logStats';
+import { lookFor, type Progress } from './game/cosmetics';
 import { sound } from './audio/sound';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
@@ -143,6 +151,11 @@ const end = new EndScreen(ui);
 const flightLog = new StatsPanel(ui);
 const howTo = new HowToPanel(ui);
 const board = new LeaderboardPanel(ui);
+const archive = new ArchivePanel(ui);
+const practice = new PracticePanel(ui);
+const groupsPanel = new GroupsPanel(ui);
+/** Friend groups show once the server says they are installed (see supabase/groups.sql). */
+let groupsOn = false;
 const fmtNum = new Intl.NumberFormat('en-US');
 const params = new URLSearchParams(location.search);
 /** Dev only: ?day=YYYY-MM-DD plays another day's puzzle. */
@@ -216,6 +229,7 @@ function startDaily(): void {
       saveStats(stats);
     }
     recordHistory(today, { altitude: game.altitude, bands: [...game.bands] });
+    if (fresh) applyLook();
     hudRound.textContent = 'end';
     let compareText = '';
     let compareBetter: number | undefined;
@@ -232,6 +246,12 @@ function startDaily(): void {
           end.hide();
           openLog(showEnd);
         },
+        onGroups: groupsOn
+          ? () => {
+              end.hide();
+              openGroups(showEnd);
+            }
+          : undefined,
       });
       end.setCompare(compareText, compareBetter);
     };
@@ -263,6 +283,110 @@ function startDaily(): void {
       saveDaily(save);
     },
     onDone: () => finish(true),
+  });
+}
+
+/**
+ * A past day's puzzle from the archive: the same seven rounds as on the
+ * day, saved apart from the dailies. It counts nowhere (no streak, stats,
+ * history or online result) and has no share, so it cannot pass for the
+ * real daily. A reload simply goes on where it was.
+ */
+function startArchive(day: string): void {
+  end.hide();
+  hudLabel.textContent = `archive #${dayNumber(day)}`;
+  const game = dailyGame(day);
+  let save = loadArchive(day);
+  try {
+    for (const a of save.answers) {
+      game.answer(a);
+      if (!game.done) game.next();
+    }
+  } catch {
+    save = { day, answers: [] };
+    saveArchive(save);
+    return startArchive(day);
+  }
+  scene.jumpTo(game.altitude);
+  const finish = () => {
+    hudRound.textContent = 'end';
+    end.archive({
+      day: dayNumber(day),
+      date: archiveDate.format(new Date(`${day}T12:00:00Z`)),
+      altitude: game.altitude,
+      bands: game.bands,
+      log: replayDaily(day, save.answers).log,
+      onArchive: () => backToDock(openArchive),
+      onMenu: () => backToDock(openMenu),
+    });
+  };
+  if (game.done) return finish();
+  playRounds(game, {
+    onAnswered: (a) => {
+      save.answers.push(a);
+      saveArchive(save);
+    },
+    onDone: finish,
+  });
+}
+const archiveDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/**
+ * Practice: questions from one category until the player stops, with the
+ * daily's clock and card. The ship climbs and falls as usual but never
+ * sinks for good. Nothing is saved, logged or sent.
+ */
+function startPractice(category: Category): void {
+  end.hide();
+  hudLabel.textContent = 'practice';
+  const game = practiceGame(category, mulberry32(Math.floor(Math.random() * 2 ** 31)));
+  scene.setTarget(game.altitude, 0.7);
+  let bestCombo = 0;
+  const stop = () => {
+    card.hide();
+    hudRound.textContent = 'end';
+    end.practice({
+      category,
+      summary: practiceSummary(game.bands),
+      bestCombo,
+      onAgain: () => backToDock(() => depart(false, () => startPractice(category))),
+      onOther: () => backToDock(openPractice),
+      onMenu: () => backToDock(openMenu),
+    });
+  };
+  const play = () => {
+    const round = game.current;
+    const label = `Practice ${game.index + 1}`;
+    hudRound.textContent = String(game.index + 1);
+    card.ask(round, label, TIME_LIMIT[round.kind], (a) => {
+      const out = game.answer(a);
+      bestCombo = Math.max(bestCombo, out.combo);
+      scene.setTarget(game.altitude);
+      scene.feedback(out.band, out.combo);
+      sound.band(out.band, out.combo);
+      popup(wrap, out.band, out.climb, out.combo, a === null);
+      card.result(round, out, 'Next →', () => {
+        game.next();
+        play();
+      }, { label: 'Finish', onClick: stop });
+    });
+  };
+  play();
+}
+
+/** The category picker for practice, at the dock. */
+function openPractice(): void {
+  wrap.classList.add('at-dock');
+  practice.show({
+    categories: practiceCategories(),
+    onPick: (category) => {
+      practice.hide();
+      depart(false, () => startPractice(category));
+    },
+    onBack: () => {
+      practice.hide();
+      openMenu();
+    },
   });
 }
 
@@ -389,23 +513,122 @@ function backfillHistory(): void {
 }
 backfillHistory();
 
+/** Highlights of all finished dailies (archive and practice never count). */
+const dailyLog = () =>
+  logStats(
+    loadHistory(),
+    savedDays()
+      .filter((d) => d <= today)
+      .map((d) => loadDaily(d))
+      .filter((s) => s.answers.length >= DAILY_ROUNDS),
+  );
+
+/** What the cosmetics unlock by. */
+const progress = (stats: Stats, log: LogStats): Progress => ({ bestStreak: stats.bestStreak, bestAltitude: stats.bestAltitude, bullseyes: log.bullseyes });
+
+/** Dress the ship in the decorations chosen and earned. */
+function applyLook(p: Progress = progress(loadStats(), dailyLog())): void {
+  const look = lookFor(loadCosmetics(), p);
+  const devBalloon = import.meta.env.DEV ? params.get('balloon') : null;
+  scene.setLook({ flag: look.flag, balloon: devBalloon ?? (look.balloon ? 'copper' : null), trim: look.trim, smoke: look.smoke });
+}
+applyLook();
+
 function openLog(back: () => void): void {
   const stats = loadStats();
+  const log = dailyLog();
+  const p = progress(stats, log);
   flightLog.show({
     today,
     stats,
     history: loadHistory(),
     streak: liveStreak(stats),
-    log: logStats(
-      loadHistory(),
-      savedDays()
-        .filter((d) => d <= today)
-        .map((d) => loadDaily(d))
-        .filter((s) => s.answers.length >= DAILY_ROUNDS),
-    ),
+    log,
+    ship: {
+      progress: p,
+      chosen: loadCosmetics(),
+      onToggle: (id, on) => {
+        saveCosmetics({ ...loadCosmetics(), [id]: on });
+        applyLook(p);
+      },
+    },
     onBack: () => {
       flightLog.hide();
       back();
+    },
+  });
+}
+
+/** The friend groups with today's results; `back` returns to where it was opened. */
+function openGroups(back: () => void): void {
+  groupsPanel.show({
+    day: today,
+    dayLabel: `today · #${dayNumber(today)}`,
+    base: location.origin + location.pathname,
+    onBack: () => {
+      groupsPanel.hide();
+      back();
+    },
+  });
+}
+
+/**
+ * An invite link (?group=CODE) waits until the menu shows: a first visit opens
+ * the rules sheet before it, and the invite must survive that.
+ */
+let pendingInvite = codeFromSearch(location.search);
+
+/** Offer the pending invite, once groups work and the menu is up. */
+async function offerInvite(): Promise<void> {
+  const code = pendingInvite;
+  if (!code || !groupsOn) return;
+  pendingInvite = null;
+  const url = new URL(location.href);
+  url.searchParams.delete('group');
+  history.replaceState(null, '', url);
+  const [info, mine] = await Promise.all([groupInfo(code), myGroups()]);
+  if (!info || !menu.visible || mine?.some((g) => g.code === code)) return;
+  menu.hide();
+  groupsPanel.invite(info, (mine?.length ?? 0) >= MAX_GROUPS, (joined) => {
+    groupsPanel.hide();
+    if (joined) openGroups(openMenu);
+    else openMenu();
+  });
+}
+
+/** Turn groups on once the server has them (the menu then gains its Groups button). */
+void groupsReady().then((ok) => {
+  if (!ok) return;
+  groupsOn = true;
+  if (menu.visible) openMenu();
+});
+
+/** The list of past puzzles, at the dock. */
+function openArchive(): void {
+  wrap.classList.add('at-dock');
+  const days: ArchiveDay[] = archiveDays(today).map((day) => {
+    const save = loadArchive(day);
+    let altitude: number | undefined;
+    if (save.answers.length >= DAILY_ROUNDS) {
+      try {
+        altitude = replayDaily(day, save.answers).game.altitude;
+      } catch {
+        // the data changed since: show it as not finished
+      }
+    }
+    return { day, answered: save.answers.length, altitude };
+  });
+  archive.show({
+    days,
+    rounds: DAILY_ROUNDS,
+    history: loadHistory(),
+    onPick: (day) => {
+      archive.hide();
+      depart(loadArchive(day).answers.length === 0, () => startArchive(day));
+    },
+    onBack: () => {
+      archive.hide();
+      openMenu();
     },
   });
 }
@@ -431,6 +654,9 @@ function openMenu(): void {
     streak: liveStreak(stats),
     onLog: () => openLog(openMenu),
     onHelp: openHowTo,
+    onArchive: openArchive,
+    onGroups: groupsOn ? () => openGroups(openMenu) : undefined,
+    onPractice: openPractice,
     onBoard: online
       ? () =>
           board.show(() => {
@@ -442,6 +668,7 @@ function openMenu(): void {
     onDaily: () => depart(daily === 'new', startDaily),
     onEndless: () => depart(true, startEndless),
   });
+  void offerInvite();
 }
 
 /** Fade out, put the ship back at the sewer dock, fade in, then `then`. */

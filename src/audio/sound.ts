@@ -225,6 +225,14 @@ export class Sound {
     this.hiss(t, 0.12, { freq: 3000, vol: 0.08 });
   }
 
+  /** A name with no data for the question: two low buzzes. */
+  nope(): void {
+    if (!this.ready()) return;
+    const t = this.ctx!.currentTime;
+    this.tone(150, t, 0.07, { type: 'square', vol: 0.1 });
+    this.tone(120, t + 0.09, 0.09, { type: 'square', vol: 0.1 });
+  }
+
   /** Last seconds on the pressure gauge. */
   tick(urgent: boolean): void {
     if (!this.ready()) return;

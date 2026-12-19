@@ -1,6 +1,6 @@
 {
  "patch": "16.24",
- "fetchedAt": "2026-12-18",
+ "fetchedAt": "2026-12-19",
  "sources": {
   "communityDragon": {
    "url": "https://raw.communitydragon.org/latest/game/data/characters/",
@@ -630,7 +630,7 @@
    "value": 100,
    "ask": "How much base damage does the Infernal Dragon Soul explosion deal?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_fire/hud/dragon_square_fire.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconinfernal.png"
   },
   {
    "id": "infernal-soul-cd",
@@ -640,7 +640,7 @@
    "value": 3,
    "ask": "What is the cooldown of the Infernal Dragon Soul explosion (in seconds)?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Infernal_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_fire/hud/dragon_square_fire.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconinfernal.png"
   },
   {
    "id": "mountain-soul-shield",
@@ -650,7 +650,7 @@
    "value": 220,
    "ask": "How big is the base shield of the Mountain Dragon Soul?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountain_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_earth/hud/dragon_square_earth.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconmountain.png"
   },
   {
    "id": "mountain-soul-wait",
@@ -660,7 +660,7 @@
    "value": 5,
    "ask": "How many seconds without taking damage until the Mountain Dragon Soul shields you?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Mountain_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_earth/hud/dragon_square_earth.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconmountain.png"
   },
   {
    "id": "ocean-soul-heal",
@@ -670,7 +670,7 @@
    "value": 150,
    "ask": "How much base health does the Ocean Dragon Soul restore when you damage a champion?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Ocean_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_water/hud/dragon_square_water.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconocean.png"
   },
   {
    "id": "cloud-soul-ms",
@@ -680,7 +680,7 @@
    "value": 15,
    "ask": "How much % bonus move speed does the Cloud Dragon Soul always give?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_air/hud/dragon_air_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconcloud.png"
   },
   {
    "id": "cloud-soul-ult",
@@ -690,7 +690,7 @@
    "value": 60,
    "ask": "How much % bonus move speed does the Cloud Dragon Soul give right after you cast your ultimate?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_air/hud/dragon_air_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconcloud.png"
   },
   {
    "id": "cloud-soul-cd",
@@ -700,7 +700,7 @@
    "value": 30,
    "ask": "What is the cooldown of the Cloud Dragon Soul's speed burst (in seconds)?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Cloud_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_air/hud/dragon_air_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconcloud.png"
   },
   {
    "id": "hextech-soul-cd",
@@ -710,7 +710,7 @@
    "value": 8,
    "ask": "What is the cooldown of the Hextech Dragon Soul chain lightning (in seconds)?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hextech_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_hextech/hud/icons2d/dragon_square_hextech.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconhextech.png"
   },
   {
    "id": "chemtech-soul",
@@ -720,7 +720,7 @@
    "value": 13,
    "ask": "Below 50% health, how much % increased damage and damage reduction does the Chemtech Dragon Soul give?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Chemtech_Dragon_Soul",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_dragon_chemtech/hud/icons2d/dragon_square_chemtech.png"
+   "icon": "https://raw.communitydragon.org/latest/game/data/shared/spells/icons2d/dragonsouliconchemtech.png"
   },
   {
    "id": "elder-duration",
@@ -750,7 +750,7 @@
    "value": 180,
    "ask": "How many seconds does Hand of Baron last?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_baron/hud/baron_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/assets/shared/spells/icons2d/exaltedwithbaron.png"
   },
   {
    "id": "baron-ad",
@@ -760,7 +760,7 @@
    "value": 12,
    "ask": "How much bonus attack damage does Hand of Baron give when Baron is slain at 20:00?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_baron/hud/baron_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/assets/shared/spells/icons2d/exaltedwithbaron.png"
   },
   {
    "id": "baron-ap",
@@ -770,7 +770,7 @@
    "value": 20,
    "ask": "How much ability power does Hand of Baron give when Baron is slain at 20:00?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Template:Buff_data_Hand_of_Baron",
-   "icon": "https://raw.communitydragon.org/latest/game/assets/characters/sru_baron/hud/baron_square.png"
+   "icon": "https://raw.communitydragon.org/latest/game/assets/shared/spells/icons2d/exaltedwithbaron.png"
   },
   {
    "id": "blue-duration",
