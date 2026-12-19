@@ -572,26 +572,34 @@ function openGroups(back: () => void): void {
   });
 }
 
-/** Turn groups on once the server has them, and answer an invite link (?group=CODE). */
-void groupsReady().then(async (ok) => {
+/**
+ * An invite link (?group=CODE) waits until the menu shows: a first visit opens
+ * the rules sheet before it, and the invite must survive that.
+ */
+let pendingInvite = codeFromSearch(location.search);
+
+/** Offer the pending invite, once groups work and the menu is up. */
+async function offerInvite(): Promise<void> {
+  const code = pendingInvite;
+  if (!code || !groupsOn) return;
+  pendingInvite = null;
+  const url = new URL(location.href);
+  url.searchParams.delete('group');
+  history.replaceState(null, '', url);
+  const [info, mine] = await Promise.all([groupInfo(code), myGroups()]);
+  if (!info || !menu.visible || mine?.some((g) => g.code === code)) return;
+  menu.hide();
+  groupsPanel.invite(info, (mine?.length ?? 0) >= MAX_GROUPS, (joined) => {
+    groupsPanel.hide();
+    if (joined) openGroups(openMenu);
+    else openMenu();
+  });
+}
+
+/** Turn groups on once the server has them (the menu then gains its Groups button). */
+void groupsReady().then((ok) => {
   if (!ok) return;
   groupsOn = true;
-  const code = codeFromSearch(location.search);
-  if (code) {
-    const url = new URL(location.href);
-    url.searchParams.delete('group');
-    history.replaceState(null, '', url);
-    const [info, mine] = await Promise.all([groupInfo(code), myGroups()]);
-    if (info && menu.visible && !mine?.some((g) => g.code === code)) {
-      menu.hide();
-      groupsPanel.invite(info, (mine?.length ?? 0) >= MAX_GROUPS, (joined) => {
-        groupsPanel.hide();
-        if (joined) openGroups(openMenu);
-        else openMenu();
-      });
-      return;
-    }
-  }
   if (menu.visible) openMenu();
 });
 
@@ -660,6 +668,7 @@ function openMenu(): void {
     onDaily: () => depart(daily === 'new', startDaily),
     onEndless: () => depart(true, startEndless),
   });
+  void offerInvite();
 }
 
 /** Fade out, put the ship back at the sewer dock, fade in, then `then`. */
