@@ -120,7 +120,8 @@ body {
   border-top: none;
 }
 .suggest:empty { display: none; }
-.suggest li { padding: calc(var(--u) * 1) calc(var(--u) * 2); cursor: pointer; }
+.suggest li { padding: calc(var(--u) * 1) calc(var(--u) * 2); cursor: pointer; display: flex; align-items: center; gap: calc(var(--u) * 1.5); }
+.sg-icon { flex: none; width: 1.5em; height: 1.5em; background-repeat: no-repeat; image-rendering: auto; box-shadow: 0 0 0 1px #00000080; }
 .suggest li.on, .suggest li:hover { background: #3a2e1a; color: #fff; }
 .card-note { font-size: 0.75em; opacity: 0.7; }
 

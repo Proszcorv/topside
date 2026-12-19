@@ -7,6 +7,7 @@ import type { Band } from '../game/types';
 import type { Answer, Round } from '../puzzles/rounds';
 import { askOf, itemLabel, type NameableTemplate } from '../puzzles/templates';
 import { el } from './dom';
+import { iconEl, type IconPool } from './icons';
 
 const champIndex = new NameIndex(champions);
 // mode items show their mode ("Sword of Blossoming Dawn (ARAM)"); search still matches the name
@@ -14,10 +15,10 @@ const itemIndex = new NameIndex(items.map((i) => ({ id: i.id, name: itemLabel(i)
 const monsterIndex = new NameIndex(monsters);
 const patch = meta.patch.split('.').slice(0, 2).join('.');
 
-const NAME_POOL: Record<NameableTemplate['pool'], { index: NameIndex<Searchable>; placeholder: string }> = {
-  champion: { index: champIndex, placeholder: 'Champion name…' },
-  item: { index: itemIndex, placeholder: 'Item name…' },
-  monster: { index: monsterIndex, placeholder: 'Monster or minion…' },
+const NAME_POOL: Record<NameableTemplate['pool'], { index: NameIndex<Searchable>; placeholder: string; icons: IconPool }> = {
+  champion: { index: champIndex, placeholder: 'Champion name…', icons: 'champion' },
+  item: { index: itemIndex, placeholder: 'Item name…', icons: 'item' },
+  monster: { index: monsterIndex, placeholder: 'Monster or minion…', icons: 'monster' },
 };
 
 const BAND_TEXT: Record<Band, string> = {
@@ -168,7 +169,7 @@ export class RoundCard {
     if (round.kind === 'name') {
       r.append(head, el('p', 'card-q', t.question), el('div', 'card-target', t.format(round.target)), box);
       const pool = NAME_POOL[round.template.pool];
-      const current = this.nameInput(pool.index, input, box, t.question, (id) => finish({ id }));
+      const current = this.nameInput(pool.index, pool.icons, input, box, t.question, (id) => finish({ id }));
       input.placeholder = pool.placeholder;
       typed = () => {
         const id = current();
@@ -219,7 +220,7 @@ export class RoundCard {
    * right now (the highlighted suggestion or an exact name), or null.
    */
   private nameInput(
-    index: NameIndex<Searchable>, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void,
+    index: NameIndex<Searchable>, icons: IconPool, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void,
   ): () => string | null {
     const list = el('ul', 'suggest');
     list.id = 'suggest-list';
@@ -251,7 +252,10 @@ export class RoundCard {
     const render = () => {
       list.replaceChildren(
         ...hits.map((h, i) => {
-          const li = el('li', i === active ? 'on' : '', h.name);
+          const li = el('li', i === active ? 'on' : '');
+          const icon = iconEl(icons, h.id);
+          if (icon) li.append(icon);
+          li.append(el('span', '', h.name));
           li.id = `sg-${i}`;
           li.setAttribute('role', 'option');
           li.setAttribute('aria-selected', String(i === active));
