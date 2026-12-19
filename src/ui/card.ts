@@ -5,7 +5,7 @@ import type { Scored } from '../game/state';
 import { NameIndex, type Searchable } from '../game/search';
 import type { Band } from '../game/types';
 import type { Answer, Round } from '../puzzles/rounds';
-import { askOf, itemLabel, type NameableTemplate } from '../puzzles/templates';
+import { askOf, itemLabel, valuesOf, type NameableTemplate } from '../puzzles/templates';
 import { el } from './dom';
 import { iconEl, type IconPool } from './icons';
 
@@ -169,7 +169,7 @@ export class RoundCard {
     if (round.kind === 'name') {
       r.append(head, el('p', 'card-q', t.question), el('div', 'card-target', t.format(round.target)), box);
       const pool = NAME_POOL[round.template.pool];
-      const current = this.nameInput(pool.index, pool.icons, input, box, t.question, (id) => finish({ id }));
+      const current = this.nameInput(pool.index, new Set(valuesOf(round.template).map((v) => v.id)), pool.icons, input, box, t.question, (id) => finish({ id }));
       input.placeholder = pool.placeholder;
       typed = () => {
         const id = current();
@@ -220,7 +220,7 @@ export class RoundCard {
    * right now (the highlighted suggestion or an exact name), or null.
    */
   private nameInput(
-    index: NameIndex<Searchable>, icons: IconPool, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void,
+    index: NameIndex<Searchable>, allowed: ReadonlySet<string>, icons: IconPool, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void,
   ): () => string | null {
     const list = el('ul', 'suggest');
     list.id = 'suggest-list';
@@ -239,7 +239,8 @@ export class RoundCard {
     const refresh = () => {
       if (input.value === query) return;
       query = input.value;
-      hits = index.search(query);
+      // only names with a value for this question (a monster without move speed would be no answer)
+      hits = index.search(query).filter((h) => allowed.has(h.id));
       active = 0;
       render();
     };
@@ -292,7 +293,8 @@ export class RoundCard {
     return () => {
       refresh();
       if (!input.value.trim()) return null;
-      const h = hits[active] ?? index.exact(input.value);
+      const exact = index.exact(input.value);
+      const h = hits[active] ?? (exact && allowed.has(exact.id) ? exact : undefined);
       if (h) input.value = h.name;
       return h?.id ?? null;
     };
