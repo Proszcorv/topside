@@ -127,5 +127,9 @@ export function recolorRGBA(data: Uint8ClampedArray, swaps: readonly (readonly [
 
 /** The canvas colors of SHIP_PALETTE, shadow to highlight (balloon and sails). */
 export const CANVAS = SHIP_PALETTE.slice(9, 13);
-/** The two brass colors (fittings and trim). */
+/** The two brass colors (the pennant's finial; the sprite itself has none). */
 export const BRASS = SHIP_PALETTE.slice(5, 7);
+/** The wood colors of SHIP_PALETTE, dark to light (the hull). */
+export const WOOD = SHIP_PALETTE.slice(1, 5);
+/** The iron and grey (the balloon's ribs and the fittings). */
+export const IRON = SHIP_PALETTE.slice(7, 9);

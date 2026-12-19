@@ -72,9 +72,9 @@ A reference/prototype.html egy korai demó: a hajó animációi és a pixeles te
   - `ok`: kis emelkedés.
   - `bad`: rázkódás, szürke füst, kis süllyedés.
   - `miss`: a motor köhög, vastag fekete füst, nagy zuhanás, aztán a hajó elkapja magát.
-- **Kozmetikumok** (`src/game/cosmetics.ts`): a napi játék feloldja őket, a Flight logban kapcsolhatók, a választás a localStorage-ba kerül (`cosmetics`). 3 napos streak → zászló, 7 napos streak → réz ballon, „To the stars” rang → arany díszítés, 10 bullseye → szivárványos gőz. A színcsere palettacserével megy (`recolorRGBA`), új rajz nélkül. Az archívum és a gyakorlás nem számít bele.
+- **Kozmetikumok** (`src/game/cosmetics.ts`): a napi játék feloldja őket, a Flight logban kapcsolhatók, a választás a localStorage-ba kerül (`cosmetics`). 3 napos streak → zászló, 7 napos streak → réz ballon, „To the stars” rang → hajódizájn (Hextech, Chemtech vagy Shimmer választható: a hajótest és a ballon bordái átszíneződnek, ablakok világítanak, a gőz színt kap), 10 bullseye → szivárványos gőz. A színcsere palettacserével megy (`recolorRGBA`), új rajz nélkül. Az archívum és a gyakorlás nem számít bele.
 - `prefers-reduced-motion` esetén nincs rázkódás és villanás.
-- **A hajón nincs hextech** (sem kristályok, sem kék energia), mert az Arcane léghajóin sem volt. A városban legfeljebb visszafogottan, ha a koncepció kéri.
+- **Az alap hajón nincs hextech** (sem kristályok, sem kék energia), mert az Arcane léghajóin sem volt. Kivétel a feloldható Hextech dizájn (kozmetikum, a játékos választja). A városban legfeljebb visszafogottan, ha a koncepció kéri.
 - **Reference képek:** a `reference/` mappa képei csak inspirációk (hangulat, színvilág, formanyelv), 1:1 másolás nincs. Nem commitoljuk őket (`.gitignore`).
 
 ## Mappaszerkezet (javaslat)

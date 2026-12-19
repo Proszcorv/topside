@@ -15,7 +15,7 @@ import { dailyGame } from './game/dailyRounds';
 import { StatsPanel } from './ui/stats';
 import { HowToPanel } from './ui/howto';
 import { logStats, type LogStats } from './game/logStats';
-import { lookFor, type Progress } from './game/cosmetics';
+import { isDesign, lookFor, type Progress } from './game/cosmetics';
 import { sound } from './audio/sound';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
@@ -530,7 +530,9 @@ const progress = (stats: Stats, log: LogStats): Progress => ({ bestStreak: stats
 function applyLook(p: Progress = progress(loadStats(), dailyLog())): void {
   const look = lookFor(loadCosmetics(), p);
   const devBalloon = import.meta.env.DEV ? params.get('balloon') : null;
-  scene.setLook({ flag: look.flag, balloon: devBalloon ?? (look.balloon ? 'copper' : null), trim: look.trim, smoke: look.smoke });
+  // dev: ?design=chemtech tries a design without unlocking it
+  const devDesign = import.meta.env.DEV ? params.get('design') : null;
+  scene.setLook({ flag: look.flag, balloon: devBalloon ?? (look.balloon ? 'copper' : null), design: isDesign(devDesign) ? devDesign : look.design, smoke: look.smoke });
 }
 applyLook();
 
@@ -547,8 +549,8 @@ function openLog(back: () => void): void {
     ship: {
       progress: p,
       chosen: loadCosmetics(),
-      onToggle: (id, on) => {
-        saveCosmetics({ ...loadCosmetics(), [id]: on });
+      onToggle: (id, value) => {
+        saveCosmetics({ ...loadCosmetics(), [id]: value });
         applyLook(p);
       },
     },

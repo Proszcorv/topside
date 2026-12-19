@@ -6,7 +6,7 @@ import type { History, Stats } from '../game/storage';
 import type { Band } from '../game/types';
 import { clock } from './end';
 import { el } from './dom';
-import { COSMETICS, type CosmeticId, type Progress } from '../game/cosmetics';
+import { COSMETICS, DESIGNS, isDesign, type Chosen, type CosmeticId, type Progress } from '../game/cosmetics';
 
 const num = new Intl.NumberFormat('en-US');
 const WEEKS = 6;
@@ -38,7 +38,7 @@ export class StatsPanel {
 
   show(o: {
     today: string; stats: Stats; history: History; streak: number; log: LogStats;
-    ship: { progress: Progress; chosen: Partial<Record<string, boolean>>; onToggle: (id: CosmeticId, on: boolean) => void };
+    ship: { progress: Progress; chosen: Chosen; onToggle: (id: CosmeticId, value: boolean | string) => void };
     onBack: () => void;
   }): void {
     const days = Object.keys(o.history).sort();
@@ -155,6 +155,18 @@ export class StatsPanel {
     for (const c of COSMETICS) {
       const open = c.unlocked(o.ship.progress);
       const label = el('label', `log-cosmetic${open ? '' : ' locked'}`);
+      if (c.id === 'design') {
+        // one of several designs, or the plain wooden ship
+        const pick = el('select', 'log-design');
+        pick.disabled = !open;
+        pick.append(new Option('Wooden', ''), ...DESIGNS.map((d) => new Option(d.name, d.id)));
+        const now = o.ship.chosen.design;
+        pick.value = open && isDesign(now) ? now : '';
+        pick.addEventListener('change', () => o.ship.onToggle(c.id, pick.value));
+        label.append(pick, el('b', '', c.name), el('span', '', open ? 'unlocked: pick one' : c.need));
+        ship.append(label);
+        continue;
+      }
       const box = el('input');
       box.type = 'checkbox';
       box.disabled = !open;

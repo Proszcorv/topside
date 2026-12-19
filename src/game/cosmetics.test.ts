@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COSMETICS, lookFor } from './cosmetics';
+import { COSMETICS, DESIGNS, lookFor } from './cosmetics';
 
 describe('cosmetics', () => {
   const none = { bestStreak: 0, bestAltitude: 0, bullseyes: 0 };
@@ -13,8 +13,16 @@ describe('cosmetics', () => {
   });
 
   it('wears only what is both chosen and unlocked', () => {
-    const chosen = { flag: true, balloon: true, smoke: false };
-    expect(lookFor(chosen, none)).toEqual({ flag: false, balloon: false, trim: false, smoke: false });
-    expect(lookFor(chosen, all)).toEqual({ flag: true, balloon: true, trim: false, smoke: false });
+    const chosen = { flag: true, balloon: true, smoke: false, design: 'chemtech' };
+    expect(lookFor(chosen, none)).toEqual({ flag: false, balloon: false, design: null, smoke: false });
+    expect(lookFor(chosen, all)).toEqual({ flag: true, balloon: true, design: 'chemtech', smoke: false });
+  });
+
+  it('takes only a known design, and drops the old gold trim', () => {
+    const all = { bestStreak: 7, bestAltitude: 2300, bullseyes: 10 };
+    expect(lookFor({ design: 'golden' }, all).design).toBeNull();
+    expect(lookFor({ design: true }, all).design).toBeNull();
+    expect(lookFor({ trim: true } as never, all)).toEqual({ flag: false, balloon: false, design: null, smoke: false });
+    expect(DESIGNS.map((d) => d.id)).toEqual(['hextech', 'chemtech', 'shimmer']);
   });
 });

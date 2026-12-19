@@ -4,7 +4,7 @@ import { Dock } from './dock';
 import { altAt, screenY, worldX, wrap, type Cam } from './draw';
 import { Particles } from './particles';
 import { mulberry32, range } from './random';
-import { Ship, type ShipLook, type ShipStyle } from './ship';
+import { DESIGN_LOOKS, Ship, type ShipLook, type ShipStyle } from './ship';
 import { Sky } from './sky';
 import { FORWARD_SPEED, H, MAX_W, setViewWidth, SHIP_X, W, ZONE } from './world';
 
@@ -31,6 +31,8 @@ export class Scene {
   private readonly ship = new Ship();
   /** Cosmetic: the steam puffs cycle through the rainbow. */
   private rainbowSteam = false;
+  /** The steam's color, tinted by the ship design. */
+  private steamRgb = '240,240,235';
   private readonly fx = new Particles();
   private readonly motes: Mote[] = [];
   readonly dock = new Dock();
@@ -137,6 +139,7 @@ export class Scene {
   setLook(look: ShipLook & { smoke: boolean }): void {
     this.ship.setLook(look);
     this.rainbowSteam = look.smoke;
+    this.steamRgb = look.design ? DESIGN_LOOKS[look.design].steam : '240,240,235';
   }
 
   setShipStyle(style: ShipStyle): void {
@@ -314,7 +317,7 @@ export class Scene {
           x: worldX(box.x + 10, cam), alt: altAt(box.y + box.h * 0.6, cam),
           vx: -8 - this.rand() * 10, va: 9 + this.rand() * 12, ga: 0,
           life: choking ? 2.2 : 1.2, size: choking ? 3 + this.rand() * 3 : 2 + this.rand() * 2, grow: choking ? 3.4 : 2.4,
-          rgb: choking ? '22,20,20' : this.rainbowSteam ? rainbow(t) : '240,240,235', alpha: choking ? 0.85 : 0.7,
+          rgb: choking ? '22,20,20' : this.rainbowSteam ? rainbow(t) : this.steamRgb, alpha: choking ? 0.85 : 0.7,
         });
       }
     }

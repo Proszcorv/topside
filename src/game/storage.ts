@@ -148,11 +148,11 @@ export function saveArchive(s: ArchiveSave): void {
 }
 
 /** The ship decorations the player switched on (see cosmetics.ts; locked ones stay off). */
-export function loadCosmetics(): Partial<Record<string, boolean>> {
-  const c = read<Partial<Record<string, boolean>>>('cosmetics');
+export function loadCosmetics(): Partial<Record<string, boolean | string>> {
+  const c = read<Partial<Record<string, boolean | string>>>('cosmetics');
   return c && typeof c === 'object' ? c : {};
 }
 
-export function saveCosmetics(c: Partial<Record<string, boolean>>): void {
+export function saveCosmetics(c: Partial<Record<string, boolean | string>>): void {
   write('cosmetics', c);
 }

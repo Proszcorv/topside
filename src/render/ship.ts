@@ -1,7 +1,8 @@
 // Despite its name, ship_left_px.png is the one facing right (bowsprit on the right).
 import shipUrl from '../../assets/ship_left_px.png';
 import type { RGB } from './color';
-import { BRASS, CANVAS, OUTLINE, pixelateImage, recolorRGBA } from './pixelate';
+import type { DesignId } from '../game/cosmetics';
+import { BRASS, CANVAS, IRON, OUTLINE, WOOD, pixelateImage, recolorRGBA } from './pixelate';
 import { SHIP_X, SHIP_Y } from './world';
 
 /** 'pixel': quantized to the game palette (default). 'original': the source PNG, smoothly scaled. */
@@ -20,15 +21,47 @@ export const BALLOONS: Record<string, readonly RGB[]> = {
   crimson: [[104, 40, 36], [142, 56, 46], [176, 78, 60], [206, 112, 88]],
   verdigris: [[58, 96, 84], [78, 128, 108], [110, 160, 132], [150, 190, 160]],
 };
-/** Gold trim: the brass fittings turn bright gold. */
-const GOLD: readonly RGB[] = [[226, 170, 44], [255, 226, 120]];
+/**
+ * Ship designs: the hull's wood and the balloon's iron ribs change color,
+ * a row of portholes glows and the steam takes a tint.
+ */
+interface Design {
+  wood: readonly RGB[];
+  iron: readonly RGB[];
+  glow: RGB;
+  steam: string;
+}
+export const DESIGN_LOOKS: Record<DesignId, Design> = {
+  // Piltover's blue steel and gold, with a cool blue glow
+  hextech: {
+    wood: [[34, 40, 66], [48, 60, 98], [70, 90, 138], [104, 128, 172]],
+    iron: [[168, 124, 44], [222, 182, 86]],
+    glow: [120, 230, 255],
+    steam: '210,240,255',
+  },
+  // Zaun's grimy olive plating and toxic green
+  chemtech: {
+    wood: [[36, 42, 30], [54, 64, 40], [78, 90, 52], [110, 120, 70]],
+    iron: [[62, 96, 44], [100, 146, 64]],
+    glow: [160, 255, 70],
+    steam: '186,232,140',
+  },
+  // the violet and pink of shimmer
+  shimmer: {
+    wood: [[46, 26, 52], [70, 38, 78], [100, 56, 108], [140, 84, 140]],
+    iron: [[126, 64, 122], [182, 112, 172]],
+    glow: [255, 120, 230],
+    steam: '236,190,240',
+  },
+};
 
 /** What the ship wears (see game/cosmetics.ts). */
 export interface ShipLook {
   flag: boolean;
   /** A BALLOONS key, or null for the plain canvas. */
   balloon: string | null;
-  trim: boolean;
+  /** A ship design, or null for the plain wooden ship. */
+  design: DesignId | null;
 }
 
 /** The player's airship. It only bobs up and down; it never tilts. */
@@ -37,14 +70,17 @@ export class Ship {
   private readonly img = new Image();
   private base: HTMLCanvasElement | null = null;
   private pixel: HTMLCanvasElement | null = null;
-  private look: ShipLook = { flag: false, balloon: null, trim: false };
+  private look: ShipLook = { flag: false, balloon: null, design: null };
   /** Top of the balloon in the pixel sprite, where the pennant's mast stands. */
   private mast = { x: 0, y: 0 };
+  /** Where a design's portholes glow on the hull. */
+  private portholes: { x: number; y: number }[] = [];
 
   constructor() {
     this.img.onload = () => {
       this.base = pixelateImage(this.img, SHIP_W);
       this.mast = topOf(this.base);
+      this.portholes = portholesOf(this.base);
       this.repaint();
     };
     this.img.src = shipUrl;
@@ -65,7 +101,11 @@ export class Ship {
     const swaps: [RGB, RGB][] = [];
     const balloon = this.look.balloon ? BALLOONS[this.look.balloon] : undefined;
     if (balloon) CANVAS.forEach((c, i) => swaps.push([c, balloon[i]]));
-    if (this.look.trim) BRASS.forEach((c, i) => swaps.push([c, GOLD[i]]));
+    const design = this.look.design ? DESIGN_LOOKS[this.look.design] : undefined;
+    if (design) {
+      WOOD.forEach((c, i) => swaps.push([c, design.wood[i]]));
+      IRON.forEach((c, i) => swaps.push([c, design.iron[i]]));
+    }
     if (!swaps.length) {
       this.pixel = this.base;
       return;
@@ -91,7 +131,19 @@ export class Ship {
     ctx.drawImage(src, x, y, w, h);
     ctx.imageSmoothingEnabled = false;
     if (this.look.flag && this.style === 'pixel') this.drawPennant(ctx, t, x + this.mast.x, y + this.mast.y);
+    if (this.look.design && this.style === 'pixel') this.drawPortholes(ctx, t, x, y, DESIGN_LOOKS[this.look.design].glow);
     return { x, y, w, h };
+  }
+
+  /** The design's portholes: 2×1 lights with a soft halo, pulsing out of step. */
+  private drawPortholes(ctx: CanvasRenderingContext2D, t: number, x: number, y: number, [r, g, b]: RGB): void {
+    this.portholes.forEach((p, i) => {
+      const a = 0.75 + 0.25 * Math.sin(t * 2.4 + i * 1.7);
+      ctx.fillStyle = `rgba(${r},${g},${b},${(a * 0.3).toFixed(3)})`;
+      ctx.fillRect(x + p.x - 1, y + p.y - 1, 4, 3);
+      ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+      ctx.fillRect(x + p.x, y + p.y, 2, 1);
+    });
   }
 
   /** A small mast on the balloon's crown with a pennant streaming back in the wind. */
@@ -99,7 +151,7 @@ export class Ship {
     const pole = 7;
     ctx.fillStyle = `rgb(${OUTLINE.join(',')})`;
     ctx.fillRect(mx, my - pole, 1, pole);
-    const [r, g, b] = this.look.trim ? GOLD[1] : BRASS[1];
+    const [r, g, b] = this.look.design ? DESIGN_LOOKS[this.look.design].iron[1] : BRASS[1];
     ctx.fillStyle = `rgb(${r},${g},${b})`;
     ctx.fillRect(mx, my - pole - 1, 1, 1);
     // a tapering two-tone pennant, 8 px long, its tail rippling
@@ -111,6 +163,34 @@ export class Ship {
       ctx.fillRect(mx - i, my - pole + wave, 1, tall);
     }
   }
+}
+
+/** Porthole spots: evenly spaced along the hull's middle row, on wood only. */
+function portholesOf(c: HTMLCanvasElement): { x: number; y: number }[] {
+  const { width, height } = c;
+  const d = c.getContext('2d')!.getImageData(0, 0, width, height).data;
+  const wood = new Set(WOOD.slice(0, 3).map(([r, g, b]) => (r << 16) | (g << 8) | b));
+  const isWood = (x: number, y: number) => {
+    const i = (y * width + x) * 4;
+    return d[i + 3] > 0 && wood.has((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+  };
+  // the hull: the row in the lower half with the longest run of wood
+  let row = -1;
+  let best = 0;
+  for (let y = Math.floor(height * 0.55); y < height - 2; y++) {
+    let n = 0;
+    for (let x = 0; x < width; x++) if (isWood(x, y)) n++;
+    if (n > best) [best, row] = [n, y];
+  }
+  if (row < 0) return [];
+  const xs: number[] = [];
+  for (let x = 0; x < width - 1; x++) if (isWood(x, row) && isWood(x + 1, row)) xs.push(x);
+  if (xs.length < 4) return [];
+  const lo = xs[0] + 3;
+  const hi = xs[xs.length - 1] - 3;
+  const out: { x: number; y: number }[] = [];
+  for (let x = lo; x <= hi; x += 7) if (isWood(x, row) && isWood(x + 1, row)) out.push({ x, y: row });
+  return out;
 }
 
 /** The highest opaque pixel near the middle of the sprite (the balloon's crown). */
