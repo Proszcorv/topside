@@ -558,3 +558,11 @@ body[data-layout="stack"] .log-cosmetic, body[data-layout="side"] .log-cosmetic 
 .grp-label { font-size: 0.75em; color: var(--brass); letter-spacing: 1px; text-transform: uppercase; }
 .end-groups { min-height: calc(var(--u) * 6); justify-self: start; padding: 0; }
 body[data-layout="stack"] .grp-actions .btn, body[data-layout="side"] .grp-actions .btn { min-height: 44px; }
+
+/* a name with no data for the question */
+.card-input.nodata input { border-color: #e0573c; color: #ffb4a3; }
+.card-input.nodata { animation: nodata-shake 0.35s steps(6); }
+.card-nodata { margin: 0; color: #ff8a70; font-size: 0.8em; }
+.card-nodata:empty { display: none; }
+@keyframes nodata-shake { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .card-input.nodata { animation: none; } }

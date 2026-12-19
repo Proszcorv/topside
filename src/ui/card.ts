@@ -169,15 +169,35 @@ export class RoundCard {
     if (round.kind === 'name') {
       r.append(head, el('p', 'card-q', t.question), el('div', 'card-target', t.format(round.target)), box);
       const pool = NAME_POOL[round.template.pool];
-      const current = this.nameInput(pool.index, new Set(valuesOf(round.template).map((v) => v.id)), pool.icons, input, box, t.question, (id) => finish({ id }));
+      // a name with no value for this question (Baron Nashor has no move speed) is no answer:
+      // the box shakes red, says so, and the clock keeps running
+      const valued = new Set(valuesOf(round.template).map((v) => v.id));
+      const noData = el('p', 'card-nodata');
+      noData.setAttribute('role', 'status');
+      const answer = (id: string) => {
+        if (valued.has(id)) return finish({ id });
+        noData.textContent = `No data for ${input.value} here: pick another.`;
+        box.querySelector('.suggest')?.replaceChildren();
+        input.setAttribute('aria-expanded', 'false');
+        box.classList.remove('nodata');
+        void box.offsetWidth; // restart the shake
+        box.classList.add('nodata');
+        sound.nope();
+      };
+      input.addEventListener('input', () => {
+        box.classList.remove('nodata');
+        noData.textContent = '';
+      });
+      const current = this.nameInput(pool.index, pool.icons, input, box, t.question, answer);
+      box.after(noData);
       input.placeholder = pool.placeholder;
       typed = () => {
         const id = current();
-        return id ? { id } : null;
+        return id && valued.has(id) ? { id } : null;
       };
       submit = () => {
         const id = current();
-        if (id) finish({ id });
+        if (id) answer(id);
       };
     } else {
       r.append(head, el('div', 'card-target subject', round.subject.name), el('p', 'card-q', askOf(t, round.subject)), box);
@@ -220,7 +240,7 @@ export class RoundCard {
    * right now (the highlighted suggestion or an exact name), or null.
    */
   private nameInput(
-    index: NameIndex<Searchable>, allowed: ReadonlySet<string>, icons: IconPool, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void,
+    index: NameIndex<Searchable>, icons: IconPool, input: HTMLInputElement, box: HTMLElement, label: string, choose: (id: string) => void,
   ): () => string | null {
     const list = el('ul', 'suggest');
     list.id = 'suggest-list';
@@ -239,8 +259,7 @@ export class RoundCard {
     const refresh = () => {
       if (input.value === query) return;
       query = input.value;
-      // only names with a value for this question (a monster without move speed would be no answer)
-      hits = index.search(query).filter((h) => allowed.has(h.id));
+      hits = index.search(query);
       active = 0;
       render();
     };
@@ -293,8 +312,7 @@ export class RoundCard {
     return () => {
       refresh();
       if (!input.value.trim()) return null;
-      const exact = index.exact(input.value);
-      const h = hits[active] ?? (exact && allowed.has(exact.id) ? exact : undefined);
+      const h = hits[active] ?? index.exact(input.value);
       if (h) input.value = h.name;
       return h?.id ?? null;
     };
