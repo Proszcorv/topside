@@ -19,6 +19,8 @@ export interface MenuOptions {
   onGroups?: () => void;
   /** Only when online: the name, and playing on another device. */
   onProfile?: () => void;
+  /** The profile signed in on this device, if any. */
+  profileName?: string;
 }
 
 const fmt = new Intl.NumberFormat('en-US');
@@ -55,7 +57,7 @@ export class Menu {
     place('Flight log', o.onLog);
     if (o.onBoard) place('Leaderboard', o.onBoard);
     if (o.onGroups) place('Groups', o.onGroups);
-    if (o.onProfile) place('Profile', o.onProfile);
+    if (o.onProfile) place(o.profileName ?? 'Profile', o.onProfile);
 
     // reading matter stays as links
     const help = el('button', 'menu-link', 'How to play');

@@ -91,7 +91,7 @@ export class EndScreen {
     this.better = better;
   }
 
-  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void; onGroups?: () => void }): void {
+  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void; onGroups?: () => void; onProfile?: () => void }): void {
     const r = this.open();
     this.better = undefined;
     const combo = Math.max(0, ...opts.log.map((l) => l.out.combo));
@@ -132,6 +132,13 @@ export class EndScreen {
     const groups = el('button', 'btn menu-log end-groups', 'See how your groups flew today →');
     groups.hidden = !opts.onGroups;
     if (opts.onGroups) groups.addEventListener('click', opts.onGroups, { once: true });
+    // a quiet word for players without a profile
+    const keep = el('p', 'end-keep');
+    if (opts.onProfile) {
+      const make = el('button', 'menu-link', 'make a profile');
+      make.addEventListener('click', opts.onProfile, { once: true });
+      keep.append('Want to keep your streak safe and fly on any device? ', make, '.');
+    }
     r.append(
       head,
       el('div', 'end-rank', rankFor(opts.altitude)),
@@ -143,6 +150,7 @@ export class EndScreen {
       rounds(opts.log),
       stats,
       row,
+      keep,
       next,
       dataLink('Check the answers in the data'),
     );
@@ -206,7 +214,7 @@ export class EndScreen {
     again.focus();
   }
 
-  endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onDaily: () => void; onBoard?: () => void }): void {
+  endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onDaily: () => void; onBoard?: () => void; onProfile?: () => void }): void {
     const r = this.open();
     const head = el('div', 'card-head');
     head.append(el('span', '', 'Endless mode'), el('span', 'card-title', plural(opts.answers, 'answer')));
@@ -223,6 +231,12 @@ export class EndScreen {
     }
     row.append(again);
     this.compare = el('p', 'end-compare');
+    const keep = el('p', 'end-keep');
+    if (opts.onProfile) {
+      const make = el('button', 'menu-link', 'Make a profile');
+      make.addEventListener('click', opts.onProfile, { once: true });
+      keep.append(make, ' to get on the leaderboard.');
+    }
     r.append(
       head,
       el('div', 'end-rank', 'Your airship sank into the sewer!'),
@@ -231,6 +245,7 @@ export class EndScreen {
       el('p', 'card-line', `${plural(opts.answers, 'answer')} · highest point ${num.format(opts.peak)} m`),
       el('p', 'card-note', opts.newBest ? 'New record!' : `Record: ${clock(opts.bestSeconds)}`),
       this.compare,
+      keep,
       dataLink('Check the answers in the data'),
       row,
     );

@@ -2,14 +2,15 @@ import './style.css';
 import { addDays, dayNumber, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
-import { clearDaily, loadArchive, loadCosmetics, saveCosmetics, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, type Stats } from './game/storage';
+import { clearDaily, loadArchive, loadCosmetics, saveCosmetics, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, watchWrites, type Stats } from './game/storage';
 import { archiveDays } from './game/archive';
 import { ArchivePanel, type ArchiveDay } from './ui/archive';
 import { practiceCategories, practiceGame, practiceSummary } from './game/practice';
 import { PracticePanel } from './ui/practice';
 import { GroupsPanel } from './ui/groups';
 import { codeFromSearch, groupInfo, groupsReady, MAX_GROUPS, myGroups } from './online/groups';
-import { linkFromSearch, linkReady } from './online/link';
+import { accountsReady, cachedAccount, refreshAccount, syncSaves, syncSoon } from './online/account';
+import { isSynced } from './game/saveMerge';
 import { ProfilePanel } from './ui/profile';
 import type { Category } from './puzzles/templates';
 import { replayDaily } from './game/replay';
@@ -157,8 +158,10 @@ const archive = new ArchivePanel(ui);
 const practice = new PracticePanel(ui);
 const groupsPanel = new GroupsPanel(ui);
 const profile = new ProfilePanel(ui);
-/** The device link shows once the server says it is installed (see supabase/link.sql). */
-let linkOn = false;
+/** Profiles (and save sync) are on once the server says they are installed (see supabase/accounts.sql). */
+let accountsOn = false;
+/** With profiles on, a player without one is asked to make one for this. */
+const needsProfile = () => accountsOn && !cachedAccount();
 /** Friend groups show once the server says they are installed (see supabase/groups.sql). */
 let groupsOn = false;
 const fmtNum = new Intl.NumberFormat('en-US');
@@ -255,6 +258,12 @@ function startDaily(): void {
           ? () => {
               end.hide();
               openGroups(showEnd);
+            }
+          : undefined,
+        onProfile: needsProfile()
+          ? () => {
+              end.hide();
+              openProfile(showEnd);
             }
           : undefined,
       });
@@ -452,13 +461,16 @@ function startEndless(): void {
           newBest,
           onAgain: () => backToDock(() => depart(true, startEndless)),
           onDaily: () => backToDock(openMenu),
+          onProfile: needsProfile()
+            ? () => {
+                end.hide();
+                openProfile(showEnd, 'Make a profile to get your flights on the leaderboard.');
+              }
+            : undefined,
           onBoard: online
             ? () => {
                 end.hide();
-                board.show(() => {
-                  board.hide();
-                  showEnd();
-                });
+                openBoard(showEnd);
               }
             : undefined,
         });
@@ -568,6 +580,10 @@ function openLog(back: () => void): void {
 
 /** The friend groups with today's results; `back` returns to where it was opened. */
 function openGroups(back: () => void): void {
+  if (needsProfile()) {
+    // once a profile is made, on to the groups
+    return openProfile(() => (cachedAccount() ? openGroups(back) : back()), 'Groups are for profiles: make one (just a name and a password) to make or join a group.');
+  }
   groupsPanel.show({
     day: today,
     dayLabel: `today · #${dayNumber(today)}`,
@@ -596,6 +612,17 @@ async function offerInvite(): Promise<void> {
   const [info, mine] = await Promise.all([groupInfo(code), myGroups()]);
   if (!info || !menu.visible || mine?.some((g) => g.code === code)) return;
   menu.hide();
+  if (needsProfile()) {
+    // make a profile (or sign in) first, then the invite comes back
+    return openProfile(
+      () => {
+        if (cachedAccount()) pendingInvite = code;
+        openMenu();
+      },
+      `You were invited to "${info.name}". Groups are for profiles: make one (just a name and a password) or sign in, then join.`,
+      `?group=${code}`,
+    );
+  }
   groupsPanel.invite(info, (mine?.length ?? 0) >= MAX_GROUPS, (joined) => {
     groupsPanel.hide();
     if (joined) openGroups(openMenu);
@@ -603,15 +630,22 @@ async function offerInvite(): Promise<void> {
   });
 }
 
-/** A device link (?link=CODE) waits for the menu, like a group invite. */
-let pendingLink = linkFromSearch(location.search);
-
-/** The profile: the name, and playing on another device. */
-function openProfile(back: () => void, code?: string): void {
+/**
+ * The profile: make one or sign in, or (signed in) the name, the password
+ * and signing out. `reason` says why it is asked for; `resume` is a query
+ * string to come back to after signing in, which reloads the page.
+ */
+function openProfile(back: () => void, reason?: string, resume = ''): void {
   profile.show({
-    base: location.origin + location.pathname,
-    linking: linkOn,
-    code,
+    accounts: accountsOn,
+    account: cachedAccount(),
+    reason,
+    onCreated: () => {
+      profile.hide();
+      back();
+    },
+    // another player now: start over with the profile's progress
+    onSwitched: () => location.replace(location.origin + location.pathname + resume),
     onBack: () => {
       profile.hide();
       back();
@@ -619,22 +653,44 @@ function openProfile(back: () => void, code?: string): void {
   });
 }
 
-/** Offer the pending device link, once the server has it and the menu is up. */
-function offerLink(): void {
-  const code = pendingLink;
-  if (!code || !linkOn || !menu.visible) return;
-  pendingLink = null;
-  const url = new URL(location.href);
-  url.searchParams.delete('link');
-  history.replaceState(null, '', url);
-  menu.hide();
-  openProfile(openMenu, code);
+/** The endless leaderboard; only profiles show on it. */
+function openBoard(back: () => void): void {
+  board.show({
+    accounts: accountsOn,
+    account: cachedAccount(),
+    onProfile: () => {
+      board.hide();
+      openProfile(() => openBoard(back), 'Make a profile to get your flights on the leaderboard.');
+    },
+    onBack: () => {
+      board.hide();
+      back();
+    },
+  });
 }
 
-void linkReady().then((ok) => {
-  if (!ok) return;
-  linkOn = true;
+/** Redraw what shows a player's progress after a sync brought news. */
+function synced(changed: boolean): void {
+  if (!changed) return;
+  applyLook();
   if (menu.visible) openMenu();
+}
+
+void accountsReady().then(async (ok) => {
+  if (!ok) return;
+  accountsOn = true;
+  // every progress save goes to the profile a moment later
+  watchWrites((key) => {
+    if (isSynced(key)) syncSoon();
+  });
+  await refreshAccount();
+  if (menu.visible) openMenu();
+  synced(await syncSaves());
+});
+
+// coming back to the tab (perhaps after flying on the other device): catch up
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && accountsOn) void syncSaves().then(synced);
 });
 
 /** Turn groups on once the server has them (the menu then gains its Groups button). */
@@ -686,8 +742,7 @@ function openMenu(): void {
   // first visit: the rules sheet comes before the menu (not for players who already flew)
   if (!seenHowTo()) {
     markHowTo();
-    // (not when a device link brings the progress of a player who already flew)
-    if (stats.played === 0 && save.answers.length === 0 && !pendingLink) return openHowTo();
+    if (stats.played === 0 && save.answers.length === 0) return openHowTo();
   }
   const daily = save.answers.length >= DAILY_ROUNDS ? 'done' : save.answers.length > 0 || save.started >= 0 ? 'going' : 'new';
   menu.show({
@@ -700,19 +755,13 @@ function openMenu(): void {
     onGroups: groupsOn ? () => openGroups(openMenu) : undefined,
     onPractice: openPractice,
     onProfile: online ? () => openProfile(openMenu) : undefined,
-    onBoard: online
-      ? () =>
-          board.show(() => {
-            board.hide();
-            openMenu();
-          })
-      : undefined,
+    profileName: cachedAccount()?.username,
+    onBoard: online ? () => openBoard(openMenu) : undefined,
     endlessBest: stats.endlessBest,
     onDaily: () => depart(daily === 'new', startDaily),
     onEndless: () => depart(true, startEndless),
   });
   void offerInvite();
-  offerLink();
 }
 
 /** Fade out, put the ship back at the sewer dock, fade in, then `then`. */

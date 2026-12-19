@@ -1,4 +1,5 @@
 import { leaderboard, NAME_PATTERN, savedName, setName, type LeaderRow } from '../online/api';
+import type { Account } from '../online/account';
 import { clock } from './end';
 import { el } from './dom';
 
@@ -26,7 +27,8 @@ export class LeaderboardPanel {
     this.root.hidden = true;
   }
 
-  show(onBack: () => void): void {
+  show(o: { accounts: boolean; account: Account | null; onProfile: () => void; onBack: () => void }): void {
+    const onBack = o.onBack;
     const head = el('div', 'card-head');
     head.append(el('span', '', 'Endless leaderboard'), el('span', 'card-title', 'longest flights'));
 
@@ -49,7 +51,26 @@ export class LeaderboardPanel {
       tabs.append(b);
     }
 
-    // the name shown on the board
+    // with profiles, the name is the profile's
+    if (o.accounts) {
+      const note = el('div', 'lb-profile');
+      if (o.account) note.append(el('span', 'lb-status', `You show up as ${o.account.username}.`));
+      else {
+        const make = el('button', 'menu-link', 'Make a profile');
+        make.addEventListener('click', o.onProfile, { once: true });
+        note.append(el('span', 'lb-status', 'Only profiles show here. '), make);
+      }
+      const back = el('button', 'btn primary', 'Back');
+      back.addEventListener('click', onBack, { once: true });
+      const actions = el('div', 'end-actions');
+      actions.append(back);
+      this.root.replaceChildren(head, tabs, list, note, actions);
+      this.root.hidden = false;
+      void load();
+      return;
+    }
+
+    // before profiles: the name shown on the board
     const form = el('form', 'lb-name');
     const input = el('input');
     input.value = savedName();

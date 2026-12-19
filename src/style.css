@@ -577,12 +577,15 @@ body[data-layout="stack"] .grp-actions .btn, body[data-layout="side"] .grp-actio
 @keyframes nodata-shake { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .card-input.nodata { animation: none; } }
 
-/* ---- profile: name and playing on another device ---- */
+/* ---- profile: a name and a password ---- */
 .profile { display: grid; gap: calc(var(--u) * 2.5); }
-.pf-devices { display: grid; gap: calc(var(--u) * 3); }
 .pf-step { display: grid; gap: calc(var(--u) * 1.2); border-top: calc(var(--u) * 0.5) solid #3a3020; padding-top: calc(var(--u) * 2); }
-.pf-code-box { display: grid; gap: calc(var(--u) * 1); }
-.pf-code-line { display: flex; align-items: center; gap: calc(var(--u) * 3); }
-.pf-code { font-size: 1.9em; letter-spacing: 0.18em; color: var(--brass); }
-.pf-code.gone { opacity: 0.35; text-decoration: line-through; }
-.pf-left { font-size: 0.8em; opacity: 0.75; }
+.pf-form { display: grid; gap: calc(var(--u) * 1.5); }
+.pf-field { display: grid; gap: calc(var(--u) * 0.5); font-size: 0.85em; }
+.pf-field input { font: inherit; font-size: 1.15em; color: inherit; background: #120f0b; border: calc(var(--u) * 0.5) solid var(--brass-d); padding: calc(var(--u) * 1) calc(var(--u) * 1.5); }
+.pf-field input:focus { outline: none; border-color: var(--brass); }
+body[data-layout="stack"] .pf-field input, body[data-layout="side"] .pf-field input { min-height: 44px; }
+.pf-out { justify-self: start; }
+.end-keep { font-size: 0.8em; color: #a89c80; }
+.end-keep:empty, .lb-profile:empty { display: none; }
+body .end-keep .menu-link, body .lb-profile .menu-link { font-size: inherit; padding: 0; }

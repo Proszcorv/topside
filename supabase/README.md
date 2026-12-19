@@ -28,15 +28,19 @@ Until `groups.sql` has run, the game hides everything about groups: it calls
 Limits (in `groups.sql`): 30 members a group, 3 groups per player, and one
 group of their own at a time (after leaving it they may make another).
 
-## Play on another device (optional)
+## Profiles and save sync (optional)
 
-Lets a player fly with the same progress on their phone and computer, with
-no account. In Profile, the device they have played on gets a 6-character
-code (and a `?link=CODE` link); the other device enters it and becomes the
-same player, with that device's saves. A code works once, for 10 minutes.
+A username and a password (no email). A profile keeps the progress on every
+device signed in to it, and only profiles appear on the endless leaderboard
+and may be in groups. The daily and endless need no profile.
 
-1. Run `schema.sql` first.
-2. SQL Editor → New query → paste `link.sql` → Run. It is safe to run again.
+1. Run `schema.sql` and `groups.sql` first.
+2. SQL Editor → New query → paste `accounts.sql` → Run. It is safe to run again.
 
-Until `link.sql` has run, Profile shows only the name: the game calls
-`link_ready` once, and a missing function means "no device link here".
+Running it also moves the game to profiles: group members without a profile
+leave their groups, and the old name-only leaderboard entries stop showing
+(a player who makes a profile on the same device gets their runs back).
+It also removes the one-time device codes of an earlier version.
+
+Until `accounts.sql` has run, the game keeps the old name field: it calls
+`accounts_ready` once, and a missing function means "no profiles here".

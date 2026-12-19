@@ -35,12 +35,20 @@ function read<T>(key: string): T | null {
   }
 }
 
+let onWrite: ((key: string) => void) | null = null;
+
+/** Be told of every save written (the profile sync uses it). */
+export function watchWrites(fn: (key: string) => void): void {
+  onWrite = fn;
+}
+
 function write(key: string, value: unknown): void {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value));
   } catch {
     // storage unavailable or full: the game still works, it just forgets
   }
+  onWrite?.(PREFIX + key);
 }
 
 /** Whether the how-to-play sheet was shown once (it opens by itself on the first visit). */
