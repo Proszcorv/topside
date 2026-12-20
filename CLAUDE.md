@@ -18,7 +18,7 @@ A reference/prototype.html egy korai demó: a hajó animációi és a pixeles te
 
 ## Tech stack
 - **Vite + TypeScript**, framework nélkül (vanilla DOM + `<canvas>`). Csak akkor vezess be bármit, ha tényleg szükség van rá.
-- A játéktér HTML canvas, **320×180 logikai felbontásban** (16:9, fekvő), pixeles skálázással (`image-rendering: pixelated`, `imageSmoothingEnabled = false`). A UI (kártya, input, gombok) HTML overlay.
+- A játéktér HTML canvas, **320×180 logikai felbontásban** (16:9, fekvő), pixeles skálázással (`image-rendering: pixelated`, `imageSmoothingEnabled = false`). A vászon annyi valódi pixelt kap logikai pixelenként, amennyit a képernyő ad (legfeljebb 4, `SUB` a `world.ts`-ben): a rajz a rétegek saját egész pixeles rácsán marad, de minden réteg a kerekítésből kimaradó tört pixellel eltolva rajzolódik (`layerShift`), így a lassú mozgás nem ugrál logikai pixelenként. A UI (kártya, input, gombok) HTML overlay.
 - Hosting: **Cloudflare Pages** (`playtopside.pages.dev`, a repóból buildel minden pushra: `npm run build` → `dist`, Node a `.node-version`-ből), tükörként **GitHub Pages** GitHub Actions deployjal (`proszcorv.github.io/topside/`). A Vite `base` relatív, így ugyanaz a build mindkét helyen működik. A játék statikus; az online eredmények (napi %-os összevetés, endless toplista) **Supabase**-en futnak, npm-függőség nélkül, `fetch`-csel a REST API-n (`src/online/`). A séma, az RLS és a szerveroldali ellenőrzés a `supabase/schema.sql`-ben van. A böngészőben csak a publikus (publishable/anon) kulcs lehet (`src/online/config.ts`). Ha nincs beállítva, az online részek elrejtőznek, és a játék offline is teljes.
 - Tesztek: **Vitest** a játéklogikára (pontozás, napi seed, feladvány-generálás).
 - Csomagkezelő: npm.
