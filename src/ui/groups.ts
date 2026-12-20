@@ -69,7 +69,7 @@ export class GroupsPanel {
   }
 
   /** The groups and their results of `day`; `base` is the game's address for invite links. */
-  show(o: { day: string; dayLabel: string; base: string; onBack: () => void }): void {
+  show(o: { day: string; dayLabel: string; base: string; onMember?: (code: string, name: string) => void; onBack: () => void }): void {
     const head = el('div', 'card-head');
     head.append(el('span', '', 'Groups'), el('span', 'card-title', o.dayLabel));
     const body = el('div', 'grp-body');
@@ -126,14 +126,14 @@ export class GroupsPanel {
   }
 
   /** One group: its standings for the day, the invite link and a way out. */
-  private async group(g: Group, o: { day: string; base: string }, changed: () => void): Promise<HTMLElement> {
+  private async group(g: Group, o: { day: string; base: string; onMember?: (code: string, name: string) => void }, changed: () => void): Promise<HTMLElement> {
     const box = el('section', 'grp');
     const title = el('div', 'grp-title');
     title.append(el('b', '', g.name), el('span', 'grp-code', `${g.code} · ${g.members} ${g.members === 1 ? 'member' : 'members'}`));
     const rows = await groupDay(g.code, o.day);
     const list = el('ol', 'lb-list');
     if (rows === null) list.append(el('li', 'lb-msg', 'Results cannot be reached right now.'));
-    else rows.forEach((r, i) => list.append(memberRow(r, i)));
+    else rows.forEach((r, i) => list.append(memberRow(r, i, o.onMember && (() => o.onMember!(g.code, r.name)))));
 
     const link = el('button', 'btn', 'Copy invite link');
     link.addEventListener('click', async () => {
@@ -198,13 +198,20 @@ export class GroupsPanel {
   }
 }
 
-function memberRow(r: GroupRow, i: number): HTMLElement {
+/** A member's line; with `open`, the name opens their flight log. */
+function memberRow(r: GroupRow, i: number, open?: () => void): HTMLElement {
   const li = el('li', `grp-row${r.mine ? ' mine' : ''}`);
   const squares = el('span', 'grp-sq');
   for (const b of r.bands ?? []) squares.append(el('i', `sq band-${b}`));
+  let who: HTMLElement = el('span', 'lb-who', r.name);
+  if (open) {
+    who = el('button', 'lb-who grp-who', r.name);
+    who.title = `See ${r.name}'s flight log`;
+    who.addEventListener('click', open);
+  }
   li.append(
     el('span', 'lb-pos', r.altitude === null ? '–' : String(i + 1)),
-    el('span', 'lb-who', r.name),
+    who,
     el('b', 'lb-time', r.altitude === null ? 'not flown' : `${num.format(r.altitude)} m`),
     squares,
   );

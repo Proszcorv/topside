@@ -8,16 +8,16 @@ import { ArchivePanel, type ArchiveDay } from './ui/archive';
 import { practiceCategories, practiceGame, practiceSummary } from './game/practice';
 import { PracticePanel } from './ui/practice';
 import { GroupsPanel } from './ui/groups';
-import { codeFromSearch, groupInfo, groupsReady, MAX_GROUPS, myGroups } from './online/groups';
+import { codeFromSearch, groupInfo, groupsReady, MAX_GROUPS, memberLog, memberLogsReady, myGroups } from './online/groups';
 import { accountsReady, cachedAccount, refreshAccount, syncSaves, syncSoon } from './online/account';
-import { isSynced } from './game/saveMerge';
+import { isSynced, runs } from './game/saveMerge';
 import { ProfilePanel } from './ui/profile';
 import type { Category } from './puzzles/templates';
 import { replayDaily } from './game/replay';
 import { dailyGame } from './game/dailyRounds';
 import { StatsPanel } from './ui/stats';
 import { HowToPanel } from './ui/howto';
-import { logStats, type LogStats } from './game/logStats';
+import { logFromBands, logStats, type LogStats } from './game/logStats';
 import { isDesign, lookFor, type Progress } from './game/cosmetics';
 import { sound } from './audio/sound';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless, sendRecent } from './online/api';
@@ -164,6 +164,8 @@ let accountsOn = false;
 const needsProfile = () => accountsOn && !cachedAccount();
 /** Friend groups show once the server says they are installed (see supabase/groups.sql). */
 let groupsOn = false;
+/** Whether a group member's name opens their flight log (supabase/group-logs.sql). */
+let memberLogsOn = false;
 const fmtNum = new Intl.NumberFormat('en-US');
 const params = new URLSearchParams(location.search);
 /** Dev only: ?day=YYYY-MM-DD plays another day's puzzle. */
@@ -250,6 +252,7 @@ function startDaily(): void {
         stats,
         streak: liveStreak(stats),
         onEndless: () => backToDock(() => depart(true, startEndless)),
+        onMenu: () => backToDock(openMenu),
         onLog: () => {
           end.hide();
           openLog(showEnd);
@@ -469,7 +472,7 @@ function startEndless(): void {
           bestSeconds: Math.max(stats.endlessBestTime, seconds),
           newBest,
           onAgain: () => backToDock(() => depart(true, startEndless)),
-          onDaily: () => backToDock(openMenu),
+          onMenu: () => backToDock(openMenu),
           onProfile: needsProfile()
             ? () => {
                 end.hide();
@@ -598,8 +601,44 @@ function openGroups(back: () => void): void {
     day: today,
     dayLabel: `today · #${dayNumber(today)}`,
     base: location.origin + location.pathname,
+    onMember: memberLogsOn
+      ? (code, name) => {
+          groupsPanel.hide();
+          void openMemberLog(code, name, () => openGroups(back));
+        }
+      : undefined,
     onBack: () => {
       groupsPanel.hide();
+      back();
+    },
+  });
+}
+
+/** A fellow group member's flight log, rebuilt from their daily results. */
+async function openMemberLog(code: string, name: string, back: () => void): Promise<void> {
+  const m = await memberLog(code, name);
+  if (!m) return back();
+  const days = Object.keys(m.history).sort();
+  const run = runs(days);
+  const last = days[days.length - 1] ?? null;
+  const stats: Stats = {
+    lastDay: last,
+    streak: run.last,
+    bestStreak: run.longest,
+    played: days.length,
+    bestAltitude: Math.max(0, ...days.map((d) => m.history[d].altitude)),
+    endlessBest: m.endless?.peak ?? 0,
+    endlessBestTime: m.endless?.seconds ?? 0,
+  };
+  flightLog.show({
+    today,
+    stats,
+    history: m.history,
+    streak: liveStreak(stats),
+    log: logFromBands(m.history),
+    who: name,
+    onBack: () => {
+      flightLog.hide();
       back();
     },
   });
@@ -714,6 +753,7 @@ void groupsReady().then((ok) => {
   if (!ok) return;
   groupsOn = true;
   if (menu.visible) openMenu();
+  void memberLogsReady().then((on) => (memberLogsOn = on));
 });
 
 /** The list of past puzzles, at the dock. */

@@ -57,7 +57,7 @@ interface StatsLike {
 }
 
 /** The longest run of days in a row, and the run that ends on the last day. */
-function runs(days: string[]): { longest: number; last: number } {
+export function runs(days: string[]): { longest: number; last: number } {
   let longest = 0;
   let cur = 0;
   let prev: string | null = null;

@@ -91,7 +91,7 @@ export class EndScreen {
     this.better = better;
   }
 
-  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void; onGroups?: () => void; onProfile?: () => void }): void {
+  daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void; onMenu: () => void; onGroups?: () => void; onProfile?: () => void }): void {
     const r = this.open();
     this.better = undefined;
     const combo = Math.max(0, ...opts.log.map((l) => l.out.combo));
@@ -120,8 +120,10 @@ export class EndScreen {
     endless.addEventListener('click', opts.onEndless, { once: true });
     const log = el('button', 'btn', 'Flight log');
     log.addEventListener('click', opts.onLog, { once: true });
+    const menu = el('button', 'btn', 'Menu');
+    menu.addEventListener('click', opts.onMenu, { once: true });
     const row = el('div', 'end-actions');
-    row.append(log, endless, shareBtn);
+    row.append(menu, log, endless, shareBtn);
     this.compare = el('p', 'end-compare');
 
     const next = el('p', 'card-note');
@@ -214,16 +216,16 @@ export class EndScreen {
     again.focus();
   }
 
-  endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onDaily: () => void; onBoard?: () => void; onProfile?: () => void }): void {
+  endless(opts: { seconds: number; answers: number; peak: number; bestSeconds: number; newBest: boolean; onAgain: () => void; onMenu: () => void; onBoard?: () => void; onProfile?: () => void }): void {
     const r = this.open();
     const head = el('div', 'card-head');
     head.append(el('span', '', 'Endless mode'), el('span', 'card-title', plural(opts.answers, 'answer')));
     const again = el('button', 'btn primary', 'Again');
     again.addEventListener('click', opts.onAgain, { once: true });
-    const daily = el('button', 'btn', 'Daily result');
-    daily.addEventListener('click', opts.onDaily, { once: true });
+    const menu = el('button', 'btn', 'Menu');
+    menu.addEventListener('click', opts.onMenu, { once: true });
     const row = el('div', 'end-actions');
-    row.append(daily);
+    row.append(menu);
     if (opts.onBoard) {
       const board = el('button', 'btn', 'Leaderboard');
       board.addEventListener('click', opts.onBoard, { once: true });

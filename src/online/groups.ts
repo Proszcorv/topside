@@ -87,7 +87,32 @@ export async function groupDay(code: string, day: string): Promise<GroupRow[] | 
   return r.data.map((x) => ({
     name: x.name,
     altitude: x.altitude,
-    bands: x.bands ? [...x.bands].map((d) => BANDS[Number(d)] ?? 'miss') : null,
+    bands: x.bands ? toBands(x.bands) : null,
     mine: x.mine,
   }));
+}
+
+/** A member's flights as their flight log needs them (supabase/group-logs.sql). */
+export interface MemberLog {
+  history: Record<string, { altitude: number; bands: Band[] }>;
+  endless: { seconds: number; peak: number } | null;
+}
+
+const toBands = (digits: string): Band[] => [...digits].map((d) => BANDS[Number(d)] ?? 'miss');
+
+let logsReady: Promise<boolean> | undefined;
+
+/** Whether members' flight logs can be opened (the SQL is installed). Asked once. */
+export function memberLogsReady(): Promise<boolean> {
+  logsReady ??= rpc<unknown>('group_member_log', { p_player: playerId(), p_code: 'AAAAAA', p_name: 'x' }).then((r) => r.ok);
+  return logsReady;
+}
+
+/** A fellow member's daily results and endless record; null if unreachable or not in the group. */
+export async function memberLog(code: string, name: string): Promise<MemberLog | null> {
+  const r = await rpc<{ days: { day: string; altitude: number; bands: string }[]; endless: MemberLog['endless'] } | null>('group_member_log', { p_player: playerId(), p_code: code, p_name: name });
+  if (!r.ok || !r.data) return null;
+  const history: MemberLog['history'] = {};
+  for (const d of r.data.days) history[d.day] = { altitude: d.altitude, bands: toBands(d.bands) };
+  return { history, endless: r.data.endless };
 }

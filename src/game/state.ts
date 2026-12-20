@@ -212,6 +212,11 @@ export class Game {
     return this.source.get(this.index);
   }
 
+  /** Round `i` without playing up to it (the rounds do not depend on the answers). */
+  roundAt(i: number): Round {
+    return this.source.get(i);
+  }
+
   get isAnswered(): boolean {
     return this.answered;
   }

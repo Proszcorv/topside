@@ -44,3 +44,14 @@ It also removes the one-time device codes of an earlier version.
 
 Until `accounts.sql` has run, the game keeps the old name field: it calls
 `accounts_ready` once, and a missing function means "no profiles here".
+
+## Group members' flight logs (optional)
+
+In a group, a member's name opens their flight log: every daily they flew
+(altitude and squares, never the answers), streaks, categories and their
+endless record. The game rebuilds the stats from the bands and each day's seed.
+
+1. Run `schema.sql`, `groups.sql` and `accounts.sql` first.
+2. SQL Editor → New query → paste `group-logs.sql` → Run. It is safe to run again.
+
+Until it has run, the names in a group are plain text.

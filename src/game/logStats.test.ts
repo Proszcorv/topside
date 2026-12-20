@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Answer } from '../puzzles/rounds';
 import { dailyGame } from './dailyRounds';
-import { logStats } from './logStats';
+import { logFromBands, logStats } from './logStats';
 import { replayDaily } from './replay';
 import type { History } from './storage';
 
@@ -50,5 +50,18 @@ describe('flight log stats', () => {
 
   it('skips a day that cannot be replayed', () => {
     expect(logStats({}, [{ day: '2026-12-10', answers: [{ id: 'no-such-thing' }] }]).categories).toEqual(expect.any(Array));
+  });
+});
+
+describe('a group member\'s flight log', () => {
+  it('rebuilds the same stats from the bands alone', () => {
+    const history: History = {};
+    const saves = ['2026-12-10', '2026-12-12', '2026-12-19'].map((day) => {
+      const answers = guessesOnly(day);
+      const { game } = replayDaily(day, answers);
+      history[day] = { altitude: game.altitude, bands: [...game.bands] };
+      return { day, answers };
+    });
+    expect(logFromBands(history)).toEqual(logStats(history, saves));
   });
 });

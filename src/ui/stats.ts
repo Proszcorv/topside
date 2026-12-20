@@ -38,7 +38,10 @@ export class StatsPanel {
 
   show(o: {
     today: string; stats: Stats; history: History; streak: number; log: LogStats;
-    ship: { progress: Progress; chosen: Chosen; onToggle: (id: 'design', value: string) => void };
+    /** Your own log: the ship designs to pick from. Absent for another player's log. */
+    ship?: { progress: Progress; chosen: Chosen; onToggle: (id: 'design', value: string) => void };
+    /** Another player's log (a group member): their name. */
+    who?: string;
     onBack: () => void;
   }): void {
     const days = Object.keys(o.history).sort();
@@ -46,7 +49,7 @@ export class StatsPanel {
     const avg = alts.length ? Math.round(alts.reduce((a, b) => a + b, 0) / alts.length) : 0;
 
     const head = el('div', 'card-head');
-    head.append(el('span', '', 'Flight log'), el('span', 'card-title', `${days.length} ${days.length === 1 ? 'flight' : 'flights'}`));
+    head.append(el('span', '', o.who ? `${o.who}'s flight log` : 'Flight log'), el('span', 'card-title', `${days.length} ${days.length === 1 ? 'flight' : 'flights'}`));
 
     const stats = el('div', 'end-stats five');
     for (const [v, k] of [
@@ -148,16 +151,16 @@ export class StatsPanel {
         row.append(el('span', 'log-band log-cat', c.category), track, el('span', 'log-n', `${pct}%`));
         cats.append(row);
       }
-    } else cats.append(el('p', 'log-info', 'Fly a daily to see your categories.'));
+    } else cats.append(el('p', 'log-info', o.who ? 'No dailies to show yet.' : 'Fly a daily to see your categories.'));
 
     // ship designs: each earned by a daily achievement, one worn at a time
     const ship = el('div', 'log-ship');
-    const now = o.ship.chosen.design;
-    const wearing = DESIGNS.find((d) => d.id === now && d.unlocked(o.ship.progress))?.id ?? '';
-    const rows: { id: string; name: string; open: boolean; note: string }[] = [
+    const own = o.ship;
+    const wearing = own ? (DESIGNS.find((d) => d.id === own.chosen.design && d.unlocked(own.progress))?.id ?? '') : '';
+    const rows: { id: string; name: string; open: boolean; note: string }[] = !own ? [] : [
       { id: '', name: 'Wooden', open: true, note: 'the plain ship' },
       ...DESIGNS.map((d) => {
-        const open = d.unlocked(o.ship.progress);
+        const open = d.unlocked(own.progress);
         return { id: d.id, name: d.name, open, note: open ? 'unlocked' : d.need };
       }),
     ];
@@ -168,7 +171,7 @@ export class StatsPanel {
       radio.name = 'log-design';
       radio.disabled = !r.open;
       radio.checked = r.id === wearing;
-      radio.addEventListener('change', () => radio.checked && o.ship.onToggle('design', r.id));
+      radio.addEventListener('change', () => radio.checked && own?.onToggle('design', r.id));
       label.append(radio, el('b', '', r.name), el('span', '', r.note));
       ship.append(label);
     }
@@ -184,7 +187,7 @@ export class StatsPanel {
     const row = el('div', 'end-actions');
     row.append(back);
 
-    this.root.replaceChildren(head, stats, el('h3', 'log-h', 'Daily flights'), cal, info, legend, el('h3', 'log-h', 'Highlights'), high, el('h3', 'log-h', 'All answers'), bars, el('h3', 'log-h', 'By category (nice or better)'), cats, el('h3', 'log-h', 'Your airship'), ship, endless, row);
+    this.root.replaceChildren(head, stats, el('h3', 'log-h', 'Daily flights'), cal, info, legend, el('h3', 'log-h', 'Highlights'), high, el('h3', 'log-h', 'All answers'), bars, el('h3', 'log-h', 'By category (nice or better)'), cats, ...(own ? [el('h3', 'log-h', 'Your airship'), ship] : []), endless, row);
     this.root.hidden = false;
     back.focus();
   }

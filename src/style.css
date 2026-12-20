@@ -570,6 +570,10 @@ body[data-layout="stack"] .log-cosmetic, body[data-layout="side"] .log-cosmetic 
 .grp-title b { color: var(--brass); }
 .grp-code { font-size: 0.75em; opacity: 0.7; letter-spacing: 1px; }
 .grp-row { grid-template-columns: 3ch 1fr auto auto !important; }
+/* a member's name opens their flight log */
+.grp-who { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.grp-who:hover, .grp-who:focus-visible { color: var(--brass); }
+body[data-layout="stack"] .grp-who, body[data-layout="side"] .grp-who { min-height: 44px; }
 .grp-sq { display: flex; gap: calc(var(--u) * 0.5); }
 .grp-sq .sq { width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); }
 .grp-actions { display: flex; gap: calc(var(--u) * 1.5); }
