@@ -36,22 +36,42 @@ export const TIME_LIMIT: Record<Round['kind'], number> = { name: 15, guess: 10 }
  * The clock stays the same all run (the sinking speeds up instead), so the
  * question can still be read late in a run.
  */
-export const ENDLESS_TIME_LIMIT: Record<Round['kind'], number> = { name: 10, guess: 7 };
+export const ENDLESS_TIME_LIMIT: Record<Round['kind'], number> = { name: 10, guess: 10 };
 
 /**
  * Pick a target from the values that really occur, so a perfect answer
- * always exists; distinct values are equally likely, however many share one.
+ * always exists. Plain: distinct values are equally likely, however many
+ * share one. `weighted`: a value is as likely as 1/(how many share it), so a
+ * target with dozens of right answers (champions of 2009) comes rarely.
+ * `keep` narrows the targets (endless: the least asked), if any are left.
  */
-export function makeNameRound(template: NameableTemplate, rng: () => number): NameRound {
-  const values = [...new Set(valuesOf(template, true).map((v) => v.value))].sort((a, b) => a - b);
+export function makeNameRound(template: NameableTemplate, rng: () => number, weighted = false, keep?: (target: number) => boolean): NameRound {
+  const counts = new Map<number, number>();
+  for (const v of valuesOf(template, true)) counts.set(v.value, (counts.get(v.value) ?? 0) + 1);
+  let values = [...counts.keys()].sort((a, b) => a - b);
   if (!values.length) throw new Error(`template ${template.id} has no targets`);
-  return { kind: 'name', template, target: values[Math.floor(rng() * values.length)] };
+  if (keep) {
+    const kept = values.filter(keep);
+    if (kept.length) values = kept;
+  }
+  if (!weighted) return { kind: 'name', template, target: values[Math.floor(rng() * values.length)] };
+  const weights = values.map((v) => 1 / counts.get(v)!);
+  let x = rng() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < values.length; i++) {
+    x -= weights[i];
+    if (x < 0) return { kind: 'name', template, target: values[i] };
+  }
+  return { kind: 'name', template, target: values[values.length - 1] };
 }
 
-/** Pick a subject, skipping ids already asked about today. */
-export function makeGuessRound(template: ClosestTemplate, rng: () => number, avoid: ReadonlySet<string> = new Set()): GuessRound {
-  const pool = valuesOf(template, true).filter((v) => !avoid.has(v.id));
+/** Pick a subject, skipping ids already asked about today; `keep` narrows it further, if any are left. */
+export function makeGuessRound(template: ClosestTemplate, rng: () => number, avoid: ReadonlySet<string> = new Set(), keep?: (id: string) => boolean): GuessRound {
+  let pool = valuesOf(template, true).filter((v) => !avoid.has(v.id));
   if (!pool.length) throw new Error(`template ${template.id} has no subjects`);
+  if (keep) {
+    const kept = pool.filter((v) => keep(v.id));
+    if (kept.length) pool = kept;
+  }
   return { kind: 'guess', template, subject: pool[Math.floor(rng() * pool.length)] };
 }
 

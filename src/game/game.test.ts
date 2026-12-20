@@ -298,11 +298,11 @@ describe('daily variety', () => {
   });
 
   it('never repeats a question from the two days before', async () => {
-    const { dailyAvoid, VARIETY_FROM } = await import('./dailyRounds');
-    const { addDays, seedFor } = await import('./daily');
+    const { dailyGame, VARIETY_FROM } = await import('./dailyRounds');
+    const { addDays } = await import('./daily');
     const keys = (day: string) => {
-      const src = new RoundSource(mulberry32(seedFor(day)), dailyAvoid(day));
-      return Array.from({ length: DAILY_ROUNDS }, (_, i) => questionKey(src.get(i)));
+      const g = dailyGame(day);
+      return Array.from({ length: DAILY_ROUNDS }, (_, i) => questionKey(g.roundAt(i)));
     };
     let shared = 0;
     for (let d = 2; d < 40; d++) {
@@ -337,7 +337,42 @@ describe('endless question spread', () => {
       const n = CLOSEST_TEMPLATES.filter((t) => t.category === c).map((t) => seen[t.id] ?? 0);
       expect(Math.max(...n) - Math.min(...n)).toBeLessThanOrEqual(2);
     }
+    // the same question (Fiora's age) does not come back while others are fresh
+    const q = Object.entries(seen).filter(([k]) => k.startsWith('q:')).map(([, v]) => v);
+    expect(Math.max(...q)).toBe(1);
     // both directions still come up plenty
     expect(Math.min(kinds.name, kinds.guess)).toBeGreaterThan(15);
+  });
+});
+
+describe('daily spread (from SPREAD_FROM)', () => {
+  it('keeps exact questions out for a month, and crowded name targets rare', async () => {
+    const { dailyGame, SPREAD_FROM } = await import('./dailyRounds');
+    const { addDays } = await import('./daily');
+    const keys = (day: string) => {
+      const g = dailyGame(day);
+      return Array.from({ length: DAILY_ROUNDS }, (_, i) => g.roundAt(i));
+    };
+    const seen = new Map<string, string>();
+    let repeats = 0;
+    let years2009 = 0;
+    let yearRounds = 0;
+    for (let d = 0; d < 120; d++) {
+      const day = addDays(SPREAD_FROM, d);
+      for (const r of keys(day)) {
+        const k = questionKey(r);
+        const last = seen.get(k);
+        if (last && addDays(last, 30) > day) repeats++;
+        seen.set(k, day);
+        if (r.kind === 'name' && r.template.id === 'champ-year') {
+          yearRounds++;
+          if (r.target === 2009) years2009++;
+        }
+      }
+    }
+    // a narrow question type may run out of fresh questions (20 tries), rarely
+    expect(repeats).toBeLessThanOrEqual(5);
+    expect(yearRounds).toBeGreaterThan(0);
+    expect(years2009).toBeLessThanOrEqual(Math.max(1, yearRounds / 10));
   });
 });

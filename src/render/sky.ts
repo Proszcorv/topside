@@ -26,7 +26,7 @@ const RAYS: (readonly [number, number])[] = [
   [900, 1],
   [1060, 0],
 ];
-const SUN_F = 0.3;
+export const SUN_F = 0.3;
 /** Clouds wrap around a strip this wide (pixels). */
 const CLOUD_LOOP = MAX_W + 200;
 
@@ -51,16 +51,24 @@ export class Sky {
     }
   }
 
-  drawBackdrop(ctx: CanvasRenderingContext2D, cam: Cam, t: number): void {
+  drawBackdrop(ctx: CanvasRenderingContext2D, cam: Cam): void {
     for (let y = bandStart(cam, BACKDROP_F, 2); y < H + 2; y += 2) {
       px(ctx, 0, y, W, 2, css(colorAt(BACKDROP, altAt(y, cam, BACKDROP_F))));
     }
+  }
+
+  /** Stars, fixed to the screen (no parallax: draw them unshifted). */
+  drawStars(ctx: CanvasRenderingContext2D, cam: Cam, t: number): void {
     const a = Math.min(1, Math.max(0, (cam.alt - ZONE.starsFrom) / 400));
     if (a > 0) {
       for (const s of this.stars) {
         if (Math.sin(t * 1.8 + s.phase) > -0.3) px(ctx, s.x, s.y, 1, 1, `rgba(255,255,255,${a.toFixed(3)})`);
       }
     }
+  }
+
+  /** The sun, in its own far layer (SUN_F). */
+  drawSun(ctx: CanvasRenderingContext2D, cam: Cam): void {
     const sunY = screenY(2050, cam, SUN_F);
     if (sunY > -40 && sunY < H + 40) {
       const sx = 250;

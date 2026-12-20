@@ -47,6 +47,8 @@ export class RoundSource {
      * over all runs. The least asked come first, and this counts every new round.
      */
     private readonly seen?: Record<string, number>,
+    /** Name targets weighted against crowded values (see makeNameRound); endless always is. */
+    private readonly spreadTargets = false,
   ) {}
 
   /** The least asked of `list` (all of it without counts), by `key`. */
@@ -68,8 +70,21 @@ export class RoundSource {
       if (!naming && valuesOf(t, true).every((v) => this.asked.has(v.id))) {
         for (const v of valuesOf(t, true)) this.asked.delete(v.id);
       }
-      const round = naming && canName(t) ? makeNameRound(t, this.rng) : makeGuessRound(t, this.rng, this.asked);
+      // the least asked question of this type, over all runs
+      const n = (q: string) => seen[`q:${t.id}=${q}`] ?? 0;
+      const least = (keys: string[]) => Math.min(...keys.map(n));
+      let round: Round;
+      if (naming && canName(t)) {
+        const targets = [...new Set(valuesOf(t, true).map((v) => String(v.value)))];
+        const min = least(targets);
+        round = makeNameRound(t, this.rng, true, (v) => n(String(v)) === min);
+      } else {
+        const ids = valuesOf(t, true).filter((v) => !this.asked.has(v.id)).map((v) => v.id);
+        const min = least(ids);
+        round = makeGuessRound(t, this.rng, this.asked, (id) => n(id) === min);
+      }
       if (!hasPerfect(round) && tries < 20) continue;
+      seen[`q:${questionKey(round)}`] = (seen[`q:${questionKey(round)}`] ?? 0) + 1;
       if (round.kind === 'guess') this.asked.add(round.subject.id);
       this.usedCategories.add(category);
       seen[`cat:${category}`] = (seen[`cat:${category}`] ?? 0) + 1;
@@ -136,7 +151,7 @@ export class RoundSource {
       if (!(naming && canName(t)) && valuesOf(t, true).every((v) => this.asked.has(v.id))) {
         for (const v of valuesOf(t, true)) this.asked.delete(v.id);
       }
-      const round = naming && canName(t) ? makeNameRound(t, this.rng) : makeGuessRound(t, this.rng, this.asked);
+      const round = naming && canName(t) ? makeNameRound(t, this.rng, this.spreadTargets) : makeGuessRound(t, this.rng, this.asked);
       if (!hasPerfect(round)) continue;
       if (this.avoid.questions.has(questionKey(round)) && ++retries < 20) continue;
       if (round.kind === 'guess') this.asked.add(round.subject.id);
@@ -160,6 +175,8 @@ export interface GameOptions {
   open?: boolean;
   /** Endless: the question counts over all runs (see RoundSource). */
   seen?: Record<string, number>;
+  /** Daily (from SPREAD_FROM): name targets weighted against crowded values. */
+  spreadTargets?: boolean;
 }
 
 /**
@@ -197,7 +214,7 @@ export class Game {
   private readonly source: RoundSource;
 
   constructor(rng: () => number, opts: GameOptions) {
-    this.source = new RoundSource(rng, opts.avoid, opts.templates, opts.seen);
+    this.source = new RoundSource(rng, opts.avoid, opts.templates, opts.seen, opts.spreadTargets);
     this.total = opts.total;
     this.open = opts.open ?? false;
     this.altitude = opts.startAltitude ?? 0;

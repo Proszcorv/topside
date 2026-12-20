@@ -5,7 +5,7 @@ import { altAt, layerShift, screenY, worldX, wrap, type Cam } from './draw';
 import { Particles } from './particles';
 import { mulberry32, range } from './random';
 import { DESIGN_LOOKS, Ship, type ShipLook, type ShipStyle } from './ship';
-import { BACKDROP_F, Sky } from './sky';
+import { BACKDROP_F, Sky, SUN_F } from './sky';
 import { FORWARD_SPEED, H, MAX_W, setSub, setViewWidth, SHIP_X, SUB, W, ZONE } from './world';
 
 interface Mote {
@@ -305,7 +305,9 @@ export class Scene {
       draw();
       ctx.restore();
     };
-    layer(BACKDROP_F, () => this.sky.drawBackdrop(ctx, cam, t));
+    layer(BACKDROP_F, () => this.sky.drawBackdrop(ctx, cam));
+    this.sky.drawStars(ctx, cam, t);
+    layer(SUN_F, () => this.sky.drawSun(ctx, cam));
     layer(FAR_F, () => {
       this.city.drawFar(ctx, cam, t);
       this.sky.drawHaze(ctx, cam, FAR_F, 1.6);
