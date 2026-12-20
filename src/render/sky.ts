@@ -26,7 +26,8 @@ const RAYS: (readonly [number, number])[] = [
   [900, 1],
   [1060, 0],
 ];
-export const SUN_F = 0.3;
+/** Altitude where the sun starts to show. */
+const SUN_FROM = ZONE.bridge + 100;
 /** Clouds wrap around a strip this wide (pixels). */
 const CLOUD_LOOP = MAX_W + 200;
 
@@ -67,15 +68,18 @@ export class Sky {
     }
   }
 
-  /** The sun, in its own far layer (SUN_F). */
+  /**
+   * The sun: it stays put in the upper left (clear of the card), fading in
+   * once the ship is out of the smog above the border slab.
+   */
   drawSun(ctx: CanvasRenderingContext2D, cam: Cam): void {
-    const sunY = screenY(2050, cam, SUN_F);
-    if (sunY > -40 && sunY < H + 40) {
-      const sx = 250;
-      px(ctx, sx - 3, sunY + 3, 28, 16, 'rgba(255,230,163,0.33)');
-      px(ctx, sx + 3, sunY - 3, 16, 28, 'rgba(255,230,163,0.33)');
-      px(ctx, sx, sunY, 22, 22, '#ffe6a3');
-    }
+    const a = Math.min(1, Math.max(0, (cam.alt - SUN_FROM) / 300));
+    if (a <= 0) return;
+    const sx = 30;
+    const sy = 24;
+    px(ctx, sx - 3, sy + 3, 28, 16, `rgba(255,230,163,${(0.33 * a).toFixed(3)})`);
+    px(ctx, sx + 3, sy - 3, 16, 28, `rgba(255,230,163,${(0.33 * a).toFixed(3)})`);
+    px(ctx, sx, sy, 22, 22, `rgba(255,230,163,${a.toFixed(3)})`);
   }
 
   /**
