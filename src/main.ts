@@ -85,7 +85,7 @@ function fit(): void {
       scale = availW / w;
     }
   }
-  scene.resize(Math.min(MAX_W, Math.floor(w)), layout === 'overlay' ? 0.375 : 0.5);
+  scene.resize(Math.min(MAX_W, Math.floor(w)), layout === 'overlay' ? 0.375 : 0.5, scale * (window.devicePixelRatio || 1));
   wrap.style.width = `${Math.round(W * scale)}px`;
   wrap.style.height = `${Math.round(H * scale)}px`;
   wrap.style.setProperty('--px', `${scale}px`);
@@ -457,7 +457,7 @@ function startEndless(): void {
     const seconds = t0 ? (now - t0) / 1000 : 0;
     const stats = loadStats();
     const newBest = seconds > stats.endlessBestTime;
-    saveStats({ ...stats, endlessBest: Math.max(stats.endlessBest, game.peak), endlessBestTime: Math.max(stats.endlessBestTime, seconds) });
+    saveStats({ ...stats, endlessBest: Math.round(Math.max(stats.endlessBest, game.peak)), endlessBestTime: Math.max(stats.endlessBestTime, seconds) });
     // send the run while the ship sinks; the comparison shows when it is back
     const compared =
       online && game.bands.length > 0

@@ -1,12 +1,12 @@
 import type { Band } from '../game/types';
-import { City, FAR_F, MID_F } from './city';
+import { BACKWALL_F, City, FAR_F, MID_F } from './city';
 import { Dock } from './dock';
-import { altAt, screenY, worldX, wrap, type Cam } from './draw';
+import { altAt, layerShift, screenY, worldX, wrap, type Cam } from './draw';
 import { Particles } from './particles';
 import { mulberry32, range } from './random';
 import { DESIGN_LOOKS, Ship, type ShipLook, type ShipStyle } from './ship';
-import { Sky } from './sky';
-import { FORWARD_SPEED, H, MAX_W, setViewWidth, SHIP_X, W, ZONE } from './world';
+import { BACKDROP_F, Sky } from './sky';
+import { FORWARD_SPEED, H, MAX_W, setSub, setViewWidth, SHIP_X, SUB, W, ZONE } from './world';
 
 interface Mote {
   x: number;
@@ -97,12 +97,18 @@ export class Scene {
     this.target = this.cam.alt = Math.max(0, meters);
   }
 
-  /** Change the logical width (the height stays 180). */
-  resize(width: number, shipAt?: number): void {
+  /**
+   * Change the logical width (the height stays 180). `devicePx` is how many
+   * device pixels one logical pixel covers on screen: the canvas gets that
+   * many (whole) pixels per logical pixel, for smooth motion (see SUB).
+   */
+  resize(width: number, shipAt?: number, devicePx = 1): void {
     setViewWidth(width, shipAt);
+    setSub(devicePx);
     const c = this.ctx.canvas;
-    if (c.width !== W) c.width = W;
-    if (c.height !== H) c.height = H;
+    if (c.width !== W * SUB) c.width = W * SUB;
+    if (c.height !== H * SUB) c.height = H * SUB;
+    this.ctx.setTransform(SUB, 0, 0, SUB, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
   }
 
@@ -291,17 +297,31 @@ export class Scene {
     const sx = (this.rand() - 0.5) * this.shake;
     const sy = (this.rand() - 0.5) * this.shake;
 
-    this.sky.drawBackdrop(ctx, cam, t);
-    this.city.drawFar(ctx, cam, t);
-    this.sky.drawHaze(ctx, cam, FAR_F, 1.6);
-    this.city.drawMid(ctx, cam, t);
-    this.sky.drawHaze(ctx, cam, MID_F, 0.8);
+    // each layer on its own pixel grid, gliding by sub-pixel steps (see SUB)
+    const layer = (f: number, draw: () => void) => {
+      const [dx, dy] = layerShift(cam, f);
+      ctx.save();
+      ctx.translate(dx, dy);
+      draw();
+      ctx.restore();
+    };
+    layer(BACKDROP_F, () => this.sky.drawBackdrop(ctx, cam, t));
+    layer(FAR_F, () => {
+      this.city.drawFar(ctx, cam, t);
+      this.sky.drawHaze(ctx, cam, FAR_F, 1.6);
+    });
+    layer(MID_F, () => {
+      this.city.drawMid(ctx, cam, t);
+      this.sky.drawHaze(ctx, cam, MID_F, 0.8);
+    });
     this.sky.drawRays(ctx, cam, t);
-    this.city.drawSewerBack(ctx, cam);
-    this.city.drawNear(ctx, cam, t, this.vent);
-    this.dock.draw(ctx, cam, t);
-    this.drawMotes(cam, t);
-    this.sky.drawSmog(ctx, cam);
+    layer(BACKWALL_F, () => this.city.drawSewerBack(ctx, cam));
+    layer(1, () => {
+      this.city.drawNear(ctx, cam, t, this.vent);
+      this.dock.draw(ctx, cam, t);
+      this.drawMotes(cam, t);
+      this.sky.drawSmog(ctx, cam);
+    });
     this.sky.drawClouds(ctx, cam, t);
 
     const box = this.ship.draw(ctx, t, sx, sy + this.sinkDepth);
@@ -321,7 +341,7 @@ export class Scene {
         });
       }
     }
-    this.fx.draw(ctx, cam);
+    layer(1, () => this.fx.draw(ctx, cam));
 
     if (this.flash > 0) {
       ctx.fillStyle = `rgba(${this.flashRgb},${(this.flash * 0.35).toFixed(3)})`;

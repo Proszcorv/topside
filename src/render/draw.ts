@@ -1,4 +1,4 @@
-import { PX_PER_M, SHIP_X, SHIP_Y } from './world';
+import { PX_PER_M, SHIP_X, SHIP_Y, SUB } from './world';
 
 /** Pixel-snapped rectangle fill. */
 export function px(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
@@ -47,7 +47,8 @@ export function screenX(x: number, cam: Cam, f = 1): number {
  */
 export function bandStart(cam: Cam, f: number, step: number): number {
   const off = (SHIP_Y + camRow(cam, f)) % step;
-  return off > 0 ? off - step : off < 0 ? off : 0;
+  // one band above the screen, so a layer shifted by layerShift leaves no gap
+  return (off > 0 ? off - step : off < 0 ? off : 0) - step;
 }
 
 /** Screen row back to world altitude for layer `f`. */
@@ -58,6 +59,20 @@ export function altAt(y: number, cam: Cam, f = 1): number {
 /** Screen column back to world x for layer `f`. */
 export function worldX(x: number, cam: Cam, f = 1): number {
   return cam.x + (x - SHIP_X) / f;
+}
+
+/** Snap to the canvas grid: 1/SUB of a logical pixel (see SUB). */
+export const snap = (v: number): number => Math.round(v * SUB) / SUB;
+
+/**
+ * What `screenX`/`screenY` round away from layer `f`'s camera offset, on the
+ * canvas grid. Drawing the layer translated by it keeps its art on its own
+ * whole-pixel grid while the layer as a whole glides (see SUB).
+ */
+export function layerShift(cam: Cam, f: number): [number, number] {
+  const vx = cam.x * f;
+  const vy = cam.alt * PX_PER_M * f;
+  return [snap(Math.round(vx) - vx), snap(vy - Math.round(vy))];
 }
 
 /** Positive modulo, for things that wrap around the screen. */

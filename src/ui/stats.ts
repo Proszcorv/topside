@@ -179,7 +179,7 @@ export class StatsPanel {
     const endless = el('p', 'card-line');
     endless.append(
       el('span', 'k', 'Endless record: '),
-      o.stats.endlessBestTime > 0 ? `${clock(o.stats.endlessBestTime)} · highest ${num.format(o.stats.endlessBest)} m` : 'no run yet',
+      o.stats.endlessBestTime > 0 ? `${clock(o.stats.endlessBestTime)} · highest ${num.format(Math.round(o.stats.endlessBest))} m` : 'no run yet',
     );
 
     const back = el('button', 'btn primary', 'Back');

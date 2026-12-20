@@ -3,6 +3,7 @@ import shipUrl from '../../assets/ship_left_px.png';
 import type { RGB } from './color';
 import type { DesignId } from '../game/cosmetics';
 import { BRASS, CANVAS, IRON, OUTLINE, WOOD, pixelateImage, recolorRGBA } from './pixelate';
+import { snap } from './draw';
 import { SHIP_X, SHIP_Y } from './world';
 
 /** 'pixel': quantized to the game palette (default). 'original': the source PNG, smoothly scaled. */
@@ -125,8 +126,8 @@ export class Ship {
     if (!src || !this.img.naturalWidth) return null;
     const w = this.style === 'pixel' ? this.pixel!.width : SHIP_W;
     const h = this.style === 'pixel' ? this.pixel!.height : Math.round((this.img.naturalHeight * SHIP_W) / this.img.naturalWidth);
-    const x = Math.round(SHIP_X - w / 2 + ox);
-    const y = Math.round(SHIP_Y - h / 2 + Math.sin(t * 3) * 2 + oy);
+    const x = snap(SHIP_X - w / 2 + ox);
+    const y = snap(SHIP_Y - h / 2 + Math.sin(t * 3) * 2 + oy);
     ctx.imageSmoothingEnabled = this.style === 'original';
     ctx.drawImage(src, x, y, w, h);
     ctx.imageSmoothingEnabled = false;

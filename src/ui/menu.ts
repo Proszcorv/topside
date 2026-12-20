@@ -67,7 +67,7 @@ export class Menu {
 
     const facts: string[] = [];
     if (o.streak > 0) facts.push(`Streak ${o.streak}`);
-    if (o.endlessBest > 0) facts.push(`Endless best ${fmt.format(o.endlessBest)} m`);
+    if (o.endlessBest > 0) facts.push(`Endless best ${fmt.format(Math.round(o.endlessBest))} m`);
 
     this.root.replaceChildren(
       el('h1', 'menu-title', GAME_NAME.toUpperCase()),

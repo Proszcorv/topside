@@ -11,7 +11,7 @@ import { ZAUN_NEAR, drawZaun, drawZaunLink, makeZaun, zaunSilhouette, type Vent,
 /** Parallax factors of the depth layers. */
 export const FAR_F = 0.3;
 export const MID_F = 0.55;
-const BACKWALL_F = 0.75;
+export const BACKWALL_F = 0.75;
 
 /** Spacing of the columns under the slab, in pixels of the ship's layer. */
 const COL_STEP = 240;

@@ -17,7 +17,7 @@ interface Star {
   phase: number;
 }
 
-const BACKDROP_F = 0.6;
+export const BACKDROP_F = 0.6;
 
 /** Strength of the light shafts by camera altitude: only inside Zaun. */
 const RAYS: (readonly [number, number])[] = [
@@ -52,7 +52,7 @@ export class Sky {
   }
 
   drawBackdrop(ctx: CanvasRenderingContext2D, cam: Cam, t: number): void {
-    for (let y = bandStart(cam, BACKDROP_F, 2); y < H; y += 2) {
+    for (let y = bandStart(cam, BACKDROP_F, 2); y < H + 2; y += 2) {
       px(ctx, 0, y, W, 2, css(colorAt(BACKDROP, altAt(y, cam, BACKDROP_F))));
     }
     const a = Math.min(1, Math.max(0, (cam.alt - ZONE.starsFrom) / 400));
@@ -75,7 +75,7 @@ export class Sky {
    * warm air high. `f` is that layer's parallax, `mult` scales the strength.
    */
   drawHaze(ctx: CanvasRenderingContext2D, cam: Cam, f: number, mult: number): void {
-    for (let y = bandStart(cam, f, 2); y < H; y += 2) {
+    for (let y = bandStart(cam, f, 2); y < H + 2; y += 2) {
       const alt = altAt(y, cam, f);
       const alpha = valueAt(HAZE_ALPHA, alt) * mult;
       if (alpha > 0.01) px(ctx, 0, y, W, 2, css(colorAt(HAZE, alt), Math.min(0.9, alpha)));
@@ -91,7 +91,7 @@ export class Sky {
       const w = 18 + ((i * 13) % 20);
       const x0 = wrap(i * 101 - cam.x * 0.25, loop) - 80;
       const flicker = 0.75 + 0.25 * Math.sin(t * 0.4 + i * 1.7);
-      for (let y = 0; y < H; y += 2) {
+      for (let y = 0; y < H + 2; y += 2) {
         const fade = 1 - y / H;
         const a = 0.09 * k * flicker * fade;
         if (a < 0.005) break;
@@ -102,7 +102,7 @@ export class Sky {
 
   /** Green smog in front of the near city. It ends at the border slab. */
   drawSmog(ctx: CanvasRenderingContext2D, cam: Cam): void {
-    for (let y = bandStart(cam, 1, 2); y < H; y += 2) {
+    for (let y = bandStart(cam, 1, 2); y < H + 2; y += 2) {
       const k = valueAt(SMOG, altAt(y, cam));
       if (k > 0.01) px(ctx, 0, y, W, 2, `rgba(60,150,85,${(k * 0.22).toFixed(3)})`);
     }

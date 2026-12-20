@@ -23,6 +23,17 @@ export function setViewWidth(w: number, shipAt = 0.375): void {
 }
 export const SHIP_Y = 100;
 
+/**
+ * Canvas pixels per logical pixel. The art stays on the logical grid (every
+ * art pixel is SUB×SUB canvas pixels), but positions snap to 1/SUB of a
+ * logical pixel, so slow scrolling glides instead of jumping a whole
+ * (3-4 screen pixel) logical pixel at a time.
+ */
+export let SUB = 1;
+export function setSub(k: number): void {
+  SUB = Math.max(1, Math.min(4, Math.floor(k)));
+}
+
 /** Screen pixels per meter of altitude in the ship's own layer. */
 export const PX_PER_M = 0.6;
 
