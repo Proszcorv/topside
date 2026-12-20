@@ -2,7 +2,7 @@ import './style.css';
 import { addDays, dayNumber, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
-import { clearDaily, loadArchive, loadCosmetics, saveCosmetics, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, watchWrites, type Stats } from './game/storage';
+import { clearDaily, loadArchive, loadEndlessSeen, saveEndlessSeen, loadCosmetics, saveCosmetics, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, watchWrites, type Stats } from './game/storage';
 import { archiveDays } from './game/archive';
 import { ArchivePanel, type ArchiveDay } from './ui/archive';
 import { practiceCategories, practiceGame, practiceSummary } from './game/practice';
@@ -23,7 +23,7 @@ import { sound } from './audio/sound';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless, sendRecent } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
 import type { Band } from './game/types';
-import { endlessTimeLimit, TIME_LIMIT, type Answer } from './puzzles/rounds';
+import { ENDLESS_TIME_LIMIT, TIME_LIMIT, type Answer, type Outcome, type Round } from './puzzles/rounds';
 import { mulberry32 } from './render/random';
 import { Scene } from './render/scene';
 import { RoundCard } from './ui/card';
@@ -410,13 +410,22 @@ function openPractice(): void {
  * each other with no Next button, and it ends when the ship hits the bottom
  * and sinks into the sludge. The score is how long you lasted.
  */
+/** The right answer in a few words, for the endless popup. */
+function rightAnswer(round: Round, out: Outcome): string {
+  const v = round.template.format(out.best.value);
+  if (round.kind === 'guess') return `${round.subject.name}: ${v}`;
+  return `${out.best.names[0]}${out.best.count > 1 ? ` +${out.best.count - 1}` : ''}: ${v}`;
+}
+
 function startEndless(): void {
   end.hide();
   hudLabel.textContent = 'endless';
   // dev only: ?endlessAlt=1900 starts the run high up (to watch the fall)
   const devStart = import.meta.env.DEV ? Number(params.get('endlessAlt')) : NaN;
   const start = devStart > 0 ? devStart : ENDLESS_START;
-  const game = new Game(mulberry32(Math.floor(Math.random() * 2 ** 31)), { total: Infinity, startAltitude: start });
+  // the least asked categories and question types come first, across runs
+  const seen = loadEndlessSeen();
+  const game = new Game(mulberry32(Math.floor(Math.random() * 2 ** 31)), { total: Infinity, startAltitude: start, seen });
   scene.setTarget(start, 0.7);
   let t0 = 0;
   let last = 0;
@@ -486,13 +495,14 @@ function startEndless(): void {
     const round = game.current;
     const label = `Round ${game.index + 1}`;
     hudRound.textContent = label;
-    card.ask(round, label, endlessTimeLimit(round.kind, game.bands.length), (a) => {
+    card.ask(round, label, ENDLESS_TIME_LIMIT[round.kind], (a) => {
       if (over) return;
       const out = game.answer(a);
+      saveEndlessSeen(seen);
       scene.setTarget(game.altitude, 3);
       scene.feedback(out.band, out.combo);
       sound.band(out.band, out.combo);
-      popup(wrap, out.band, out.climb, out.combo, a === null);
+      popup(wrap, out.band, out.climb, out.combo, a === null, rightAnswer(round, out));
       if (!t0) {
         t0 = last = performance.now();
         raf = requestAnimationFrame(tick);

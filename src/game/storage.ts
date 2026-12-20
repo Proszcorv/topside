@@ -146,6 +146,15 @@ export interface ArchiveSave {
   answers: Answer[];
 }
 
+/** Endless: how often each category and question type came up, over all runs (this device). */
+export function loadEndlessSeen(): Record<string, number> {
+  return read<Record<string, number>>('endlessSeen') ?? {};
+}
+
+export function saveEndlessSeen(seen: Record<string, number>): void {
+  write('endlessSeen', seen);
+}
+
 export function loadArchive(day: string): ArchiveSave {
   const s = read<ArchiveSave>(`archive:${day}`);
   return s && s.day === day && Array.isArray(s.answers) ? s : { day, answers: [] };

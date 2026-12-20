@@ -12,9 +12,10 @@ const WORD: Record<Band, string> = {
 
 /**
  * Big text that bursts out next to the ship after an answer: the verdict,
- * the meters and the combo. Pure CSS animation; it removes itself.
+ * the meters and the combo, and in endless the right answer (no time to read
+ * it on the card there). Pure CSS animation; it removes itself.
  */
-export function popup(parent: HTMLElement, band: Band, climb: number, combo: number, timedOut: boolean): void {
+export function popup(parent: HTMLElement, band: Band, climb: number, combo: number, timedOut: boolean, answer?: string): void {
   parent.querySelectorAll('.popup').forEach((old) => old.remove());
   const p = el('div', `popup band-${band}`);
   p.setAttribute('aria-hidden', 'true');
@@ -24,10 +25,14 @@ export function popup(parent: HTMLElement, band: Band, climb: number, combo: num
   );
   if (band === 'perfect' && !timedOut) p.append(el('span', 'popup-exact', 'EXACT HIT!'));
   if (combo > 1) p.append(el('span', 'popup-combo', `COMBO ×${combo}`));
+  if (answer) {
+    p.classList.add('popup-long');
+    p.append(el('span', 'popup-answer', answer));
+  }
   parent.appendChild(p);
   p.addEventListener('animationend', (e) => {
     if (e.target === p) p.remove();
   });
   // fallback if animations are off
-  setTimeout(() => p.remove(), band === 'perfect' ? 3800 : 2600);
+  setTimeout(() => p.remove(), band === 'perfect' || answer ? 3800 : 2600);
 }

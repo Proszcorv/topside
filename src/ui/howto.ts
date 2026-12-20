@@ -62,7 +62,7 @@ export class HowToPanel {
       'When the clock runs out, whatever is in the box counts; an empty box is "way off". Reloading mid-round counts as time up.');
     const ranks = el('p', 'howto-ranks', `Ranks: ${RANKS.map(([m, n]) => `${n} (${num.format(m)} m)`).join(' · ')}`);
     const endless = el('p', '',
-      `Endless mode: questions keep coming (${ENDLESS_TIME_LIMIT.name} and ${ENDLESS_TIME_LIMIT.guess} seconds, getting shorter) and the airship sinks faster after every answer. Stay up as long as you can.`);
+      `Endless mode: questions keep coming (${ENDLESS_TIME_LIMIT.name} and ${ENDLESS_TIME_LIMIT.guess} seconds) and the airship sinks faster after every answer. Stay up as long as you can.`);
     const data = el('p', 'card-note', 'Only champions and items of the current patch count. ');
     data.append(dataLink('Look up any answer in the data'));
 

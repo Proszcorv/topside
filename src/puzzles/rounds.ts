@@ -31,16 +31,12 @@ export interface Outcome {
 
 /** Time allowed per round kind, in seconds. */
 export const TIME_LIMIT: Record<Round['kind'], number> = { name: 15, guess: 10 };
-/** Endless is faster: less time to think, and running out sinks you like a miss. */
+/**
+ * Endless is faster: less time to think, and running out sinks you like a miss.
+ * The clock stays the same all run (the sinking speeds up instead), so the
+ * question can still be read late in a run.
+ */
 export const ENDLESS_TIME_LIMIT: Record<Round['kind'], number> = { name: 10, guess: 7 };
-/** The endless clock also shrinks with every answer, down to this floor. */
-export const ENDLESS_MIN_TIME: Record<Round['kind'], number> = { name: 5, guess: 4 };
-const ENDLESS_SHRINK = 0.1;
-
-/** Seconds for an endless round after `answers` answers. */
-export function endlessTimeLimit(kind: Round['kind'], answers: number): number {
-  return Math.max(ENDLESS_MIN_TIME[kind], Math.round(ENDLESS_TIME_LIMIT[kind] - ENDLESS_SHRINK * answers));
-}
 
 /**
  * Pick a target from the values that really occur, so a perfect answer

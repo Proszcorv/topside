@@ -240,6 +240,16 @@ body {
 .popup.band-perfect { color: #ffd76a; z-index: 4; }
 .popup.band-perfect .popup-word { font-size: calc(var(--px) * 17); letter-spacing: 3px; }
 .popup.band-perfect .popup-meters { color: #fff; font-size: calc(var(--px) * 9); }
+/* endless: the right answer, big enough to catch while the next question runs */
+.popup-answer {
+  margin-top: calc(var(--px) * 2);
+  font-size: calc(var(--px) * 7);
+  color: #fff;
+  max-width: calc(var(--px) * 190);
+  text-align: center;
+  line-height: 1.15;
+}
+.popup.popup-long { animation-duration: 3.4s; }
 .popup-exact { font-size: calc(var(--px) * 5.5); letter-spacing: 3px; color: #fff; }
 .popup.band-great { color: #8fd3ff; }
 .popup.band-great .popup-meters { color: #fff; }

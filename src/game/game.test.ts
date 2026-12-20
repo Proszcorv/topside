@@ -317,3 +317,27 @@ describe('daily variety', () => {
     expect(shared / 38).toBeLessThan(3);
   });
 });
+
+describe('endless question spread', () => {
+  it('asks the least asked categories and types first, across runs', () => {
+    const seen: Record<string, number> = {};
+    const cats = new Set(CLOSEST_TEMPLATES.map((t) => t.category));
+    const kinds = { name: 0, guess: 0 };
+    for (let run = 0; run < 6; run++) {
+      const g = new Game(mulberry32(run + 1), { total: Infinity, startAltitude: 100_000, seen });
+      for (let i = 0; i < 9; i++) {
+        kinds[g.current.kind]++;
+        g.answer(null);
+        g.next();
+      }
+    }
+    const counts = [...cats].map((c) => seen[`cat:${c}`] ?? 0);
+    expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(2);
+    for (const c of cats) {
+      const n = CLOSEST_TEMPLATES.filter((t) => t.category === c).map((t) => seen[t.id] ?? 0);
+      expect(Math.max(...n) - Math.min(...n)).toBeLessThanOrEqual(2);
+    }
+    // both directions still come up plenty
+    expect(Math.min(kinds.name, kinds.guess)).toBeGreaterThan(15);
+  });
+});

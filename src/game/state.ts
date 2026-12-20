@@ -42,7 +42,50 @@ export class RoundSource {
     private readonly avoid: Avoid = NO_AVOID,
     /** The question types it may ask (a daily: those of its day, see templatesFor). */
     private readonly templates: readonly ClosestTemplate[] = CLOSEST_TEMPLATES,
+    /**
+     * Endless: how often each category (`cat:<name>`) and question type was asked,
+     * over all runs. The least asked come first, and this counts every new round.
+     */
+    private readonly seen?: Record<string, number>,
   ) {}
+
+  /** The least asked of `list` (all of it without counts), by `key`. */
+  /**
+   * Endless: the least asked category, then its least asked question type.
+   * Name and guess rounds do not alternate here (guess-only categories would
+   * come half as often); a nameable type takes turns between the two instead.
+   */
+  private makeSpread(seen: Record<string, number>): Round {
+    for (let tries = 0; ; tries++) {
+      let pool = this.templates.filter((t) => !this.recent.includes(t.id));
+      if (!pool.length) pool = [...this.templates];
+      let cats = [...new Set(pool.map((t) => t.category))];
+      const unused = cats.filter((c) => !this.usedCategories.has(c));
+      if (unused.length) cats = unused;
+      const category = this.pick(this.leastSeen(cats, (c) => `cat:${c}`));
+      const t = this.pick(this.leastSeen(pool.filter((x) => x.category === category), (x) => x.id));
+      const naming = canName(t) && (seen[t.id] ?? 0) % 2 === 0;
+      if (!naming && valuesOf(t, true).every((v) => this.asked.has(v.id))) {
+        for (const v of valuesOf(t, true)) this.asked.delete(v.id);
+      }
+      const round = naming && canName(t) ? makeNameRound(t, this.rng) : makeGuessRound(t, this.rng, this.asked);
+      if (!hasPerfect(round) && tries < 20) continue;
+      if (round.kind === 'guess') this.asked.add(round.subject.id);
+      this.usedCategories.add(category);
+      seen[`cat:${category}`] = (seen[`cat:${category}`] ?? 0) + 1;
+      seen[t.id] = (seen[t.id] ?? 0) + 1;
+      this.recent.push(t.id);
+      if (this.recent.length > 2) this.recent.shift();
+      return round;
+    }
+  }
+
+  private leastSeen<T>(list: T[], key: (x: T) => string): T[] {
+    if (!this.seen || !list.length) return list;
+    const n = (x: T) => this.seen![key(x)] ?? 0;
+    const min = Math.min(...list.map(n));
+    return list.filter((x) => n(x) === min);
+  }
 
   get(i: number): Round {
     while (this.rounds.length <= i) this.rounds.push(this.make(this.rounds.length));
@@ -55,6 +98,7 @@ export class RoundSource {
 
   private make(i: number): Round {
     if (i % CATEGORY_BLOCK === 0) this.usedCategories.clear();
+    if (this.seen) return this.makeSpread(this.seen);
     const naming = i % 2 === 0;
     let eligible = (t: ClosestTemplate) => !this.recent.includes(t.id) && (!naming || canName(t));
     // A narrow template list (practice: one category) may have nothing left
@@ -114,6 +158,8 @@ export interface GameOptions {
   templates?: readonly ClosestTemplate[];
   /** Practice: never ends by itself, not even at the bottom (the player stops it). */
   open?: boolean;
+  /** Endless: the question counts over all runs (see RoundSource). */
+  seen?: Record<string, number>;
 }
 
 /**
@@ -151,7 +197,7 @@ export class Game {
   private readonly source: RoundSource;
 
   constructor(rng: () => number, opts: GameOptions) {
-    this.source = new RoundSource(rng, opts.avoid, opts.templates);
+    this.source = new RoundSource(rng, opts.avoid, opts.templates, opts.seen);
     this.total = opts.total;
     this.open = opts.open ?? false;
     this.altitude = opts.startAltitude ?? 0;
