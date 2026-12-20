@@ -59,6 +59,23 @@ async function call<T>(path: string, body: unknown, prefer?: string): Promise<T 
   }
 }
 
+/** A plain insert; the HTTP status, or 0 if the server could not be reached. */
+async function post(path: string, body: unknown, prefer: string): Promise<number> {
+  if (!online) return 0;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const headers: Record<string, string> = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: prefer };
+    if (SUPABASE_KEY.startsWith('eyJ')) headers.Authorization = `Bearer ${SUPABASE_KEY}`;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { method: 'POST', headers, body: JSON.stringify(body), signal: ctrl.signal });
+    return res.status;
+  } catch {
+    return 0;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** An RPC result with the server's message on failure (for errors worth showing). */
 export type RpcResult<T> = { ok: true; data: T } | { ok: false; error: string; missing?: boolean };
 
@@ -93,14 +110,29 @@ function sentDays(): string[] {
   }
 }
 
-/** Send a finished daily once; the server works out the altitude from the bands. */
+/**
+ * Send a finished daily once per player; the server works out the altitude from the bands.
+ * A day counts as sent only once the server has it, under this player id (signing in
+ * changes the id, so a day flown before that goes up again under the profile).
+ */
 export async function sendDaily(day: string, bands: readonly Band[]): Promise<void> {
-  if (!online || sentDays().includes(day)) return;
-  await call('daily_results', { day, player: playerId(), bands: bandDigits(bands) }, 'return=minimal');
+  if (!online || bands.length !== 7) return;
+  const mark = `${day}:${playerId()}`;
+  if (sentDays().includes(mark)) return;
+  const status = await post('daily_results', { day, player: playerId(), bands: bandDigits(bands) }, 'return=minimal');
+  if (status !== 201 && status !== 409) return; // try again next time
   try {
-    localStorage.setItem(SENT_KEY, JSON.stringify([...sentDays(), day].slice(-60)));
+    localStorage.setItem(SENT_KEY, JSON.stringify([...sentDays(), mark].slice(-60)));
   } catch {
     // ignore
+  }
+}
+
+/** Make sure today's and yesterday's finished dailies are on the server (the only days it takes). */
+export async function sendRecent(history: Record<string, { bands: readonly Band[] }>, today: string, yesterday: string): Promise<void> {
+  for (const day of [yesterday, today]) {
+    const rec = history[day];
+    if (rec) await sendDaily(day, rec.bands);
   }
 }
 

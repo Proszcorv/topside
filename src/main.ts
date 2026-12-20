@@ -20,7 +20,7 @@ import { HowToPanel } from './ui/howto';
 import { logStats, type LogStats } from './game/logStats';
 import { isDesign, lookFor, type Progress } from './game/cosmetics';
 import { sound } from './audio/sound';
-import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless } from './online/api';
+import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless, sendRecent } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
 import type { Band } from './game/types';
 import { endlessTimeLimit, TIME_LIMIT, type Answer } from './puzzles/rounds';
@@ -676,8 +676,13 @@ function synced(changed: boolean): void {
   if (menu.visible) openMenu();
 }
 
+/** A daily whose sending failed, or that was flown before signing in, goes up now. */
+const sendMissed = () => {
+  if (online && !devDay) void sendRecent(loadHistory(), today, addDays(today, -1));
+};
+
 void accountsReady().then(async (ok) => {
-  if (!ok) return;
+  if (!ok) return sendMissed();
   accountsOn = true;
   // every progress save goes to the profile a moment later
   watchWrites((key) => {
@@ -686,6 +691,7 @@ void accountsReady().then(async (ok) => {
   await refreshAccount();
   if (menu.visible) openMenu();
   synced(await syncSaves());
+  sendMissed();
 });
 
 // coming back to the tab (perhaps after flying on the other device): catch up
