@@ -1,28 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { COSMETICS, DESIGNS, lookFor } from './cosmetics';
+import { DESIGNS, lookFor } from './cosmetics';
 
-describe('cosmetics', () => {
+describe('ship designs', () => {
   const none = { bestStreak: 0, bestAltitude: 0, bullseyes: 0 };
-  const all = { bestStreak: 7, bestAltitude: 2300, bullseyes: 10 };
+  const all = { bestStreak: 30, bestAltitude: 5000, bullseyes: 50 };
 
-  it('unlock at a 3 and 7 day streak, the top rank and 10 bullseyes', () => {
-    expect(COSMETICS.filter((c) => c.unlocked(none))).toEqual([]);
-    expect(COSMETICS.every((c) => c.unlocked(all))).toBe(true);
-    expect(COSMETICS.filter((c) => c.unlocked({ ...none, bestStreak: 3 })).map((c) => c.id)).toEqual(['flag']);
-    expect(COSMETICS.filter((c) => c.unlocked({ ...none, bestAltitude: 2299 }))).toEqual([]);
+  it('each achievement unlocks one design', () => {
+    const open = (p: typeof none) => DESIGNS.filter((d) => d.unlocked(p)).map((d) => d.id);
+    expect(open(none)).toEqual([]);
+    expect(open(all)).toEqual(['chemtech', 'hextech', 'shimmer']);
+    expect(open({ ...none, bestStreak: 3 })).toEqual(['chemtech']);
+    expect(open({ ...none, bestStreak: 7 })).toEqual(['chemtech', 'hextech']);
+    expect(open({ ...none, bullseyes: 10 })).toEqual(['shimmer']);
+    // reaching the stars alone unlocks nothing now
+    expect(open({ ...none, bestAltitude: 5000 })).toEqual([]);
   });
 
-  it('wears only what is both chosen and unlocked', () => {
-    const chosen = { flag: true, balloon: true, smoke: false, design: 'chemtech' };
-    expect(lookFor(chosen, none)).toEqual({ flag: false, balloon: false, design: null, smoke: false });
-    expect(lookFor(chosen, all)).toEqual({ flag: true, balloon: true, design: 'chemtech', smoke: false });
-  });
-
-  it('takes only a known design, and drops the old gold trim', () => {
-    const all = { bestStreak: 7, bestAltitude: 2300, bullseyes: 10 };
+  it('wears only a known design that is unlocked', () => {
+    expect(lookFor({ design: 'hextech' }, { ...none, bestStreak: 3 }).design).toBeNull();
+    expect(lookFor({ design: 'hextech' }, all).design).toBe('hextech');
     expect(lookFor({ design: 'golden' }, all).design).toBeNull();
-    expect(lookFor({ design: true }, all).design).toBeNull();
-    expect(lookFor({ trim: true } as never, all)).toEqual({ flag: false, balloon: false, design: null, smoke: false });
-    expect(DESIGNS.map((d) => d.id)).toEqual(['hextech', 'chemtech', 'shimmer']);
+    expect(lookFor({ design: true, flag: true, smoke: true }, all)).toEqual({ design: null });
   });
 });

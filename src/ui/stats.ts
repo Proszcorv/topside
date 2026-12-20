@@ -6,7 +6,7 @@ import type { History, Stats } from '../game/storage';
 import type { Band } from '../game/types';
 import { clock } from './end';
 import { el } from './dom';
-import { COSMETICS, DESIGNS, isDesign, type Chosen, type CosmeticId, type Progress } from '../game/cosmetics';
+import { DESIGNS, type Chosen, type Progress } from '../game/cosmetics';
 
 const num = new Intl.NumberFormat('en-US');
 const WEEKS = 6;
@@ -38,7 +38,7 @@ export class StatsPanel {
 
   show(o: {
     today: string; stats: Stats; history: History; streak: number; log: LogStats;
-    ship: { progress: Progress; chosen: Chosen; onToggle: (id: CosmeticId, value: boolean | string) => void };
+    ship: { progress: Progress; chosen: Chosen; onToggle: (id: 'design', value: string) => void };
     onBack: () => void;
   }): void {
     const days = Object.keys(o.history).sort();
@@ -150,29 +150,26 @@ export class StatsPanel {
       }
     } else cats.append(el('p', 'log-info', 'Fly a daily to see your categories.'));
 
-    // ship decorations: earned by dailies, switched on and off here
+    // ship designs: each earned by a daily achievement, one worn at a time
     const ship = el('div', 'log-ship');
-    for (const c of COSMETICS) {
-      const open = c.unlocked(o.ship.progress);
-      const label = el('label', `log-cosmetic${open ? '' : ' locked'}`);
-      if (c.id === 'design') {
-        // one of several designs, or the plain wooden ship
-        const pick = el('select', 'log-design');
-        pick.disabled = !open;
-        pick.append(new Option('Wooden', ''), ...DESIGNS.map((d) => new Option(d.name, d.id)));
-        const now = o.ship.chosen.design;
-        pick.value = open && isDesign(now) ? now : '';
-        pick.addEventListener('change', () => o.ship.onToggle(c.id, pick.value));
-        label.append(pick, el('b', '', c.name), el('span', '', open ? 'unlocked: pick one' : c.need));
-        ship.append(label);
-        continue;
-      }
-      const box = el('input');
-      box.type = 'checkbox';
-      box.disabled = !open;
-      box.checked = open && Boolean(o.ship.chosen[c.id]);
-      box.addEventListener('change', () => o.ship.onToggle(c.id, box.checked));
-      label.append(box, el('b', '', c.name), el('span', '', open ? 'unlocked' : c.need));
+    const now = o.ship.chosen.design;
+    const wearing = DESIGNS.find((d) => d.id === now && d.unlocked(o.ship.progress))?.id ?? '';
+    const rows: { id: string; name: string; open: boolean; note: string }[] = [
+      { id: '', name: 'Wooden', open: true, note: 'the plain ship' },
+      ...DESIGNS.map((d) => {
+        const open = d.unlocked(o.ship.progress);
+        return { id: d.id, name: d.name, open, note: open ? 'unlocked' : d.need };
+      }),
+    ];
+    for (const r of rows) {
+      const label = el('label', `log-cosmetic${r.open ? '' : ' locked'}`);
+      const radio = el('input');
+      radio.type = 'radio';
+      radio.name = 'log-design';
+      radio.disabled = !r.open;
+      radio.checked = r.id === wearing;
+      radio.addEventListener('change', () => radio.checked && o.ship.onToggle('design', r.id));
+      label.append(radio, el('b', '', r.name), el('span', '', r.note));
       ship.append(label);
     }
 

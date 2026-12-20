@@ -559,7 +559,7 @@ function applyLook(p: Progress = progress(loadStats(), dailyLog())): void {
   const devBalloon = import.meta.env.DEV ? params.get('balloon') : null;
   // dev: ?design=chemtech tries a design without unlocking it
   const devDesign = import.meta.env.DEV ? params.get('design') : null;
-  scene.setLook({ flag: look.flag, balloon: devBalloon ?? (look.balloon ? 'copper' : null), design: isDesign(devDesign) ? devDesign : look.design, smoke: look.smoke });
+  scene.setLook({ flag: false, balloon: devBalloon, design: isDesign(devDesign) ? devDesign : look.design, smoke: false });
 }
 applyLook();
 
