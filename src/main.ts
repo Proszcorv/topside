@@ -28,16 +28,18 @@ import type { Band } from './game/types';
 import { ENDLESS_TIME_LIMIT, TIME_LIMIT, type Answer, type Outcome, type Round } from './puzzles/rounds';
 import { mulberry32 } from './render/random';
 import { Scene } from './render/scene';
-import { RoundCard } from './ui/card';
+import { RoundCard, onStageDock } from './ui/card';
 import { EndScreen } from './ui/end';
 import { Menu } from './ui/menu';
 import { popup } from './ui/popup';
-import { H, MAX_W, MIN_W, SHIP_X, W, ZONE } from './render/world';
+import { H, MAX_W, MIN_W, SHIP_X, SHIP_Y, W, ZONE } from './render/world';
 
 const wrap = document.getElementById('wrap') as HTMLDivElement;
 const canvas = document.getElementById('scene') as HTMLCanvasElement;
 /** Phones: the stage grows for a moment after each answer (see FlightView). */
-const flight = new FlightView(wrap, canvas, () => SHIP_X * (parseFloat(wrap.style.getPropertyValue('--px')) || 1));
+const fx = document.getElementById('fx') as HTMLElement;
+const flight = new FlightView(wrap, [canvas, fx], () => SHIP_X * (parseFloat(wrap.style.getPropertyValue('--px')) || 1), SHIP_Y / H);
+onStageDock((free) => flight.dock(free));
 const hudAlt = document.getElementById('hud-alt') as HTMLElement;
 const ui = document.getElementById('ui') as HTMLDivElement;
 
@@ -208,7 +210,6 @@ const today = devDay ?? todayKey();
 function playRounds(game: Game, hooks: { onShow?: () => void; onAnswered?: (a: Answer) => void; onDone: () => void }): void {
   const play = () => {
     const round = game.current;
-    flight.reset();
     const label = game.endless ? `Round ${game.index + 1}` : `${game.index + 1}/${game.total}`;
     hudRound.textContent = label;
     showSquares(game.bands, game.total);
@@ -233,6 +234,8 @@ function playRounds(game: Game, hooks: { onShow?: () => void; onAnswered?: (a: A
       });
       flight.show(card.root);
     });
+    // the same closeness as the result before it (the first question: the plain stage)
+    flight.keep();
   };
   play();
 }
@@ -419,7 +422,6 @@ function startPractice(category: Category): void {
   };
   const play = () => {
     const round = game.current;
-    flight.reset();
     const label = `Practice ${game.index + 1}`;
     hudRound.textContent = String(game.index + 1);
     card.ask(round, label, TIME_LIMIT[round.kind], (a) => {
@@ -435,6 +437,7 @@ function startPractice(category: Category): void {
       }, { label: 'Finish', onClick: stop });
       flight.show(card.root);
     });
+    flight.keep();
   };
   play();
 }
@@ -559,7 +562,8 @@ function startEndless(): void {
         raf = requestAnimationFrame(tick);
       }
       if (game.done) return lose(performance.now());
-      card.setRecap(round, out);
+      // the first answers point the player to the ship, where the right answer shows
+      card.setRecap(round, out, game.index < 2 ? '↑ The right answer shows by the ship' : undefined);
       game.next();
       ask();
     });

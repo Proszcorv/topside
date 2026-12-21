@@ -34,39 +34,40 @@ const BAND_TEXT: Record<Band, string> = {
  * Portrait phones: while typing, the card sits right on top of the keyboard
  * and the stage sits at the top of what is visible (both from visualViewport:
  * a phone may pan the view toward a newly focused box, so neither follows the
- * page). The stage slides so the airship stays in the middle of the room left
- * above the card. Nothing scrolls, so the question never leaves the screen.
+ * page). The stage fills the room left above the card, the airship in its
+ * middle. Nothing scrolls, so the question never leaves the screen.
  * One dock for the page: moving from one question's box to the next (endless,
  * or an answer sent with Enter) keeps it in place instead of a blink.
  */
+let stageDock: (free: number | null) => number = (free) => free ?? 0;
+/** How the stage fills the room above the keyboard card (the flight view sizes and zooms it). */
+export function onStageDock(fn: (free: number | null) => number): void {
+  stageDock = fn;
+}
+
 const dock = (() => {
   const vv = window.visualViewport;
   let card: HTMLElement | null = null;
   let leaving = 0;
-  const parts = () => ({ wrap: document.getElementById('wrap'), canvas: document.getElementById('scene') });
   const place = () => {
     if (!card) return;
     if (window.scrollY) window.scrollTo(0, 0);
     const top = vv ? vv.offsetTop : 0;
     const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
-    card.style.top = `${Math.round(bottom - card.offsetHeight)}px`;
-    const { wrap, canvas } = parts();
-    if (wrap && canvas) {
-      wrap.style.top = `${Math.round(top)}px`;
-      // the stage height left above the card; keep the ship (mid-stage) in its middle
-      const free = bottom - top - card.offsetHeight;
-      const h = wrap.offsetHeight;
-      const shift = Math.min(0, Math.max(free - h, free / 2 - h / 2));
-      canvas.style.translate = shift ? `0 ${Math.round(shift)}px` : '';
-    }
+    const wrap = document.getElementById('wrap');
+    if (wrap) wrap.style.top = `${Math.round(top)}px`;
+    // the stage takes the room above the card (the airship in its middle), and the
+    // card sits right below it: on the keyboard, or under the stage when there is none
+    const stage = stageDock(bottom - top - card.offsetHeight);
+    card.style.top = `${Math.round(top + stage)}px`;
   };
   const stop = () => {
     if (!card) return;
     document.body.classList.remove('typing');
     card.style.top = '';
-    const { wrap, canvas } = parts();
+    const wrap = document.getElementById('wrap');
     if (wrap) wrap.style.top = '';
-    if (canvas) canvas.style.translate = '';
+    stageDock(null);
     vv?.removeEventListener('resize', place);
     vv?.removeEventListener('scroll', place);
     card = null;
@@ -92,6 +93,11 @@ const dock = (() => {
       }, 120);
     },
     place: () => requestAnimationFrame(place),
+    /** Typing is over right away (an answer was sent): no wait for the next box. */
+    end: () => {
+      clearTimeout(leaving);
+      stop();
+    },
   };
 })();
 
@@ -176,6 +182,8 @@ export class RoundCard {
   private gauge: Gauge | null = null;
   /** Endless: one line about the previous answer, kept above the next question. */
   private recap: HTMLElement | null = null;
+  /** Endless, first rounds: a quiet pointer to the right answer by the ship. */
+  private hint: HTMLElement | null = null;
 
   constructor(parent: HTMLElement) {
     this.root.hidden = true;
@@ -186,10 +194,12 @@ export class RoundCard {
     this.gauge?.stop();
     this.root.hidden = true;
     this.recap = null;
+    this.hint = null;
   }
 
   /** Endless: remember how the last answer did, to show above the next question. */
-  setRecap(round: Round, out: Scored): void {
+  setRecap(round: Round, out: Scored, hint?: string): void {
+    this.hint = hint ? el('p', 'card-hint', hint) : null;
     const t = round.template;
     const right = round.kind === 'guess'
       ? `: ${t.format(out.best.value)}`
@@ -295,6 +305,7 @@ export class RoundCard {
     go.setAttribute('aria-label', 'Submit answer');
     box.append(go);
 
+    if (this.hint) r.prepend(this.hint);
     if (this.recap) r.prepend(this.recap);
     r.append(el('p', 'card-note',
       t.note ?? (t.pool === 'item'
@@ -398,7 +409,7 @@ export class RoundCard {
   result(round: Round, out: Scored, nextLabel: string, onNext: () => void, stop?: { label: string; onClick: () => void }): void {
     const t = round.template;
     // phones: back up to the stage to watch the airship climb or fall
-    document.body.classList.remove('typing');
+    dock.end();
     if (document.body.dataset.layout === 'stack') window.scrollTo({ top: 0, behavior: smooth() });
     this.root.querySelector('.suggest')?.replaceChildren();
     const res = el('div', `card-result band-${out.band}`);
