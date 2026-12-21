@@ -1,0 +1,96 @@
+# Once a week: fetch the live patch's data, and if anything changed beyond the
+# fetch date, open (or update) a pull request with it. Nothing is merged here.
+# One-time setup in the repo: Settings → Actions → General → Workflow
+# permissions → tick "Allow GitHub Actions to create and approve pull requests".
+name: Data refresh
+
+on:
+  schedule:
+    - cron: '17 4 * * 4' # Thursday 04:17 UTC, a day or two after a Wednesday patch
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+
+      - name: Fetch the data
+        run: |
+          npm run fetch-data
+          npm run fetch-monsters
+          npm run fetch-icons
+
+      - name: Anything new?
+        id: diff
+        run: |
+          # the fetch date changes on every run; any other changed line counts
+          changed=$(git diff -U0 -- src/data | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -vc '"fetchedAt"' || true)
+          binary=$(git diff --numstat -- src/data | awk '$1 == "-"' | wc -l)
+          patch=$(node -p "require('./src/data/meta.json').patch")
+          echo "patch=$patch" >> "$GITHUB_OUTPUT"
+          if [ "$changed" -gt 0 ] || [ "$binary" -gt 0 ]; then echo "new=true" >> "$GITHUB_OUTPUT"; else echo "new=false" >> "$GITHUB_OUTPUT"; fi
+          git diff --stat -- src/data
+
+      - name: Test and build
+        id: check
+        if: steps.diff.outputs.new == 'true'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          { npm test && npm run build; } 2>&1 | tail -40 > /tmp/check.txt
+
+      - name: Open or update the pull request
+        if: steps.diff.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PATCH: ${{ steps.diff.outputs.patch }}
+          CHECK: ${{ steps.check.outcome }}
+        run: |
+          branch="data/patch-$PATCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add src/data
+          git commit -m "Data: patch $PATCH snapshot"
+          git push --force origin "$branch"
+          if [ "$CHECK" = "success" ]; then
+            result="Tests and build passed."
+          else
+            result="**Tests or build failed.** A failing past-day snapshot test means the new data would change days already played: those questions need a date gate before merging."
+          fi
+          {
+            echo "Weekly data refresh for patch $PATCH (Data Dragon, CommunityDragon, wiki)."
+            echo
+            echo "$result"
+            echo
+            echo '```'
+            git show --stat --format= HEAD
+            echo '```'
+            echo
+            echo '<details><summary>Test and build output</summary>'
+            echo
+            echo '```'
+            cat /tmp/check.txt
+            echo '```'
+            echo '</details>'
+          } > /tmp/body.md
+          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --body-file /tmp/body.md
+          else
+            gh pr create --base main --head "$branch" --title "Data: patch $PATCH" --body-file /tmp/body.md
+          fi
