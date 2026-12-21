@@ -32,6 +32,7 @@ jobs:
         run: |
           npm run fetch-data
           npm run fetch-monsters
+          npm run fetch-summoners
           npm run fetch-icons
 
       - name: Anything new?

@@ -148,6 +148,62 @@ export interface RiftFact {
   icon?: string;
 }
 
+/** Values of a summoner spell that Data Dragon and the wiki both state. */
+export type SpellStat = 'cooldown' | 'range' | 'level';
+
+/**
+ * A summoner spell of Summoner's Rift or ARAM (scripts/fetch-summoners.ts):
+ * the wiki's spell data, checked against Data Dragon.
+ */
+export interface SummonerSpell {
+  /** Data Dragon id, e.g. "SummonerDot". */
+  id: string;
+  name: string;
+  modes: ('SR' | 'ARAM')[];
+  /** Seconds. */
+  cooldown: number;
+  /** Summoner level that unlocks it. */
+  level: number;
+  /** Cast range in units; null when it is "Self" or "Global" (see rangeText). */
+  range: number | null;
+  rangeText: string;
+  /** Smite: charges and the seconds one takes to come back. */
+  charges?: number;
+  recharge?: number;
+  /** Data Dragon's one-line tooltip. */
+  description: string;
+  /** The wiki's full effect text, wiki markup removed. */
+  effect: string;
+  /** What it turns into during the game (Unleashed Teleport, Unleashed and Primal Smite), with the wiki's effect text. */
+  upgrades?: { name: string; effect: string }[];
+  /** Values the two sources disagree on, with both numbers. */
+  excluded?: Partial<Record<SpellStat, string>>;
+  icon: string;
+  wiki: string;
+}
+
+/** One more number of a summoner spell (or of its upgrade), from the wiki's spell data. */
+export interface SpellFact {
+  id: string;
+  /** The spell this number belongs to (its row on the data page). */
+  spell: string;
+  /** The subject, when it is an upgrade, e.g. "Unleashed Smite"; otherwise the spell. */
+  name: string;
+  /** What the number is, e.g. "Shield at level 1". */
+  label: string;
+  kind: 'seconds' | 'percent' | 'amount' | 'units';
+  value: number;
+  wiki: string;
+}
+
+export interface SummonerData {
+  patch: string;
+  fetchedAt: string;
+  sources: Record<string, { url: string; fields: string[]; license?: string; note?: string }>;
+  spells: SummonerSpell[];
+  facts: SpellFact[];
+}
+
 export interface MonsterData {
   patch: string;
   fetchedAt: string;

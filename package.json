@@ -13,6 +13,7 @@
     "build-lore": "node scripts/build-lore.ts",
     "fetch-monsters": "node scripts/fetch-monsters.ts",
     "fetch-icons": "node scripts/fetch-icons.ts",
+    "fetch-summoners": "node scripts/fetch-summoners.ts",
     "db": "vite --open /db.html"
   },
   "devDependencies": {

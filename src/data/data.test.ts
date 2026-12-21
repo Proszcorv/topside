@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLOSEST_TEMPLATES, valuesOf } from '../puzzles/templates';
-import { buffs, champions, items, lore, meta, monsters, rift, skins } from './index';
+import { buffs, champions, items, lore, meta, monsters, rift, skins, spellFacts, summoners } from './index';
 
 describe('snapshot consistency', () => {
   it('has no removed skins without a skin number', () => {
@@ -128,5 +128,15 @@ describe('monsters and buffs', () => {
     for (const f of rift) expect(f.ask.endsWith('?'), f.id).toBe(true);
     expect(rift.find((f) => f.id === 'plate-gold')?.value).toBe(120);
     expect(rift.filter((f) => f.gameFile).map((f) => f.id).sort()).toEqual(['death-timer-1', 'passive-gold']);
+  });
+});
+
+describe('summoner spell snapshot', () => {
+  it('has the Summoner\'s Rift spells, and every number belongs to one', () => {
+    expect(summoners.filter((s) => s.modes.includes('SR')).map((s) => s.name).sort()).toEqual(
+      ['Barrier', 'Cleanse', 'Exhaust', 'Flash', 'Ghost', 'Heal', 'Ignite', 'Smite', 'Teleport']);
+    const names = new Set(summoners.map((s) => s.name));
+    for (const f of spellFacts) expect(names.has(f.spell), f.id).toBe(true);
+    expect(new Set(spellFacts.map((f) => f.id)).size).toBe(spellFacts.length);
   });
 });

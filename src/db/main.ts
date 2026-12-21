@@ -4,7 +4,7 @@
  * Dragon CDN, which is fine here because this page is not part of the game.
  */
 import './db.css';
-import { buffs, champions, items, lore, meta, monsterMeta, monsters, rift, type Buff, type RiftFact, type Champion, type Item, type Monster, type MonsterStat } from '../data';
+import { buffs, champions, items, lore, meta, monsterMeta, monsters, rift, spellFacts, summonerMeta, summoners, type Buff, type RiftFact, type Champion, type Item, type Monster, type MonsterStat, type SpellFact, type SpellStat, type SummonerSpell } from '../data';
 import { normalize } from '../game/search';
 import { LEGAL } from '../game/name';
 import { CATEGORY_BLOCK } from '../game/state';
@@ -181,10 +181,31 @@ const RIFT_COLS: Column<RiftFact>[] = [
   { key: 'ask', label: 'Question', value: (f) => f.ask },
 ];
 
+/** A summoner spell value; values the sources disagree on get a mark and both numbers on hover. */
+const sval = (stat: SpellStat, text: (s: SummonerSpell) => string) => (s: SummonerSpell): Node | string => {
+  const why = s.excluded?.[stat];
+  if (!why) return text(s);
+  const span = el('span', 'unsure', `${text(s)}*`);
+  span.title = why;
+  return span;
+};
+const factValue = (f: SpellFact) => (f.kind === 'percent' ? `${dec.format(f.value)}%` : f.kind === 'seconds' ? `${dec.format(f.value)} s` : dec.format(f.value));
+const factsOf = (s: SummonerSpell) => spellFacts.filter((f) => f.spell === s.name);
+const modeText = (s: SummonerSpell) => s.modes.map((m) => (m === 'SR' ? "Summoner's Rift" : m)).join(', ');
+
+const SUMMONER_COLS: Column<SummonerSpell>[] = [
+  { key: 'name', label: 'Name', value: (s) => s.name, render: (s) => nameCell(s.icon, s.name) },
+  { key: 'modes', label: 'Modes', value: (s) => s.modes.join(', ') },
+  { key: 'cooldown', label: 'Cooldown', value: (s) => s.cooldown, render: sval('cooldown', (s) => `${num.format(s.cooldown)} s`), num: true },
+  { key: 'range', label: 'Range', value: (s) => s.range ?? -1, render: sval('range', (s) => (s.range === null ? s.rangeText : num.format(s.range))), num: true },
+  { key: 'level', label: 'Unlock level', value: (s) => s.level, render: sval('level', (s) => String(s.level)), num: true },
+  { key: 'numbers', label: 'Numbers', value: (s) => factsOf(s).length, num: true },
+];
+
 // ------------------------------------------------------------------ state
 
-type Tab = 'champions' | 'items' | 'monsters' | 'buffs' | 'rift' | 'questions';
-type Row = Champion | Item | Monster | Buff | RiftFact;
+type Tab = 'champions' | 'items' | 'monsters' | 'buffs' | 'rift' | 'summoners' | 'questions';
+type Row = Champion | Item | Monster | Buff | RiftFact | SummonerSpell;
 const state = {
   tab: 'champions' as Tab,
   q: '',
@@ -195,8 +216,9 @@ const state = {
   group: '',
   source: '',
   topic: '',
+  spellMode: '',
   hideConsumables: true,
-  sort: { champions: { key: 'name', dir: 1 }, items: { key: 'gold', dir: -1 }, monsters: { key: 'spawn', dir: 1 }, buffs: { key: 'source', dir: 1 }, rift: { key: 'topic', dir: 1 }, questions: { key: '', dir: 1 } } as Record<Tab, { key: string; dir: number }>,
+  sort: { champions: { key: 'name', dir: 1 }, items: { key: 'gold', dir: -1 }, monsters: { key: 'spawn', dir: 1 }, buffs: { key: 'source', dir: 1 }, rift: { key: 'topic', dir: 1 }, summoners: { key: 'name', dir: 1 }, questions: { key: '', dir: 1 } } as Record<Tab, { key: string; dir: number }>,
   selected: null as string | null,
 };
 
@@ -205,9 +227,9 @@ const table = $<HTMLTableElement>('table');
 const tools = $<HTMLElement>('tools');
 const detail = $<HTMLElement>('detail');
 
-$('meta').textContent = `Patch ${meta.patch} · updated ${meta.fetchedAt} · ${champions.length} champions, ${items.length} items, ${monsters.length} monsters and minions, ${buffs.length} buff numbers, ${rift.length} Summoner's Rift numbers`;
+$('meta').textContent = `Patch ${meta.patch} · updated ${meta.fetchedAt} · ${champions.length} champions, ${items.length} items, ${monsters.length} monsters and minions, ${buffs.length} buff numbers, ${rift.length} Summoner's Rift numbers, ${summoners.length} summoner spells`;
 $('sources').innerHTML = `Sources: <a href="https://developer.riotgames.com/docs/lol#data-dragon" target="_blank" rel="noreferrer">Riot Data Dragon</a> (stats, prices, skins),
-  <a href="https://wiki.leagueoflegends.com/" target="_blank" rel="noreferrer">League of Legends Wiki</a> (release dates, BE/RP, skin data, monster spawn times, buffs, turrets and Rift rules; CC BY-SA 3.0),
+  <a href="https://wiki.leagueoflegends.com/" target="_blank" rel="noreferrer">League of Legends Wiki</a> (release dates, BE/RP, skin data, monster spawn times, buffs, turrets and Rift rules, summoner spell numbers; CC BY-SA 3.0),
   <a href="https://www.communitydragon.org/" target="_blank" rel="noreferrer">CommunityDragon</a> (monster and minion stats from the game files, checked against the wiki),
   <a href="https://universe.leagueoflegends.com/" target="_blank" rel="noreferrer">Riot Universe</a> (regions), community charts and the official Arcane account (height, age). ${LEGAL}`;
 
@@ -231,7 +253,7 @@ function renderTools(): void {
   }
   const search = el('input', 'search');
   search.type = 'search';
-  search.placeholder = state.tab === 'champions' ? 'Search by name or title…' : state.tab === 'buffs' ? 'Search buffs and questions…' : state.tab === 'rift' ? 'Search questions…' : 'Search by name…';
+  search.placeholder = state.tab === 'champions' ? 'Search by name or title…' : state.tab === 'buffs' ? 'Search buffs and questions…' : state.tab === 'rift' ? 'Search questions…' : state.tab === 'summoners' ? 'Search names and effects…' : 'Search by name…';
   search.value = state.q;
   search.addEventListener('input', () => {
     state.q = search.value;
@@ -247,6 +269,8 @@ function renderTools(): void {
     parts.push(select('Type', uniq(monsters.map((m) => m.group)), state.group, (v) => { state.group = v; renderTable(); }));
   } else if (state.tab === 'rift') {
     parts.push(select('Topic', uniq(rift.map((f) => f.topic)), state.topic, (v) => { state.topic = v; renderTable(); }));
+  } else if (state.tab === 'summoners') {
+    parts.push(select('Mode', ['SR', 'ARAM'], state.spellMode, (v) => { state.spellMode = v; renderTable(); }));
   } else if (state.tab === 'buffs') {
     parts.push(select('From', uniq(buffs.map((b) => b.source)), state.source, (v) => { state.source = v; renderTable(); }));
   } else {
@@ -271,6 +295,11 @@ function rows(): Row[] {
   if (state.tab === 'rift') {
     return rift.filter((f) =>
       (!q || normalize(f.name).includes(q) || normalize(f.ask).includes(q)) && (!state.topic || f.topic === state.topic));
+  }
+  if (state.tab === 'summoners') {
+    return summoners.filter((s) =>
+      (!q || normalize(s.name).includes(q) || normalize(s.effect).includes(q)) &&
+      (!state.spellMode || s.modes.includes(state.spellMode as 'SR' | 'ARAM')));
   }
   if (state.tab === 'buffs') {
     return buffs.filter((b) =>
@@ -323,7 +352,7 @@ const note = el('p', 'hint table-note');
 
 function renderTable(): void {
   if (state.tab === 'questions') { note.remove(); return renderQuestions(); }
-  const COLS: Record<Exclude<Tab, 'questions'>, Column<never>[]> = { champions: CHAMP_COLS, items: ITEM_COLS, monsters: MONSTER_COLS, buffs: BUFF_COLS, rift: RIFT_COLS };
+  const COLS: Record<Exclude<Tab, 'questions'>, Column<never>[]> = { champions: CHAMP_COLS, items: ITEM_COLS, monsters: MONSTER_COLS, buffs: BUFF_COLS, rift: RIFT_COLS, summoners: SUMMONER_COLS };
   const cols = COLS[state.tab] as unknown as Column<Row>[];
   const sort = state.sort[state.tab];
   const col = cols.find((c) => c.key === sort.key) ?? cols[0];
@@ -377,6 +406,9 @@ function renderTable(): void {
   } else if (state.tab === 'rift') {
     table.after(note);
     note.textContent = `Summoner's Rift numbers from the League of Legends Wiki (fetched ${monsterMeta.fetchedAt}); the data script stops if one changes. Passive gold and death timers are also checked against the game files.`;
+  } else if (state.tab === 'summoners') {
+    table.after(note);
+    note.textContent = `Summoner spells of Summoner's Rift and ARAM (patch ${summonerMeta.patch}, fetched ${summonerMeta.fetchedAt}): the League of Legends Wiki's spell data, with cooldown, range and unlock level checked against Data Dragon. * the two sources disagree (hover for both numbers). Click a spell for its full effect and every number in it.`;
   } else note.remove();
 }
 
@@ -413,7 +445,30 @@ function showDetail(r: Row): void {
     renderTable();
   });
 
-  if ('group' in r) {
+  if ('cooldown' in r) {
+    const s = r;
+    const parts: Node[] = [close, detailHead(s.icon, s.name, `${modeText(s)} · ${num.format(s.cooldown)} s cooldown`), dl([
+      ['Cooldown', sval('cooldown', (x) => `${num.format(x.cooldown)} seconds`)(s)],
+      ...(s.charges ? [['Charges', `${s.charges} (one comes back every ${num.format(s.recharge ?? 0)} seconds)`] as [string, string]] : []),
+      ['Range', sval('range', (x) => (x.range === null ? x.rangeText : `${num.format(x.range)} units`))(s)],
+      ['Unlock level', sval('level', (x) => `summoner level ${x.level}`)(s)],
+      ['Modes', modeText(s)],
+      ['Tooltip', s.description],
+      ['Source', wikiLink(s.wiki)],
+    ]), el('h3', '', 'Effect'), el('p', 'note', s.effect)];
+    for (const u of s.upgrades ?? []) parts.push(el('h3', '', u.name), el('p', 'note', u.effect));
+    const why = Object.entries(s.excluded ?? {});
+    if (why.length) {
+      const ul = el('ul', 'stats');
+      ul.append(...why.map(([k, v]) => el('li', '', `${k}: ${v}`)));
+      parts.push(el('h3', '', 'Sources disagree'), ul);
+    }
+    const facts = factsOf(s);
+    for (const name of [...new Set(facts.map((f) => f.name))]) {
+      parts.push(el('h3', '', name === s.name ? 'Numbers' : `Numbers: ${name}`), dl(facts.filter((f) => f.name === name).map((f) => [f.label, factValue(f)])));
+    }
+    detail.replaceChildren(...parts);
+  } else if ('group' in r) {
     const m = r;
     const growth = m.perLevel ? Object.entries(m.perLevel).map(([k, v]) => `+${dec.format(v)} ${({ hp: 'HP', ad: 'AD', armor: 'armor', magicResist: 'MR' } as Record<string, string>)[k]}`).join(', ') : '';
     const head = detailHead(m.icon, m.name, `${m.group} · first spawn ${clock(m.spawn)}`);

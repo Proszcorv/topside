@@ -1,0 +1,581 @@
+{
+ "patch": "16.24.1",
+ "fetchedAt": "2026-12-21",
+ "sources": {
+  "leagueWiki": {
+   "url": "https://wiki.leagueoflegends.com/en-us/Module:SpellData/data",
+   "fields": [
+    "cooldown, unlock level, range, charges",
+    "effect text and every number in it"
+   ],
+   "license": "CC BY-SA 3.0"
+  },
+  "dataDragon": {
+   "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/summoner.json",
+   "fields": [
+    "cooldown, range and unlock level (checked against the wiki)",
+    "modes, tooltip, icon"
+   ]
+  }
+ },
+ "spells": [
+  {
+   "id": "SummonerBarrier",
+   "name": "Barrier",
+   "modes": [
+    "SR",
+    "ARAM"
+   ],
+   "cooldown": 180,
+   "level": 4,
+   "range": null,
+   "rangeText": "Self",
+   "description": "Gain a brief Shield.",
+   "effect": "Grants your champion a shield that absorbs 100–460 (by level) damage for 2.5 seconds.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerBarrier.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Barrier"
+  },
+  {
+   "id": "SummonerBoost",
+   "name": "Cleanse",
+   "modes": [
+    "SR",
+    "ARAM"
+   ],
+   "cooldown": 240,
+   "level": 9,
+   "range": null,
+   "rangeText": "Self",
+   "description": "Removes all disables (excluding suppression and airborne) and summoner spell debuffs affecting your champion and gives Tenacity.",
+   "effect": "Removes all disables (excluding Airborne, Nearsight, and Suppression) and summoner spell debuffs (excluding Mark) affecting your champion, and grants you 75% tenacity for 3 seconds.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerBoost.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Cleanse"
+  },
+  {
+   "id": "SummonerExhaust",
+   "name": "Exhaust",
+   "modes": [
+    "SR",
+    "ARAM"
+   ],
+   "cooldown": 240,
+   "level": 4,
+   "range": 650,
+   "rangeText": "650",
+   "description": "Slows target enemy champion and reduces their damage dealt.",
+   "effect": "Weakens the target enemy champion for 3 seconds, slowing them by 40% and reducing their damage dealt by 35%.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerExhaust.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Exhaust"
+  },
+  {
+   "id": "SummonerFlash",
+   "name": "Flash",
+   "modes": [
+    "SR",
+    "ARAM"
+   ],
+   "cooldown": 300,
+   "level": 7,
+   "range": 400,
+   "rangeText": "400 (Quick cast)",
+   "description": "Teleports you a short distance toward your cursor.",
+   "effect": "Blinks your champion a short distance toward the target location.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerFlash.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Flash",
+   "excluded": {
+    "range": "Sources disagree: 400 on the wiki, 425 in Data Dragon."
+   }
+  },
+  {
+   "id": "SummonerHaste",
+   "name": "Ghost",
+   "modes": [
+    "SR",
+    "ARAM"
+   ],
+   "cooldown": 240,
+   "level": 1,
+   "range": null,
+   "rangeText": "Self",
+   "description": "Gain Move Speed and ignore unit collision for the duration.",
+   "effect": "Your champion ignores unit collision and gains 24–48% (by level) bonus movement speed for 10 seconds.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerHaste.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ghost"
+  },
+  {
+   "id": "SummonerHeal",
+   "name": "Heal",
+   "modes": [
+    "SR",
+    "ARAM"
+   ],
+   "cooldown": 240,
+   "level": 1,
+   "range": 900,
+   "rangeText": "900",
+   "description": "Restores Health and grants Move Speed to you and target allied champion.",
+   "effect": "Heals your champion and the allied champion nearest to the cursor for 80–318 (by level), while also granting both of you 30% bonus total movement speed for 1 second. Champions affected by Heal within 35 seconds cause subsequent Heal casts on them to restore 50% less health. Heal prioritizes targeting the most wounded allied champion in range if no allied champions are near the cursor.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerHeal.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Heal",
+   "excluded": {
+    "range": "Sources disagree: 900 on the wiki, 875 in Data Dragon."
+   }
+  },
+  {
+   "id": "SummonerDot",
+   "name": "Ignite",
+   "modes": [
+    "SR",
+    "ARAM"
+   ],
+   "cooldown": 180,
+   "level": 9,
+   "range": 600,
+   "rangeText": "600",
+   "description": "Deals true damage over time to target enemy champion and reduces healing effects on them for the duration.",
+   "effect": "Sets the target enemy champion on fire for 5 seconds, revealing them and dealing [70 base, then +20 per level until level 5, then +25 per level] true damage over the duration, with the first tick of damage occurring briefly after the cast and subsequent ticks occurring every 1.056 seconds after the previous. The target is also inflicted with Grievous Wounds for the same duration.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerDot.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
+  },
+  {
+   "id": "SummonerSmite",
+   "name": "Smite",
+   "modes": [
+    "SR"
+   ],
+   "cooldown": 15,
+   "level": 3,
+   "range": 500,
+   "rangeText": "500",
+   "description": "Deals true damage to a monster or minion.",
+   "effect": "Deals 600 true damage to the target medium / large monster or enemy minion. Against pets, deals 40 true damage instead. Transforms into Unleashed Smite once a jungle pet is fed 15 treats.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerSmite.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite",
+   "charges": 2,
+   "recharge": 90,
+   "upgrades": [
+    {
+     "name": "Unleashed Smite",
+     "effect": "Deals 1000 true damage to the target medium / large monster or enemy minion. Can be cast on enemy champions or pets to deal 40 true damage and slow the target by 20% for 2 seconds. Transforms into Primal Smite once a jungle pet is fed 35 treats."
+    },
+    {
+     "name": "Primal Smite",
+     "effect": "Passive: Gain a unique bonus effect based on your jungle pet type: • Gustwalker's Gait • Mosstomper's Courage • Scorchclaw's Slash Active: Deals 1400 true damage to the target medium / large monster or enemy minion and to all nearby monsters. Can be cast on enemy champions or pets to deal 40 true damage and slow the target by 20% for 2 seconds."
+    }
+   ]
+  },
+  {
+   "id": "SummonerTeleport",
+   "name": "Teleport",
+   "modes": [
+    "SR"
+   ],
+   "cooldown": 300,
+   "level": 7,
+   "range": null,
+   "rangeText": "Global",
+   "description": "After a brief channel, become untargetable and travel to an allied unit. Upgrades into Unleashed Teleport, which significantly increases travel speed. ",
+   "effect": "After channeling for 3 seconds, removes any homestart or homeguard buff and causes your champion to dash to the location of the target allied turret, minion, or ward at the time of cast over [(5-0.5)*distance/5000+0.5] seconds, during which they are untargetable and unable to act. Upgrades to Unleashed Teleport at 10:00.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerTeleport.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport",
+   "upgrades": [
+    {
+     "name": "Unleashed Teleport",
+     "effect": "After channeling for 3 seconds, removes any homestart or homeguard buff and causes your champion to dash to the location of the target allied turret, minion, or ward at the time of cast over [(4-0.5)*distance/18000+0.5] seconds, during which they are untargetable and unable to act. Upon arrival, they also gain 50% bonus total movement speed for 3 seconds."
+    }
+   ]
+  },
+  {
+   "id": "SummonerMana",
+   "name": "Clarity",
+   "modes": [
+    "ARAM"
+   ],
+   "cooldown": 240,
+   "level": 6,
+   "range": 600,
+   "rangeText": "600",
+   "description": "Restores your and ally champion's Mana.",
+   "effect": "Restores 50% maximum mana to your champion and 25% of target's maximum mana to nearby allied champions.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerMana.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Clarity"
+  },
+  {
+   "id": "SummonerSnowball",
+   "name": "Mark",
+   "modes": [
+    "ARAM"
+   ],
+   "cooldown": 80,
+   "level": 6,
+   "range": 1600,
+   "rangeText": "1600",
+   "description": "Throw a snowball in a straight line at your enemies. If it hits an enemy, they become marked, granting True Sight, and your champion can quickly travel to the marked target as a follow up.",
+   "effect": "Active: Throw a snowball at a long distance in the target direction, dealing 15–100 (by level) true damage to the first enemy unit hit, revealing them for 3 seconds and granting you the ability to cast Dash for the next 3 seconds. Mark will grant sight of Brush while passing through.",
+   "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerSnowball.png",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Mark"
+  }
+ ],
+ "facts": [
+  {
+   "id": "barrier-shield-1",
+   "spell": "Barrier",
+   "label": "Shield at level 1",
+   "kind": "amount",
+   "value": 100,
+   "name": "Barrier",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Barrier"
+  },
+  {
+   "id": "barrier-shield-18",
+   "spell": "Barrier",
+   "label": "Shield at level 18",
+   "kind": "amount",
+   "value": 460,
+   "name": "Barrier",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Barrier"
+  },
+  {
+   "id": "barrier-duration",
+   "spell": "Barrier",
+   "label": "Shield duration",
+   "kind": "seconds",
+   "value": 2.5,
+   "name": "Barrier",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Barrier"
+  },
+  {
+   "id": "cleanse-tenacity",
+   "spell": "Cleanse",
+   "label": "Tenacity",
+   "kind": "percent",
+   "value": 75,
+   "name": "Cleanse",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Cleanse"
+  },
+  {
+   "id": "cleanse-duration",
+   "spell": "Cleanse",
+   "label": "Tenacity duration",
+   "kind": "seconds",
+   "value": 3,
+   "name": "Cleanse",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Cleanse"
+  },
+  {
+   "id": "exhaust-duration",
+   "spell": "Exhaust",
+   "label": "Duration",
+   "kind": "seconds",
+   "value": 3,
+   "name": "Exhaust",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Exhaust"
+  },
+  {
+   "id": "exhaust-slow",
+   "spell": "Exhaust",
+   "label": "Slow",
+   "kind": "percent",
+   "value": 40,
+   "name": "Exhaust",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Exhaust"
+  },
+  {
+   "id": "exhaust-damage",
+   "spell": "Exhaust",
+   "label": "Damage reduction",
+   "kind": "percent",
+   "value": 35,
+   "name": "Exhaust",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Exhaust"
+  },
+  {
+   "id": "flash-distance",
+   "spell": "Flash",
+   "label": "Blink distance",
+   "kind": "units",
+   "value": 400,
+   "name": "Flash",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Flash"
+  },
+  {
+   "id": "ghost-ms-1",
+   "spell": "Ghost",
+   "label": "Bonus move speed at level 1",
+   "kind": "percent",
+   "value": 24,
+   "name": "Ghost",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ghost"
+  },
+  {
+   "id": "ghost-ms-18",
+   "spell": "Ghost",
+   "label": "Bonus move speed at level 18",
+   "kind": "percent",
+   "value": 48,
+   "name": "Ghost",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ghost"
+  },
+  {
+   "id": "ghost-duration",
+   "spell": "Ghost",
+   "label": "Duration",
+   "kind": "seconds",
+   "value": 10,
+   "name": "Ghost",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ghost"
+  },
+  {
+   "id": "heal-1",
+   "spell": "Heal",
+   "label": "Heal at level 1",
+   "kind": "amount",
+   "value": 80,
+   "name": "Heal",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
+  },
+  {
+   "id": "heal-18",
+   "spell": "Heal",
+   "label": "Heal at level 18",
+   "kind": "amount",
+   "value": 318,
+   "name": "Heal",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
+  },
+  {
+   "id": "heal-ms",
+   "spell": "Heal",
+   "label": "Bonus move speed",
+   "kind": "percent",
+   "value": 30,
+   "name": "Heal",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
+  },
+  {
+   "id": "heal-ms-duration",
+   "spell": "Heal",
+   "label": "Move speed duration",
+   "kind": "seconds",
+   "value": 1,
+   "name": "Heal",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
+  },
+  {
+   "id": "heal-again",
+   "spell": "Heal",
+   "label": "Less healing on a second Heal (within 35 s)",
+   "kind": "percent",
+   "value": 50,
+   "name": "Heal",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
+  },
+  {
+   "id": "heal-again-window",
+   "spell": "Heal",
+   "label": "Window of the reduced second Heal",
+   "kind": "seconds",
+   "value": 35,
+   "name": "Heal",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
+  },
+  {
+   "id": "ignite-1",
+   "spell": "Ignite",
+   "label": "Total true damage at level 1",
+   "kind": "amount",
+   "value": 70,
+   "name": "Ignite",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
+  },
+  {
+   "id": "ignite-18",
+   "spell": "Ignite",
+   "label": "Total true damage at level 18",
+   "kind": "amount",
+   "value": 475,
+   "name": "Ignite",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
+  },
+  {
+   "id": "ignite-duration",
+   "spell": "Ignite",
+   "label": "Burn duration (and Grievous Wounds)",
+   "kind": "seconds",
+   "value": 5,
+   "name": "Ignite",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
+  },
+  {
+   "id": "ignite-tick",
+   "spell": "Ignite",
+   "label": "Time between damage ticks",
+   "kind": "seconds",
+   "value": 1.056,
+   "name": "Ignite",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
+  },
+  {
+   "id": "smite-damage",
+   "spell": "Smite",
+   "label": "True damage to monsters and minions",
+   "kind": "amount",
+   "value": 600,
+   "name": "Smite",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "smite-pets",
+   "spell": "Smite",
+   "label": "True damage to pets",
+   "kind": "amount",
+   "value": 40,
+   "name": "Smite",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "smite-treats",
+   "spell": "Smite",
+   "label": "Treats until Unleashed Smite",
+   "kind": "amount",
+   "value": 15,
+   "name": "Smite",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "unleashed-smite-damage",
+   "spell": "Smite",
+   "name": "Unleashed Smite",
+   "label": "True damage to monsters and minions",
+   "kind": "amount",
+   "value": 1000,
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "unleashed-smite-treats",
+   "spell": "Smite",
+   "name": "Unleashed Smite",
+   "label": "Treats until Primal Smite",
+   "kind": "amount",
+   "value": 35,
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "unleashed-smite-slow",
+   "spell": "Smite",
+   "name": "Unleashed Smite",
+   "label": "Slow on champions",
+   "kind": "percent",
+   "value": 20,
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "primal-smite-damage",
+   "spell": "Smite",
+   "name": "Primal Smite",
+   "label": "True damage to monsters and minions",
+   "kind": "amount",
+   "value": 1400,
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "teleport-channel",
+   "spell": "Teleport",
+   "label": "Channel time",
+   "kind": "seconds",
+   "value": 3,
+   "name": "Teleport",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
+  },
+  {
+   "id": "teleport-unleash",
+   "spell": "Teleport",
+   "label": "Becomes Unleashed Teleport at (seconds into the game)",
+   "kind": "seconds",
+   "value": 600,
+   "name": "Teleport",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
+  },
+  {
+   "id": "unleashed-tp-cd-1",
+   "spell": "Teleport",
+   "name": "Unleashed Teleport",
+   "label": "Cooldown at level 1",
+   "kind": "seconds",
+   "value": 330,
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
+  },
+  {
+   "id": "unleashed-tp-cd-10",
+   "spell": "Teleport",
+   "name": "Unleashed Teleport",
+   "label": "Cooldown from level 10",
+   "kind": "seconds",
+   "value": 240,
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
+  },
+  {
+   "id": "unleashed-tp-ms",
+   "spell": "Teleport",
+   "name": "Unleashed Teleport",
+   "label": "Bonus move speed on arrival",
+   "kind": "percent",
+   "value": 50,
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
+  },
+  {
+   "id": "unleashed-tp-ms-duration",
+   "spell": "Teleport",
+   "name": "Unleashed Teleport",
+   "label": "Move speed duration on arrival",
+   "kind": "seconds",
+   "value": 3,
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
+  },
+  {
+   "id": "clarity-self",
+   "spell": "Clarity",
+   "label": "Mana restored to you (% of maximum)",
+   "kind": "percent",
+   "value": 50,
+   "name": "Clarity",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Clarity"
+  },
+  {
+   "id": "clarity-ally",
+   "spell": "Clarity",
+   "label": "Mana restored to allies (% of maximum)",
+   "kind": "percent",
+   "value": 25,
+   "name": "Clarity",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Clarity"
+  },
+  {
+   "id": "mark-damage-1",
+   "spell": "Mark",
+   "label": "True damage at level 1",
+   "kind": "amount",
+   "value": 15,
+   "name": "Mark",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Mark"
+  },
+  {
+   "id": "mark-damage-18",
+   "spell": "Mark",
+   "label": "True damage at level 18",
+   "kind": "amount",
+   "value": 100,
+   "name": "Mark",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Mark"
+  },
+  {
+   "id": "mark-reveal",
+   "spell": "Mark",
+   "label": "Reveal (and Dash window) duration",
+   "kind": "seconds",
+   "value": 3,
+   "name": "Mark",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Mark"
+  }
+ ]
+}
