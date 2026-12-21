@@ -149,6 +149,21 @@ showToggles();
 // ---------------------------------------------------------------- the game
 
 const hudRound = document.getElementById('hud-round') as HTMLElement;
+const hudSquares = document.getElementById('hud-squares') as HTMLElement;
+/**
+ * The rounds so far as small squares (phones show them in the top bar, in
+ * place of the round label): one per round, colored once answered.
+ */
+function showSquares(bands: readonly Band[], total: number): void {
+  if (!Number.isFinite(total)) return void hudSquares.replaceChildren();
+  hudSquares.replaceChildren(
+    ...Array.from({ length: total }, (_, i) => {
+      const sq = document.createElement('i');
+      sq.className = i < bands.length ? `band-${bands[i]}` : i === bands.length ? 'now' : '';
+      return sq;
+    }),
+  );
+}
 const hudLabel = document.getElementById('hud-label') as HTMLElement;
 const card = new RoundCard(ui);
 const end = new EndScreen(ui);
@@ -182,9 +197,11 @@ function playRounds(game: Game, hooks: { onShow?: () => void; onAnswered?: (a: A
     const round = game.current;
     const label = game.endless ? `Round ${game.index + 1}` : `${game.index + 1}/${game.total}`;
     hudRound.textContent = label;
+    showSquares(game.bands, game.total);
     hooks.onShow?.();
     card.ask(round, label, TIME_LIMIT[round.kind], (a) => {
       const out = game.answer(a);
+      showSquares(game.bands, game.total);
       hooks.onAnswered?.(a);
       scene.setTarget(game.altitude);
       scene.feedback(out.band, out.combo);
@@ -233,6 +250,7 @@ function startDaily(): void {
   }
 
   scene.jumpTo(game.altitude);
+  showSquares(game.bands, game.total);
   const finish = (fresh: boolean) => {
     let stats = loadStats();
     if (fresh) {
@@ -333,6 +351,7 @@ function startArchive(day: string): void {
     return startArchive(day);
   }
   scene.jumpTo(game.altitude);
+  showSquares(game.bands, game.total);
   const finish = () => {
     hudRound.textContent = 'end';
     end.archive({
@@ -842,6 +861,7 @@ function backToDock(then: () => void): void {
   setTimeout(() => {
     scene.returnToDock();
     hudRound.textContent = '';
+    showSquares([], Infinity);
     veil.classList.remove('on');
     setTimeout(() => veil.remove(), ms);
     then();

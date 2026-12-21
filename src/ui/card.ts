@@ -30,6 +30,8 @@ const BAND_TEXT: Record<Band, string> = {
   miss: 'Way off!',
 };
 
+const smooth = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
 const signed = (m: number) => (m >= 0 ? `+${m} m` : `−${-m} m`);
 
 /** Digits only, so "3 500", "3.500" and "3500 gold" all read as 3500. */
@@ -227,6 +229,15 @@ export class RoundCard {
         ? `Summoner's Rift, ARAM and Arena items of patch ${patch} count.`
         : `Champions and stats as of patch ${patch}.`)));
 
+    // phones: while typing, the card slides up to the top so the keyboard
+    // leaves the box and its suggestions in view (the page gets room to scroll)
+    input.addEventListener('focus', () => {
+      if (document.body.dataset.layout !== 'stack') return;
+      document.body.classList.add('typing');
+      requestAnimationFrame(() => r.scrollIntoView({ block: 'start', behavior: smooth() }));
+    });
+    input.addEventListener('blur', () => document.body.classList.remove('typing'));
+
     if (seconds !== null) {
       this.gauge = new Gauge();
       head.prepend(this.gauge.root);
@@ -321,6 +332,9 @@ export class RoundCard {
   /** Show how the answer did; `onNext` continues, `stop` (practice) adds a button to end. */
   result(round: Round, out: Scored, nextLabel: string, onNext: () => void, stop?: { label: string; onClick: () => void }): void {
     const t = round.template;
+    // phones: back up to the stage to watch the airship climb or fall
+    document.body.classList.remove('typing');
+    if (document.body.dataset.layout === 'stack') window.scrollTo({ top: 0, behavior: smooth() });
     this.root.querySelector('.suggest')?.replaceChildren();
     const res = el('div', `card-result band-${out.band}`);
     const verdict = el('div', 'card-verdict');

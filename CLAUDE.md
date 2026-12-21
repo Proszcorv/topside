@@ -109,7 +109,7 @@ reference/prototype.html
   6. GitHub Pages deploy.
 - Új függőség vagy nagyobb tervezési döntés előtt kérdezz.
 - Titkos kulcs, token vagy jelszó **soha** ne kerüljön a kódba (ehhez a projekthez nem is kell ilyen).
-- Elsőként asztali (fekvő) nézetre készült, de reszponzív: nagy képernyőn a kártya a játéktéren van, kis képernyőn (`fit()` a `main.ts`-ben) a UI kikerül a játéktér alá (álló telefon) vagy mellé (fekvő telefon), olvasható méretben és 44 px-es érintési célokkal. A db.html mobilon rögzített név-oszloppal és teljes képernyős adatlappal működik.
+- Elsőként asztali (fekvő) nézetre készült, de reszponzív: nagy képernyőn a kártya a játéktéren van, kis képernyőn (`fit()` a `main.ts`-ben) a UI kikerül a játéktér alá (álló telefon) vagy mellé (fekvő telefon), olvasható méretben és 44 px-es érintési célokkal. Álló telefonon (`stack`) a játéktér tetején egyetlen vékony sáv van: a nap száma, a kör négyzetei a sávszínekkel (`showSquares`), a magasság és a hanggombok. A kártya itt keret nélküli, nagyobb kérdéssel, és legfeljebb 4 javaslatot mutat. Gépeléskor a kártya felgördül a képernyő tetejére (`typing`), hogy a billentyűzet ne takarja, válasz után pedig visszagördül a hajóhoz. A db.html mobilon rögzített név-oszloppal és teljes képernyős adatlappal működik.
 
 ## A dokumentum státusza
 Ez a leírás kiindulópont, nem kőbe vésett. Ha valamire jobb ötlet van, szólj, és megbeszéljük.

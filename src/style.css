@@ -614,3 +614,39 @@ body .end-keep .menu-link, body .lb-profile .menu-link { font-size: inherit; pad
 .rs-bar .band-ok { background: #5fbf5f; }
 .rs-bar .band-bad { background: #8a5a34; }
 .rs-bar .band-miss { background: #555; }
+
+
+/* ---- portrait phones: one slim top bar, a frameless card, room for the keyboard ---- */
+.hud-squares { display: none; }
+body[data-layout="stack"] .hud {
+  align-items: center;
+  padding: 5px 104px 5px 8px;
+  background: linear-gradient(#000c, #0000);
+}
+body[data-layout="stack"] .hud-word,
+body[data-layout="stack"] .hud-left:has(.hud-squares:not(:empty)) #hud-round { display: none; }
+body[data-layout="stack"] .hud-left,
+body[data-layout="stack"] .hud-right { display: flex; align-items: center; gap: 6px; }
+body[data-layout="stack"] .hud b { margin-top: 0; }
+body[data-layout="stack"] #hud-label:not(:empty) { color: var(--brass); font-size: 13px; }
+body[data-layout="stack"] .hud-squares { display: inline-flex; gap: 3px; }
+.hud-squares i { width: 10px; height: 10px; border: 1px solid #000; background: #2a241c; }
+.hud-squares i.now { box-shadow: inset 0 0 0 1px var(--brass); }
+.hud-squares i.band-perfect { background: linear-gradient(#e8433c 0 33%, #f6dc46 33% 66%, #4aa3e8 66%); }
+.hud-squares i.band-great { background: #4aa3e8; }
+.hud-squares i.band-good { background: #f0c43c; }
+.hud-squares i.band-ok { background: #5fbf5f; }
+.hud-squares i.band-bad { background: #8a5a34; }
+.hud-squares i.band-miss { background: #1a1716; box-shadow: inset 0 0 0 1px #555; }
+body[data-layout="stack"] .audio-toggles { left: auto; right: 6px; top: 4px; bottom: auto; gap: 4px; }
+body[data-layout="stack"] .audio-toggles button { min-height: 28px; min-width: 40px; font-size: 12px; }
+body[data-layout="stack"] .card {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 6px 4px;
+}
+body[data-layout="stack"] .card-q { font-size: 1.15em; }
+body[data-layout="stack"] .card-target { font-size: 2.2em; }
+body[data-layout="stack"] .suggest li:nth-child(n + 5) { display: none; }
+body[data-layout="stack"].typing #ui { padding-bottom: 100vh; }
