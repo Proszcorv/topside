@@ -70,6 +70,7 @@ A reference/prototype.html egy korai demó: a hajó animációi és a pixeles te
 - **Előrehaladás:** a Plain-hez hasonlóan a hajó felszállás után folyamatosan halad előre. A város jobbról balra úszik el mögötte (vízszintes parallax), közben a magasság szerint változik.
 - **Koncepció:** egyetlen függőleges, társadalmilag rétegzett város. A hajó a csatornából indul, és ahogy emelkedik, a környezet Zaun-szerűből Piltover-szerűvé alakul. Irányadó zónák (alulról): csatorna → Zaun → határ (híd/sziklafal, a szmog itt megreked) → Piltover → felhők, ég, csillagok. A zónák pontos kinézete, száma és színei szabadon alakíthatók.
 - A háttér és a fények színe zónánként, a magasság szerint változik (simított átmenettel).
+- A nap a képernyőn egy helyben áll (bal felül), a határ fölött tűnik elő; a felhők előtte úsznak el, a csillagok villognak.
 - A hajó folyamatosan lebeg (fel-le), a tatjából gőzpamacsok szállnak. **Nem dől meg és nem forog** semmilyen visszajelzésnél: csak a magassága változik. A magasság-változás simított (lerp), nem ugrásszerű.
 - Visszajelző effektek:
   - `perfect`: kék villanás, szikrák, nagy emelkedés.

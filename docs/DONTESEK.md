@@ -2,11 +2,21 @@
 
 ## Hol tartunk
 _Frissítve: 2026-12-21_
-- Utolsó kész lépés: a /session-vege parancs (ce4e418); előtte a 16.24.1-es patch adatai (PR #2) és a telefonos nagyítás (5291e81).
+- Utolsó kész lépés: a 16.24.1-es skin-adatfrissítés (PR #2, 16c7f0f); előtte a telefonos nézet (5291e81) és a fix nap (39e4114).
 - Félbemaradt: nincs.
-- Következő lépés: nincs kijelölve. Nyitott témák: a CLAUDE.md „Nyitott kérdések” része és a docs/scoring.md „Megfigyelések” része (a „1-gyel mellé” legyen-e So close).
+- Kipróbálatlan: a telefonos nézet valódi telefonon.
+- Következő lépés: summoner spellek mint új kérdéskategória (például Ignite tick sebzése 1. szinten).
+- Nyitott adatkérdések: Krug HP 1400, Chemtech Drake AD 47, a békák száma; és a docs/scoring.md „1-gyel mellé legyen-e So close” kérdése.
 - A felhasználóra vár: semmi.
 
 ## Döntések
 <!-- legújabb felül -->
+- **2026-12-21 – Körönkénti statisztika: nincs szerveroldali alsó határ.** 5 játékos alatt csak a felület rejti a számokat, a szerver kiadja őket. Indok: a felhasználó szerint ez nem számít.
+- **2026-12-21 – A felhős telefonos munka élesbe ment.** A main-yxmtbl ág (telefonos nézet, körönkénti statisztika, heti adatfrissítés, pontozási táblázat) beolvasztva. Indok: a tesztek és a build zöldek voltak. (5291e81)
+- **2026-12-20 – A nap egy helyben áll.** Bal felül marad, a határ fölött tűnik elő, a felhők előtte úsznak. Indok: így tisztább, mint ha a magassággal mozogna. (39e4114)
+- **2026-12-20 – Endlessben minden kör 10 mp.** A nehezítés csak a gyorsuló süllyedés. Indok: a futás végén 4 mp alatt nem lehetett elolvasni a kérdést. (539d508)
+- **2026-12-20 – Szétszórt kérdések.** Endlessben mindig a legritkábban kérdezett kategória, kérdéstípus és kérdés jön. 2026-12-21-től a napi kör kerüli az előző 30 nap pontos kérdéseit, és a sok jó válaszos „Nevezd meg” célérték (például a 2009-es megjelenés) ritkább. Indok: Fiora kora ötször jött, és a 2009-re túl sok a jó válasz. (ce2547a, 539d508)
+- **2026-12-20 – A 3 hajódizájn a régi kozmetikumok helyett.** 3 napos streak → Chemtech, 7 napos → Hextech, 10 bullseye → Shimmer. Indok: a felhasználó így képzelte. (f9b14e6)
+- **2026-12-20 – Menu gomb és a csoporttagok Flight logja.** Válaszok nélkül, csak magasság és négyzetek. Indok: kérés. (afd1b36)
+- **2026-12-19 – Profil: név + jelszó, e-mail nélkül.** Opcionális; a toplistán és a csoportokban csak profillal lehet szerepelni, a név hetente egyszer változtatható. Indok: egyszerű és nem idegesítő. (1ccf474)
 - **2026-12-21 – Döntések és állapot egy helyen.** A döntések és a „hol tartunk” a docs/DONTESEK.md-be kerülnek, a /session-vege frissíti őket. Indok: eddig nem volt rájuk hely, a CLAUDE.md pedig maradjon rövid. (ce4e418)
