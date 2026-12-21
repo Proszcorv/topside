@@ -8919,6 +8919,17 @@
   ]
  },
  {
+  "id": "KogMaw-65",
+  "champion": "KogMaw",
+  "name": "Prestige Classic Baron Kog'Maw",
+  "year": 2026,
+  "cost": null,
+  "currency": null,
+  "lines": [
+   "Classic"
+  ]
+ },
+ {
   "id": "KSante-1",
   "champion": "KSante",
   "name": "Empyrean K'Sante",
@@ -11176,8 +11187,8 @@
   "champion": "MissFortune",
   "name": "MVP T1 Miss Fortune",
   "year": 2026,
-  "cost": null,
-  "currency": null,
+  "cost": 1820,
+  "currency": "RP",
   "lines": [
    "World Champions: 2025"
   ]

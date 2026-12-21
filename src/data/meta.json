@@ -1,10 +1,10 @@
 {
  "patch": "16.24.1",
- "fetchedAt": "2026-12-11",
+ "fetchedAt": "2026-12-21",
  "counts": {
   "champions": 173,
   "items": 260,
-  "skins": 1975
+  "skins": 1976
  },
  "sources": {
   "dataDragon": {
