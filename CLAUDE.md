@@ -6,6 +6,7 @@ Böngészős, napi egyszer játszható League of Legends számjáték. A játék
 A név (**Topside**) a zauniak szava Piltoverre: oda tart a hajó. A Riot védjegyei nem lehetnek a névben és a domainben; az alcím mondja ki, hogy LoL-os játék, és a menüben meg a db.html-ben ott a Riot fan-projekt nyilatkozata (`LEGAL`, `src/game/name.ts`). A seed és a localStorage a régi `leghajo:` előtagot tartja.
 Inspiráció: **Dartle** (számok összerakása egy célértékre) és **Plain / playplain.app** (napi kör, közös feladvány, megosztható eredmény, animált jármű).
 Hobbiprojekt, saját szórakozásra. Nem kereskedelmi.
+Döntések, hol tartunk, következő lépés: `docs/DONTESEK.md`.
 
 A reference/prototype.html egy korai demó: a hajó animációi és a pixeles technika jó kiindulópont, de a jelenet felépítése (rétegek, színek) a reference/Zaun és reference/Piltover képek alapján újragondolható.
 
