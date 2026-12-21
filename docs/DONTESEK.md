@@ -5,12 +5,13 @@ _Frissítve: 2026-12-21_
 - Utolsó kész lépés: a 16.24.1-es skin-adatfrissítés (PR #2, 16c7f0f); előtte a telefonos nézet (5291e81) és a fix nap (39e4114).
 - Félbemaradt: nincs.
 - Kipróbálatlan: nincs (a telefonos nézetet a felhasználó valódi telefonon kipróbálta).
-- Következő lépés: ötletelés a summoner spell kérdésekről; az adatok már a db.html „Summoner spells” fülén vannak (`npm run fetch-summoners`).
+- Következő lépés: a summoner spell kérdések 2026-12-24-én élesednek; utána a valódi eredmények alapján érdemes megnézni a skálájukat.
 - Nyitott adatkérdések: Krug HP 1400, Chemtech Drake AD 47, a békák száma; és a docs/scoring.md „1-gyel mellé legyen-e So close” kérdése.
 - A felhasználóra vár: semmi.
 
 ## Döntések
 <!-- legújabb felül -->
+- **2026-12-22 – Summoner spell kérdések, csak „Mennyi?” körként, 2026-12-24-től.** 46 kérdés a Rift 9 spelljéből: cooldown, szinttel növő értékek (1. és 18. szint), fix hatások, Smite, range. Kimarad a feloldási szint, az Ignite 1,056 mp-es tickje, a Barrier 2,5 mp-e (csak egész szám írható be), a Flash és a Heal range-e (a forrásai eltérnek), és az ARAM-os Clarity és Mark. Indok: 11 spellből a „Nevezd meg” túl könnyű lenne, sok az azonos érték.
 - **2026-12-21 – Körönkénti statisztika: nincs szerveroldali alsó határ.** 5 játékos alatt csak a felület rejti a számokat, a szerver kiadja őket. Indok: a felhasználó szerint ez nem számít.
 - **2026-12-21 – A felhős telefonos munka élesbe ment.** A main-yxmtbl ág (telefonos nézet, körönkénti statisztika, heti adatfrissítés, pontozási táblázat) beolvasztva. Indok: a tesztek és a build zöldek voltak. (5291e81)
 - **2026-12-20 – A nap egy helyben áll.** Bal felül marad, a határ fölött tűnik elő, a felhők előtte úsznak. Indok: így tisztább, mint ha a magassággal mozogna. (39e4114)

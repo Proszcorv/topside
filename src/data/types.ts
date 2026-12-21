@@ -182,7 +182,7 @@ export interface SummonerSpell {
   wiki: string;
 }
 
-/** One more number of a summoner spell (or of its upgrade), from the wiki's spell data. */
+/** A number of a summoner spell or its upgrade: its cooldown and range, or one from the wiki's effect text. */
 export interface SpellFact {
   id: string;
   /** The spell this number belongs to (its row on the data page). */
@@ -191,8 +191,12 @@ export interface SpellFact {
   name: string;
   /** What the number is, e.g. "Shield at level 1". */
   label: string;
-  kind: 'seconds' | 'percent' | 'amount' | 'units';
+  kind: 'cooldown' | 'seconds' | 'percent' | 'amount' | 'range';
   value: number;
+  /** The full question (game text is English). */
+  ask: string;
+  /** Why it is never asked (sources disagree, too fine to guess). */
+  excluded?: string;
   wiki: string;
 }
 

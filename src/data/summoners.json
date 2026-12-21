@@ -218,11 +218,183 @@
  ],
  "facts": [
   {
+   "id": "barrier-cooldown",
+   "spell": "Barrier",
+   "name": "Barrier",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 180,
+   "ask": "What is the cooldown of Barrier (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Barrier"
+  },
+  {
+   "id": "cleanse-cooldown",
+   "spell": "Cleanse",
+   "name": "Cleanse",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 240,
+   "ask": "What is the cooldown of Cleanse (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Cleanse"
+  },
+  {
+   "id": "exhaust-cooldown",
+   "spell": "Exhaust",
+   "name": "Exhaust",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 240,
+   "ask": "What is the cooldown of Exhaust (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Exhaust"
+  },
+  {
+   "id": "exhaust-range",
+   "spell": "Exhaust",
+   "name": "Exhaust",
+   "label": "Cast range",
+   "kind": "range",
+   "value": 650,
+   "ask": "What is the cast range of Exhaust (in units)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Exhaust"
+  },
+  {
+   "id": "flash-cooldown",
+   "spell": "Flash",
+   "name": "Flash",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 300,
+   "ask": "What is the cooldown of Flash (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Flash"
+  },
+  {
+   "id": "ghost-cooldown",
+   "spell": "Ghost",
+   "name": "Ghost",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 240,
+   "ask": "What is the cooldown of Ghost (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ghost"
+  },
+  {
+   "id": "heal-cooldown",
+   "spell": "Heal",
+   "name": "Heal",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 240,
+   "ask": "What is the cooldown of Heal (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
+  },
+  {
+   "id": "heal-range",
+   "spell": "Heal",
+   "name": "Heal",
+   "label": "Cast range",
+   "kind": "range",
+   "value": 900,
+   "ask": "What is the cast range of Heal (in units)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Heal",
+   "excluded": "Sources disagree: 900 on the wiki, 875 in Data Dragon."
+  },
+  {
+   "id": "ignite-cooldown",
+   "spell": "Ignite",
+   "name": "Ignite",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 180,
+   "ask": "What is the cooldown of Ignite (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
+  },
+  {
+   "id": "ignite-range",
+   "spell": "Ignite",
+   "name": "Ignite",
+   "label": "Cast range",
+   "kind": "range",
+   "value": 600,
+   "ask": "What is the cast range of Ignite (in units)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
+  },
+  {
+   "id": "smite-cooldown",
+   "spell": "Smite",
+   "name": "Smite",
+   "label": "Time between casts",
+   "kind": "cooldown",
+   "value": 15,
+   "ask": "How many seconds must you wait between two Smite casts?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "smite-range",
+   "spell": "Smite",
+   "name": "Smite",
+   "label": "Cast range",
+   "kind": "range",
+   "value": 500,
+   "ask": "What is the cast range of Smite (in units)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "teleport-cooldown",
+   "spell": "Teleport",
+   "name": "Teleport",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 300,
+   "ask": "What is the cooldown of Teleport (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
+  },
+  {
+   "id": "clarity-cooldown",
+   "spell": "Clarity",
+   "name": "Clarity",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 240,
+   "ask": "What is the cooldown of Clarity (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Clarity"
+  },
+  {
+   "id": "clarity-range",
+   "spell": "Clarity",
+   "name": "Clarity",
+   "label": "Cast range",
+   "kind": "range",
+   "value": 600,
+   "ask": "What is the cast range of Clarity (in units)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Clarity"
+  },
+  {
+   "id": "mark-cooldown",
+   "spell": "Mark",
+   "name": "Mark",
+   "label": "Cooldown",
+   "kind": "cooldown",
+   "value": 80,
+   "ask": "What is the cooldown of Mark (in seconds)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Mark"
+  },
+  {
+   "id": "mark-range",
+   "spell": "Mark",
+   "name": "Mark",
+   "label": "Cast range",
+   "kind": "range",
+   "value": 1600,
+   "ask": "What is the cast range of Mark (in units)?",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Mark"
+  },
+  {
    "id": "barrier-shield-1",
    "spell": "Barrier",
    "label": "Shield at level 1",
    "kind": "amount",
    "value": 100,
+   "ask": "How much damage does Barrier's shield absorb at level 1?",
    "name": "Barrier",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Barrier"
   },
@@ -232,6 +404,7 @@
    "label": "Shield at level 18",
    "kind": "amount",
    "value": 460,
+   "ask": "How much damage does Barrier's shield absorb at level 18?",
    "name": "Barrier",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Barrier"
   },
@@ -241,6 +414,8 @@
    "label": "Shield duration",
    "kind": "seconds",
    "value": 2.5,
+   "ask": "How many seconds does Barrier's shield last?",
+   "excluded": "Not a whole number; answers are typed as whole numbers.",
    "name": "Barrier",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Barrier"
   },
@@ -250,6 +425,7 @@
    "label": "Tenacity",
    "kind": "percent",
    "value": 75,
+   "ask": "How much % tenacity does Cleanse give?",
    "name": "Cleanse",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Cleanse"
   },
@@ -259,6 +435,7 @@
    "label": "Tenacity duration",
    "kind": "seconds",
    "value": 3,
+   "ask": "How many seconds does Cleanse's tenacity last?",
    "name": "Cleanse",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Cleanse"
   },
@@ -268,6 +445,7 @@
    "label": "Duration",
    "kind": "seconds",
    "value": 3,
+   "ask": "How many seconds does Exhaust last?",
    "name": "Exhaust",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Exhaust"
   },
@@ -277,6 +455,7 @@
    "label": "Slow",
    "kind": "percent",
    "value": 40,
+   "ask": "How much % does Exhaust slow its target?",
    "name": "Exhaust",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Exhaust"
   },
@@ -286,6 +465,7 @@
    "label": "Damage reduction",
    "kind": "percent",
    "value": 35,
+   "ask": "By how much % does Exhaust reduce its target's damage?",
    "name": "Exhaust",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Exhaust"
   },
@@ -293,8 +473,10 @@
    "id": "flash-distance",
    "spell": "Flash",
    "label": "Blink distance",
-   "kind": "units",
+   "kind": "range",
    "value": 400,
+   "ask": "How far does Flash blink (in units)?",
+   "excluded": "Sources disagree: 400 on the wiki, 425 in Data Dragon.",
    "name": "Flash",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Flash"
   },
@@ -304,6 +486,7 @@
    "label": "Bonus move speed at level 1",
    "kind": "percent",
    "value": 24,
+   "ask": "How much % bonus move speed does Ghost give at level 1?",
    "name": "Ghost",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Ghost"
   },
@@ -313,6 +496,7 @@
    "label": "Bonus move speed at level 18",
    "kind": "percent",
    "value": 48,
+   "ask": "How much % bonus move speed does Ghost give at level 18?",
    "name": "Ghost",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Ghost"
   },
@@ -322,6 +506,7 @@
    "label": "Duration",
    "kind": "seconds",
    "value": 10,
+   "ask": "How many seconds does Ghost last?",
    "name": "Ghost",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Ghost"
   },
@@ -331,6 +516,7 @@
    "label": "Heal at level 1",
    "kind": "amount",
    "value": 80,
+   "ask": "How much health does Heal restore at level 1?",
    "name": "Heal",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
   },
@@ -340,6 +526,7 @@
    "label": "Heal at level 18",
    "kind": "amount",
    "value": 318,
+   "ask": "How much health does Heal restore at level 18?",
    "name": "Heal",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
   },
@@ -349,6 +536,7 @@
    "label": "Bonus move speed",
    "kind": "percent",
    "value": 30,
+   "ask": "How much % bonus move speed does Heal give?",
    "name": "Heal",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
   },
@@ -358,6 +546,7 @@
    "label": "Move speed duration",
    "kind": "seconds",
    "value": 1,
+   "ask": "How many seconds does Heal's move speed last?",
    "name": "Heal",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
   },
@@ -367,6 +556,7 @@
    "label": "Less healing on a second Heal (within 35 s)",
    "kind": "percent",
    "value": 50,
+   "ask": "How much % less does a second Heal restore on a champion healed shortly before?",
    "name": "Heal",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
   },
@@ -376,6 +566,7 @@
    "label": "Window of the reduced second Heal",
    "kind": "seconds",
    "value": 35,
+   "ask": "Within how many seconds does a second Heal on the same champion restore less?",
    "name": "Heal",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Heal"
   },
@@ -385,6 +576,7 @@
    "label": "Total true damage at level 1",
    "kind": "amount",
    "value": 70,
+   "ask": "How much total true damage does Ignite deal at level 1?",
    "name": "Ignite",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
   },
@@ -394,6 +586,7 @@
    "label": "Total true damage at level 18",
    "kind": "amount",
    "value": 475,
+   "ask": "How much total true damage does Ignite deal at level 18?",
    "name": "Ignite",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
   },
@@ -403,6 +596,7 @@
    "label": "Burn duration (and Grievous Wounds)",
    "kind": "seconds",
    "value": 5,
+   "ask": "How many seconds does Ignite burn its target?",
    "name": "Ignite",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
   },
@@ -412,6 +606,8 @@
    "label": "Time between damage ticks",
    "kind": "seconds",
    "value": 1.056,
+   "ask": "How many seconds pass between two damage ticks of Ignite?",
+   "excluded": "Too fine a number to guess.",
    "name": "Ignite",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Ignite"
   },
@@ -421,6 +617,7 @@
    "label": "True damage to monsters and minions",
    "kind": "amount",
    "value": 600,
+   "ask": "How much true damage does Smite deal to a monster?",
    "name": "Smite",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
   },
@@ -430,6 +627,7 @@
    "label": "True damage to pets",
    "kind": "amount",
    "value": 40,
+   "ask": "How much true damage does Smite deal to a champion's pet?",
    "name": "Smite",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
   },
@@ -439,6 +637,17 @@
    "label": "Treats until Unleashed Smite",
    "kind": "amount",
    "value": 15,
+   "ask": "How many treats must a jungle pet eat until Smite becomes Unleashed Smite?",
+   "name": "Smite",
+   "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
+  },
+  {
+   "id": "smite-recharge",
+   "spell": "Smite",
+   "label": "Seconds until a charge comes back",
+   "kind": "cooldown",
+   "value": 90,
+   "ask": "How many seconds does it take for a Smite charge to come back?",
    "name": "Smite",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
   },
@@ -449,6 +658,7 @@
    "label": "True damage to monsters and minions",
    "kind": "amount",
    "value": 1000,
+   "ask": "How much true damage does Unleashed Smite deal to a monster?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
   },
   {
@@ -458,6 +668,7 @@
    "label": "Treats until Primal Smite",
    "kind": "amount",
    "value": 35,
+   "ask": "After how many treats does a jungle pet turn Unleashed Smite into Primal Smite?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
   },
   {
@@ -467,6 +678,7 @@
    "label": "Slow on champions",
    "kind": "percent",
    "value": 20,
+   "ask": "How much % does Unleashed Smite slow a champion?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
   },
   {
@@ -476,6 +688,7 @@
    "label": "True damage to monsters and minions",
    "kind": "amount",
    "value": 1400,
+   "ask": "How much true damage does Primal Smite deal to a monster?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Smite"
   },
   {
@@ -484,15 +697,17 @@
    "label": "Channel time",
    "kind": "seconds",
    "value": 3,
+   "ask": "How many seconds does Teleport channel?",
    "name": "Teleport",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
   },
   {
    "id": "teleport-unleash",
    "spell": "Teleport",
-   "label": "Becomes Unleashed Teleport at (seconds into the game)",
-   "kind": "seconds",
-   "value": 600,
+   "label": "Becomes Unleashed Teleport at minute",
+   "kind": "amount",
+   "value": 10,
+   "ask": "At what minute of the game does Teleport become Unleashed Teleport?",
    "name": "Teleport",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
   },
@@ -501,8 +716,9 @@
    "spell": "Teleport",
    "name": "Unleashed Teleport",
    "label": "Cooldown at level 1",
-   "kind": "seconds",
+   "kind": "cooldown",
    "value": 330,
+   "ask": "What is Unleashed Teleport's cooldown at level 1 (in seconds)?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
   },
   {
@@ -510,8 +726,9 @@
    "spell": "Teleport",
    "name": "Unleashed Teleport",
    "label": "Cooldown from level 10",
-   "kind": "seconds",
+   "kind": "cooldown",
    "value": 240,
+   "ask": "What is Unleashed Teleport's cooldown from level 10 on (in seconds)?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
   },
   {
@@ -521,6 +738,7 @@
    "label": "Bonus move speed on arrival",
    "kind": "percent",
    "value": 50,
+   "ask": "How much % bonus move speed does Unleashed Teleport give on arrival?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
   },
   {
@@ -530,6 +748,7 @@
    "label": "Move speed duration on arrival",
    "kind": "seconds",
    "value": 3,
+   "ask": "How many seconds does Unleashed Teleport's move speed last after arrival?",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Teleport"
   },
   {
@@ -538,6 +757,7 @@
    "label": "Mana restored to you (% of maximum)",
    "kind": "percent",
    "value": 50,
+   "ask": "How much % of your maximum mana does Clarity restore?",
    "name": "Clarity",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Clarity"
   },
@@ -547,6 +767,7 @@
    "label": "Mana restored to allies (% of maximum)",
    "kind": "percent",
    "value": 25,
+   "ask": "How much % of an ally's maximum mana does Clarity restore?",
    "name": "Clarity",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Clarity"
   },
@@ -556,6 +777,7 @@
    "label": "True damage at level 1",
    "kind": "amount",
    "value": 15,
+   "ask": "How much true damage does Mark deal at level 1?",
    "name": "Mark",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Mark"
   },
@@ -565,6 +787,7 @@
    "label": "True damage at level 18",
    "kind": "amount",
    "value": 100,
+   "ask": "How much true damage does Mark deal at level 18?",
    "name": "Mark",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Mark"
   },
@@ -574,6 +797,7 @@
    "label": "Reveal (and Dash window) duration",
    "kind": "seconds",
    "value": 3,
+   "ask": "How many seconds does Mark reveal the enemy it hits?",
    "name": "Mark",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Mark"
   }

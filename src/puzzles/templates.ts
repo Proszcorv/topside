@@ -1,15 +1,17 @@
-import { buffs, champions, items, lore, monsterMeta, monsters, rift, skins, type Buff, type Champion, type Item, type Monster, type MonsterStat, type RiftFact } from '../data';
+import { buffs, champions, items, lore, monsterMeta, monsters, rift, skins, spellFacts, summonerMeta, summoners, type Buff, type Champion, type Item, type Monster, type MonsterStat, type RiftFact, type SpellFact } from '../data';
 
 const num = new Intl.NumberFormat('en-US');
 
 /** Question categories; one daily never repeats a category. */
-export const CATEGORIES = ['Champion stats', 'Release', 'Skins', 'Item cost', 'Item stats', 'Regions', 'Height', 'Age', 'Monsters', 'Buffs', 'The Rift'] as const;
+export const CATEGORIES = ['Champion stats', 'Release', 'Skins', 'Item cost', 'Item stats', 'Regions', 'Height', 'Age', 'Monsters', 'Buffs', 'The Rift', 'Summoner spells'] as const;
 
 /**
  * First daily with the Monsters, Buffs and The Rift questions. Earlier dailies draw
  * from the older templates only, so they replay exactly as they were played.
  */
 export const MONSTERS_FROM = '2026-12-19';
+/** First daily with the Summoner spells questions; earlier dailies replay unchanged. */
+export const SPELLS_FROM = '2026-12-24';
 export type Category = (typeof CATEGORIES)[number];
 
 interface TemplateBase {
@@ -141,6 +143,20 @@ function riftQuestions(id: string, kind: RiftFact['kind'], title: string, unit: 
     ask: (n) => `How much is it for ${n}?`, unit, scale: scaleFor(100), scaleFor,
     subjects: lazy(() => rift.filter((f) => f.kind === kind).map((f) => ({ id: `rift:${f.id}`, name: f.name, value: f.value, ask: f.ask }))),
     format, note: RIFT_NOTE,
+  };
+}
+
+const SPELL_NOTE = `Summoner's Rift summoner spells, patch ${summonerMeta.patch}; numbers from the League of Legends Wiki.`;
+const SR_SPELLS = new Set(summoners.filter((s) => s.modes.includes('SR')).map((s) => s.name));
+
+/** Summoner spell numbers of one kind (Summoner's Rift spells, none the sources disagree on); each brings its own question. */
+function spellQuestions(id: string, kind: SpellFact['kind'], title: string, unit: string, scaleFor: (v: number) => number, format: (v: number) => string): ClosestTemplate {
+  return {
+    id, category: 'Summoner spells', since: SPELLS_FROM, pool: 'fixed', title, question: '',
+    ask: (n) => `How much is it for ${n}?`, unit, scale: scaleFor(10), scaleFor,
+    subjects: lazy(() => spellFacts.filter((f) => f.kind === kind && !f.excluded && SR_SPELLS.has(f.spell))
+      .map((f) => ({ id: `spell:${f.id}`, name: f.name, value: f.value, ask: f.ask }))),
+    format, note: SPELL_NOTE,
   };
 }
 
@@ -362,6 +378,11 @@ export const CLOSEST_TEMPLATES: readonly ClosestTemplate[] = [
   riftQuestions('rift-health', 'health', 'Structure health', 'HP', (v) => Math.max(100, v * 0.08), (v) => `${num.format(v)} HP`),
   riftQuestions('rift-gold', 'gold', 'Rift gold', 'gold', (v) => Math.max(2, v * 0.12), (v) => `${num.format(v)} gold`),
   riftQuestions('rift-rules', 'other', 'Rift rules', '', (v) => Math.max(1, v * 0.12), plain),
+  spellQuestions('spell-cooldown', 'cooldown', 'Spell cooldown', 'seconds', (v) => Math.max(5, v * 0.1), (v) => count(v, 'second')),
+  spellQuestions('spell-seconds', 'seconds', 'Spell timer', 'seconds', (v) => Math.max(1, v * 0.12), (v) => count(v, 'second')),
+  spellQuestions('spell-percent', 'percent', 'Spell %', '%', (v) => Math.max(1, v * 0.25), (v) => `${num.format(v)}%`),
+  spellQuestions('spell-amount', 'amount', 'Spell value', '', (v) => Math.max(1, v * 0.15), plain),
+  spellQuestions('spell-range', 'range', 'Spell range', 'units', (v) => Math.max(25, v * 0.1), (v) => `${num.format(v)} units`),
 ];
 
 /** The banding scale of a template for a given true value. */

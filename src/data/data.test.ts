@@ -138,5 +138,10 @@ describe('summoner spell snapshot', () => {
     const names = new Set(summoners.map((s) => s.name));
     for (const f of spellFacts) expect(names.has(f.spell), f.id).toBe(true);
     expect(new Set(spellFacts.map((f) => f.id)).size).toBe(spellFacts.length);
+    for (const f of spellFacts) expect(f.ask.endsWith('?'), f.id).toBe(true);
+    // answers are typed as whole numbers
+    for (const f of spellFacts) if (!f.excluded) expect(Number.isInteger(f.value), f.id).toBe(true);
+    for (const t of CLOSEST_TEMPLATES.filter((x) => x.category === 'Summoner spells')) expect(valuesOf(t).length, t.id).toBeGreaterThanOrEqual(3);
+    expect(spellFacts.find((f) => f.id === 'ignite-18')?.value).toBe(475);
   });
 });

@@ -8,7 +8,7 @@ import { buffs, champions, items, lore, meta, monsterMeta, monsters, rift, spell
 import { normalize } from '../game/search';
 import { LEGAL } from '../game/name';
 import { CATEGORY_BLOCK } from '../game/state';
-import { askOf, canName, CATEGORIES, CLOSEST_TEMPLATES, scaleOf, valuesOf } from '../puzzles/templates';
+import { askOf, canName, CATEGORIES, CLOSEST_TEMPLATES, scaleOf, SPELLS_FROM, valuesOf } from '../puzzles/templates';
 import { el } from '../ui/dom';
 
 const CDN = `https://ddragon.leagueoflegends.com/cdn/${meta.patch}/img`;
@@ -189,7 +189,16 @@ const sval = (stat: SpellStat, text: (s: SummonerSpell) => string) => (s: Summon
   span.title = why;
   return span;
 };
-const factValue = (f: SpellFact) => (f.kind === 'percent' ? `${dec.format(f.value)}%` : f.kind === 'seconds' ? `${dec.format(f.value)} s` : dec.format(f.value));
+const factValue = (f: SpellFact) => (f.kind === 'percent' ? `${dec.format(f.value)}%` : f.kind === 'seconds' || f.kind === 'cooldown' ? `${dec.format(f.value)} s` : f.kind === 'range' ? `${dec.format(f.value)} units` : dec.format(f.value));
+/** Summoner spell numbers the game asks: Summoner's Rift spells, none kept out. */
+const askedFact = (f: SpellFact) => !f.excluded && !!summoners.find((s) => s.name === f.spell)?.modes.includes('SR');
+/** A spell number with its question; numbers the game never asks are marked, with the reason. */
+function factCell(f: SpellFact): Node {
+  const d = el('div');
+  const why = f.excluded ?? (askedFact(f) ? '' : 'ARAM spells are not asked.');
+  d.append(why ? el('span', 'unsure', `${factValue(f)}*`) : factValue(f), el('p', 'sub', why ? `${f.ask} Not asked: ${why}` : f.ask));
+  return d;
+}
 const factsOf = (s: SummonerSpell) => spellFacts.filter((f) => f.spell === s.name);
 const modeText = (s: SummonerSpell) => s.modes.map((m) => (m === 'SR' ? "Summoner's Rift" : m)).join(', ');
 
@@ -199,7 +208,7 @@ const SUMMONER_COLS: Column<SummonerSpell>[] = [
   { key: 'cooldown', label: 'Cooldown', value: (s) => s.cooldown, render: sval('cooldown', (s) => `${num.format(s.cooldown)} s`), num: true },
   { key: 'range', label: 'Range', value: (s) => s.range ?? -1, render: sval('range', (s) => (s.range === null ? s.rangeText : num.format(s.range))), num: true },
   { key: 'level', label: 'Unlock level', value: (s) => s.level, render: sval('level', (s) => String(s.level)), num: true },
-  { key: 'numbers', label: 'Numbers', value: (s) => factsOf(s).length, num: true },
+  { key: 'numbers', label: 'Questions', value: (s) => factsOf(s).filter(askedFact).length, num: true },
 ];
 
 // ------------------------------------------------------------------ state
@@ -408,7 +417,7 @@ function renderTable(): void {
     note.textContent = `Summoner's Rift numbers from the League of Legends Wiki (fetched ${monsterMeta.fetchedAt}); the data script stops if one changes. Passive gold and death timers are also checked against the game files.`;
   } else if (state.tab === 'summoners') {
     table.after(note);
-    note.textContent = `Summoner spells of Summoner's Rift and ARAM (patch ${summonerMeta.patch}, fetched ${summonerMeta.fetchedAt}): the League of Legends Wiki's spell data, with cooldown, range and unlock level checked against Data Dragon. * the two sources disagree (hover for both numbers). Click a spell for its full effect and every number in it.`;
+    note.textContent = `Summoner spells of Summoner's Rift and ARAM (patch ${summonerMeta.patch}, fetched ${summonerMeta.fetchedAt}): the League of Legends Wiki's spell data, with cooldown, range and unlock level checked against Data Dragon. * the two sources disagree (hover for both numbers). Questions: Summoner's Rift spells only, in dailies from ${SPELLS_FROM}. Click a spell for its full effect and every number with its question.`;
   } else note.remove();
 }
 
@@ -465,7 +474,7 @@ function showDetail(r: Row): void {
     }
     const facts = factsOf(s);
     for (const name of [...new Set(facts.map((f) => f.name))]) {
-      parts.push(el('h3', '', name === s.name ? 'Numbers' : `Numbers: ${name}`), dl(facts.filter((f) => f.name === name).map((f) => [f.label, factValue(f)])));
+      parts.push(el('h3', '', name === s.name ? 'Numbers' : `Numbers: ${name}`), dl(facts.filter((f) => f.name === name).map((f) => [f.label, factCell(f)])));
     }
     detail.replaceChildren(...parts);
   } else if ('group' in r) {

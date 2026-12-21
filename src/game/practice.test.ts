@@ -20,7 +20,7 @@ describe('practice', () => {
 
   it('offers every category', () => {
     expect(practiceCategories().map((c) => c.category)).toContain('Item cost');
-    expect(practiceCategories()).toHaveLength(11);
+    expect(practiceCategories()).toHaveLength(12);
   });
 
   it('sums up a run', () => {

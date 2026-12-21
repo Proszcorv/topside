@@ -50,59 +50,68 @@ interface FactConfig extends Omit<SpellFact, 'wiki' | 'name'> {
   check: string;
 }
 
+const IGNITE_TICK = 'Too fine a number to guess.';
+const FLASH_RANGE = 'Sources disagree: 400 on the wiki, 425 in Data Dragon.';
+
 const FACTS: FactConfig[] = [
-  { id: 'barrier-shield-1', spell: 'Barrier', label: 'Shield at level 1', kind: 'amount', value: 100, check: '{{pplevel|100 to 460}}' },
-  { id: 'barrier-shield-18', spell: 'Barrier', label: 'Shield at level 18', kind: 'amount', value: 460, check: '{{pplevel|100 to 460}}' },
-  { id: 'barrier-duration', spell: 'Barrier', label: 'Shield duration', kind: 'seconds', value: 2.5, check: 'for {{fd|2.5}} seconds' },
+  { id: 'barrier-shield-1', spell: 'Barrier', label: 'Shield at level 1', kind: 'amount', value: 100, ask: "How much damage does Barrier's shield absorb at level 1?", check: '{{pplevel|100 to 460}}' },
+  { id: 'barrier-shield-18', spell: 'Barrier', label: 'Shield at level 18', kind: 'amount', value: 460, ask: "How much damage does Barrier's shield absorb at level 18?", check: '{{pplevel|100 to 460}}' },
+  { id: 'barrier-duration', spell: 'Barrier', label: 'Shield duration', kind: 'seconds', value: 2.5, ask: "How many seconds does Barrier's shield last?", excluded: 'Not a whole number; answers are typed as whole numbers.', check: 'for {{fd|2.5}} seconds' },
 
-  { id: 'cleanse-tenacity', spell: 'Cleanse', label: 'Tenacity', kind: 'percent', value: 75, check: 'grants you 75% {{tip|tenacity}} for 3 seconds' },
-  { id: 'cleanse-duration', spell: 'Cleanse', label: 'Tenacity duration', kind: 'seconds', value: 3, check: 'grants you 75% {{tip|tenacity}} for 3 seconds' },
+  { id: 'cleanse-tenacity', spell: 'Cleanse', label: 'Tenacity', kind: 'percent', value: 75, ask: 'How much % tenacity does Cleanse give?', check: 'grants you 75% {{tip|tenacity}} for 3 seconds' },
+  { id: 'cleanse-duration', spell: 'Cleanse', label: 'Tenacity duration', kind: 'seconds', value: 3, ask: "How many seconds does Cleanse's tenacity last?", check: 'grants you 75% {{tip|tenacity}} for 3 seconds' },
 
-  { id: 'exhaust-duration', spell: 'Exhaust', label: 'Duration', kind: 'seconds', value: 3, check: 'for 3 seconds, {{tip|slow|slowing}} them by 40%' },
-  { id: 'exhaust-slow', spell: 'Exhaust', label: 'Slow', kind: 'percent', value: 40, check: '{{tip|slow|slowing}} them by 40%' },
-  { id: 'exhaust-damage', spell: 'Exhaust', label: 'Damage reduction', kind: 'percent', value: 35, check: 'their damage dealt by 35%' },
+  { id: 'exhaust-duration', spell: 'Exhaust', label: 'Duration', kind: 'seconds', value: 3, ask: 'How many seconds does Exhaust last?', check: 'for 3 seconds, {{tip|slow|slowing}} them by 40%' },
+  { id: 'exhaust-slow', spell: 'Exhaust', label: 'Slow', kind: 'percent', value: 40, ask: 'How much % does Exhaust slow its target?', check: '{{tip|slow|slowing}} them by 40%' },
+  { id: 'exhaust-damage', spell: 'Exhaust', label: 'Damage reduction', kind: 'percent', value: 35, ask: "By how much % does Exhaust reduce its target's damage?", check: 'their damage dealt by 35%' },
 
-  { id: 'flash-distance', spell: 'Flash', label: 'Blink distance', kind: 'units', value: 400, check: '= "400 ([[Quick cast]])"' },
+  { id: 'flash-distance', spell: 'Flash', label: 'Blink distance', kind: 'range', value: 400, ask: 'How far does Flash blink (in units)?', excluded: FLASH_RANGE, check: '= "400 ([[Quick cast]])"' },
 
-  { id: 'ghost-ms-1', spell: 'Ghost', label: 'Bonus move speed at level 1', kind: 'percent', value: 24, check: '{{pplevel|key=%|24 to 48}}' },
-  { id: 'ghost-ms-18', spell: 'Ghost', label: 'Bonus move speed at level 18', kind: 'percent', value: 48, check: '{{pplevel|key=%|24 to 48}}' },
-  { id: 'ghost-duration', spell: 'Ghost', label: 'Duration', kind: 'seconds', value: 10, check: 'movement speed}}}} for 10 seconds' },
+  { id: 'ghost-ms-1', spell: 'Ghost', label: 'Bonus move speed at level 1', kind: 'percent', value: 24, ask: 'How much % bonus move speed does Ghost give at level 1?', check: '{{pplevel|key=%|24 to 48}}' },
+  { id: 'ghost-ms-18', spell: 'Ghost', label: 'Bonus move speed at level 18', kind: 'percent', value: 48, ask: 'How much % bonus move speed does Ghost give at level 18?', check: '{{pplevel|key=%|24 to 48}}' },
+  { id: 'ghost-duration', spell: 'Ghost', label: 'Duration', kind: 'seconds', value: 10, ask: 'How many seconds does Ghost last?', check: 'movement speed}}}} for 10 seconds' },
 
-  { id: 'heal-1', spell: 'Heal', label: 'Heal at level 1', kind: 'amount', value: 80, check: '{{pplevel|80 to 318|color=heal}}' },
-  { id: 'heal-18', spell: 'Heal', label: 'Heal at level 18', kind: 'amount', value: 318, check: '{{pplevel|80 to 318|color=heal}}' },
-  { id: 'heal-ms', spell: 'Heal', label: 'Bonus move speed', kind: 'percent', value: 30, check: "30% '''bonus total''' movement speed}}}} for 1 second" },
-  { id: 'heal-ms-duration', spell: 'Heal', label: 'Move speed duration', kind: 'seconds', value: 1, check: "30% '''bonus total''' movement speed}}}} for 1 second" },
-  { id: 'heal-again', spell: 'Heal', label: 'Less healing on a second Heal (within 35 s)', kind: 'percent', value: 50, check: "within 35 seconds cause subsequent '''Heal''' casts on them to restore 50% less health" },
-  { id: 'heal-again-window', spell: 'Heal', label: 'Window of the reduced second Heal', kind: 'seconds', value: 35, check: "within 35 seconds cause subsequent '''Heal''' casts" },
+  { id: 'heal-1', spell: 'Heal', label: 'Heal at level 1', kind: 'amount', value: 80, ask: 'How much health does Heal restore at level 1?', check: '{{pplevel|80 to 318|color=heal}}' },
+  { id: 'heal-18', spell: 'Heal', label: 'Heal at level 18', kind: 'amount', value: 318, ask: 'How much health does Heal restore at level 18?', check: '{{pplevel|80 to 318|color=heal}}' },
+  { id: 'heal-ms', spell: 'Heal', label: 'Bonus move speed', kind: 'percent', value: 30, ask: 'How much % bonus move speed does Heal give?', check: "30% '''bonus total''' movement speed}}}} for 1 second" },
+  { id: 'heal-ms-duration', spell: 'Heal', label: 'Move speed duration', kind: 'seconds', value: 1, ask: "How many seconds does Heal's move speed last?", check: "30% '''bonus total''' movement speed}}}} for 1 second" },
+  { id: 'heal-again', spell: 'Heal', label: 'Less healing on a second Heal (within 35 s)', kind: 'percent', value: 50, ask: 'How much % less does a second Heal restore on a champion healed shortly before?', check: "within 35 seconds cause subsequent '''Heal''' casts on them to restore 50% less health" },
+  { id: 'heal-again-window', spell: 'Heal', label: 'Window of the reduced second Heal', kind: 'seconds', value: 35, ask: 'Within how many seconds does a second Heal on the same champion restore less?', check: "within 35 seconds cause subsequent '''Heal''' casts" },
 
-  { id: 'ignite-1', spell: 'Ignite', label: 'Total true damage at level 1', kind: 'amount', value: 70, check: '{{pplevel|70; then +20*x for 4;then +25*x|' },
+  { id: 'ignite-1', spell: 'Ignite', label: 'Total true damage at level 1', kind: 'amount', value: 70, ask: 'How much total true damage does Ignite deal at level 1?', check: '{{pplevel|70; then +20*x for 4;then +25*x|' },
   // 70, +20 a level up to level 5, then +25 a level: 70 + 4×20 + 13×25
-  { id: 'ignite-18', spell: 'Ignite', label: 'Total true damage at level 18', kind: 'amount', value: 475, check: 'formula=70 base, then +20 per level until level 5, then +25 per level.' },
-  { id: 'ignite-duration', spell: 'Ignite', label: 'Burn duration (and Grievous Wounds)', kind: 'seconds', value: 5, check: 'on fire for 5 seconds' },
-  { id: 'ignite-tick', spell: 'Ignite', label: 'Time between damage ticks', kind: 'seconds', value: 1.056, check: 'every {{fd|1.056}} seconds' },
+  { id: 'ignite-18', spell: 'Ignite', label: 'Total true damage at level 18', kind: 'amount', value: 475, ask: 'How much total true damage does Ignite deal at level 18?', check: 'formula=70 base, then +20 per level until level 5, then +25 per level.' },
+  { id: 'ignite-duration', spell: 'Ignite', label: 'Burn duration (and Grievous Wounds)', kind: 'seconds', value: 5, ask: 'How many seconds does Ignite burn its target?', check: 'on fire for 5 seconds' },
+  { id: 'ignite-tick', spell: 'Ignite', label: 'Time between damage ticks', kind: 'seconds', value: 1.056, ask: 'How many seconds pass between two damage ticks of Ignite?', excluded: IGNITE_TICK, check: 'every {{fd|1.056}} seconds' },
 
-  { id: 'smite-damage', spell: 'Smite', label: 'True damage to monsters and minions', kind: 'amount', value: 600, check: '{{as|600 true damage}}' },
-  { id: 'smite-pets', spell: 'Smite', label: 'True damage to pets', kind: 'amount', value: 40, check: 'deals {{as|40 true damage}} instead' },
-  { id: 'smite-treats', spell: 'Smite', label: 'Treats until Unleashed Smite', kind: 'amount', value: 15, check: 'once a jungle pet is fed 15 treats' },
-  { id: 'unleashed-smite-damage', spell: 'Smite', name: 'Unleashed Smite', label: 'True damage to monsters and minions', kind: 'amount', value: 1000, check: '{{as|1000 true damage}}' },
-  { id: 'unleashed-smite-treats', spell: 'Smite', name: 'Unleashed Smite', label: 'Treats until Primal Smite', kind: 'amount', value: 35, check: 'once a jungle pet is fed 35 treats' },
-  { id: 'unleashed-smite-slow', spell: 'Smite', name: 'Unleashed Smite', label: 'Slow on champions', kind: 'percent', value: 20, check: 'the target by 20% for 2 seconds' },
-  { id: 'primal-smite-damage', spell: 'Smite', name: 'Primal Smite', label: 'True damage to monsters and minions', kind: 'amount', value: 1400, check: '{{as|1400 true damage}}' },
+  { id: 'smite-damage', spell: 'Smite', label: 'True damage to monsters and minions', kind: 'amount', value: 600, ask: 'How much true damage does Smite deal to a monster?', check: '{{as|600 true damage}}' },
+  { id: 'smite-pets', spell: 'Smite', label: 'True damage to pets', kind: 'amount', value: 40, ask: "How much true damage does Smite deal to a champion's pet?", check: 'deals {{as|40 true damage}} instead' },
+  { id: 'smite-treats', spell: 'Smite', label: 'Treats until Unleashed Smite', kind: 'amount', value: 15, ask: 'How many treats must a jungle pet eat until Smite becomes Unleashed Smite?', check: 'once a jungle pet is fed 15 treats' },
+  { id: 'smite-recharge', spell: 'Smite', label: 'Seconds until a charge comes back', kind: 'cooldown', value: 90, ask: 'How many seconds does it take for a Smite charge to come back?', check: '["recharge"]    = "90"' },
+  { id: 'unleashed-smite-damage', spell: 'Smite', name: 'Unleashed Smite', label: 'True damage to monsters and minions', kind: 'amount', value: 1000, ask: 'How much true damage does Unleashed Smite deal to a monster?', check: '{{as|1000 true damage}}' },
+  { id: 'unleashed-smite-treats', spell: 'Smite', name: 'Unleashed Smite', label: 'Treats until Primal Smite', kind: 'amount', value: 35, ask: 'After how many treats does a jungle pet turn Unleashed Smite into Primal Smite?', check: 'once a jungle pet is fed 35 treats' },
+  { id: 'unleashed-smite-slow', spell: 'Smite', name: 'Unleashed Smite', label: 'Slow on champions', kind: 'percent', value: 20, ask: 'How much % does Unleashed Smite slow a champion?', check: 'the target by 20% for 2 seconds' },
+  { id: 'primal-smite-damage', spell: 'Smite', name: 'Primal Smite', label: 'True damage to monsters and minions', kind: 'amount', value: 1400, ask: 'How much true damage does Primal Smite deal to a monster?', check: '{{as|1400 true damage}}' },
 
-  { id: 'teleport-channel', spell: 'Teleport', label: 'Channel time', kind: 'seconds', value: 3, check: 'channeling}} for 3 seconds' },
-  { id: 'teleport-unleash', spell: 'Teleport', label: 'Becomes Unleashed Teleport at (seconds into the game)', kind: 'seconds', value: 600, check: 'Upgrades to {{si|Unleashed Teleport|link=*none*}} at 10:00.' },
-  { id: 'unleashed-tp-cd-1', spell: 'Teleport', name: 'Unleashed Teleport', label: 'Cooldown at level 1', kind: 'seconds', value: 330, check: '{{pp|330 to 240 for 10|' },
-  { id: 'unleashed-tp-cd-10', spell: 'Teleport', name: 'Unleashed Teleport', label: 'Cooldown from level 10', kind: 'seconds', value: 240, check: '{{pp|330 to 240 for 10|' },
-  { id: 'unleashed-tp-ms', spell: 'Teleport', name: 'Unleashed Teleport', label: 'Bonus move speed on arrival', kind: 'percent', value: 50, check: "50% '''bonus total''' movement speed}}}} for 3 seconds" },
-  { id: 'unleashed-tp-ms-duration', spell: 'Teleport', name: 'Unleashed Teleport', label: 'Move speed duration on arrival', kind: 'seconds', value: 3, check: "50% '''bonus total''' movement speed}}}} for 3 seconds" },
+  { id: 'teleport-channel', spell: 'Teleport', label: 'Channel time', kind: 'seconds', value: 3, ask: 'How many seconds does Teleport channel?', check: 'channeling}} for 3 seconds' },
+  { id: 'teleport-unleash', spell: 'Teleport', label: 'Becomes Unleashed Teleport at minute', kind: 'amount', value: 10, ask: 'At what minute of the game does Teleport become Unleashed Teleport?', check: 'Upgrades to {{si|Unleashed Teleport|link=*none*}} at 10:00.' },
+  { id: 'unleashed-tp-cd-1', spell: 'Teleport', name: 'Unleashed Teleport', label: 'Cooldown at level 1', kind: 'cooldown', value: 330, ask: "What is Unleashed Teleport's cooldown at level 1 (in seconds)?", check: '{{pp|330 to 240 for 10|' },
+  { id: 'unleashed-tp-cd-10', spell: 'Teleport', name: 'Unleashed Teleport', label: 'Cooldown from level 10', kind: 'cooldown', value: 240, ask: "What is Unleashed Teleport's cooldown from level 10 on (in seconds)?", check: '{{pp|330 to 240 for 10|' },
+  { id: 'unleashed-tp-ms', spell: 'Teleport', name: 'Unleashed Teleport', label: 'Bonus move speed on arrival', kind: 'percent', value: 50, ask: 'How much % bonus move speed does Unleashed Teleport give on arrival?', check: "50% '''bonus total''' movement speed}}}} for 3 seconds" },
+  { id: 'unleashed-tp-ms-duration', spell: 'Teleport', name: 'Unleashed Teleport', label: 'Move speed duration on arrival', kind: 'seconds', value: 3, ask: "How many seconds does Unleashed Teleport's move speed last after arrival?", check: "50% '''bonus total''' movement speed}}}} for 3 seconds" },
 
-  { id: 'clarity-self', spell: 'Clarity', label: 'Mana restored to you (% of maximum)', kind: 'percent', value: 50, check: "50% '''maximum''' mana" },
-  { id: 'clarity-ally', spell: 'Clarity', label: 'Mana restored to allies (% of maximum)', kind: 'percent', value: 25, check: "25% of target's '''maximum''' mana" },
+  { id: 'clarity-self', spell: 'Clarity', label: 'Mana restored to you (% of maximum)', kind: 'percent', value: 50, ask: 'How much % of your maximum mana does Clarity restore?', check: "50% '''maximum''' mana" },
+  { id: 'clarity-ally', spell: 'Clarity', label: 'Mana restored to allies (% of maximum)', kind: 'percent', value: 25, ask: "How much % of an ally's maximum mana does Clarity restore?", check: "25% of target's '''maximum''' mana" },
 
-  { id: 'mark-damage-1', spell: 'Mark', label: 'True damage at level 1', kind: 'amount', value: 15, check: '{{pp|15 to 100}}' },
-  { id: 'mark-damage-18', spell: 'Mark', label: 'True damage at level 18', kind: 'amount', value: 100, check: '{{pp|15 to 100}}' },
-  { id: 'mark-reveal', spell: 'Mark', label: 'Reveal (and Dash window) duration', kind: 'seconds', value: 3, check: 'revealing}} them for 3 seconds' },
+  { id: 'mark-damage-1', spell: 'Mark', label: 'True damage at level 1', kind: 'amount', value: 15, ask: 'How much true damage does Mark deal at level 1?', check: '{{pp|15 to 100}}' },
+  { id: 'mark-damage-18', spell: 'Mark', label: 'True damage at level 18', kind: 'amount', value: 100, ask: 'How much true damage does Mark deal at level 18?', check: '{{pp|15 to 100}}' },
+  { id: 'mark-reveal', spell: 'Mark', label: 'Reveal (and Dash window) duration', kind: 'seconds', value: 3, ask: 'How many seconds does Mark reveal the enemy it hits?', check: 'revealing}} them for 3 seconds' },
 ];
+
+/** Cooldown questions whose plain wording would be wrong. */
+const COOLDOWN_ASK: Record<string, string> = {
+  Smite: 'How many seconds must you wait between two Smite casts?',
+};
 
 // ------------------------------------------------------------ wiki module
 
@@ -223,6 +232,23 @@ async function main(): Promise<void> {
   }
 
   const facts: SpellFact[] = [];
+  // cooldown and range of every spell, from the checked spell values
+  for (const s of spells) {
+    const wiki = s.wiki;
+    facts.push({
+      id: `${s.name.toLowerCase()}-cooldown`, spell: s.name, name: s.name, label: s.name === 'Smite' ? 'Time between casts' : 'Cooldown', kind: 'cooldown', value: s.cooldown,
+      ask: COOLDOWN_ASK[s.name] ?? `What is the cooldown of ${s.name} (in seconds)?`, wiki,
+      ...(s.excluded?.cooldown ? { excluded: s.excluded.cooldown } : {}),
+    });
+    // Flash's range is its blink distance, a number of its own below
+    if (s.range !== null && s.name !== 'Flash') {
+      facts.push({
+        id: `${s.name.toLowerCase()}-range`, spell: s.name, name: s.name, label: 'Cast range', kind: 'range', value: s.range,
+        ask: `What is the cast range of ${s.name} (in units)?`, wiki,
+        ...(s.excluded?.range ? { excluded: s.excluded.range } : {}),
+      });
+    }
+  }
   for (const { check, ...f } of FACTS) {
     const name = f.name ?? f.spell;
     if (!entry(module, name).includes(check)) throw new Error(`${f.id}: "${check}" not found in the wiki entry of ${name}; the value may have changed`);
@@ -253,7 +279,7 @@ async function main(): Promise<void> {
     facts,
   };
   await writeFile(new URL('../src/data/summoners.json', import.meta.url), JSON.stringify(data, null, 1) + '\n');
-  console.log(`${spells.length} summoner spells, ${facts.length} more numbers (patch ${patch})`);
+  console.log(`${spells.length} summoner spells, ${facts.length} numbers (patch ${patch})`);
   for (const line of report) console.log(`  ${line}`);
 }
 

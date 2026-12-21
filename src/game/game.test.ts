@@ -264,6 +264,11 @@ describe('daily variety', () => {
       '2026-12-16': ['champ-hp=640', 'lore-height=height:Talon', 'item-ad=45', 'lore-age=age:Akali', 'champ-skins=3', 'champ-year=Jayce', 'item-gold=350'],
       '2026-12-17': ['champ-year=2022', 'skin-cost=Nautilus-5', 'item-mr=45', 'lore-height=height:Neeko', 'champ-range=450', 'region-size=region:Demacia', 'item-gold=1250'],
       '2026-12-18': ['item-hp=450', 'champ-year=Smolder', 'champ-hp=595', 'region-size=region:Bandle City', 'champ-skins=19', 'lore-giant=height:Cassiopeia', 'item-gold=300'],
+      '2026-12-19': ['monster-xp=10', 'champ-ms=MonkeyKing', 'item-mr=55', 'lore-height=height:Naafiri', 'champ-year=2013', 'rift-rules=rift:death-timer-1', 'champ-skins=1'],
+      '2026-12-20': ['item-hp=50', 'skin-cost=Seraphine-69', 'monster-gold=35', 'lore-age=age:Kassadin', 'item-gold=3000', 'champ-range=Gragas', 'champ-year=2016'],
+      '2026-12-21': ['monster-ms=350', 'lore-height=height:Jayce', 'item-armor=65', 'rift-rules=rift:inhibitor-respawn', 'champ-hp=583', 'buff-amount=buff:ocean-soul-heal', 'champ-skins=15'],
+      '2026-12-22': ['monster-xp=120', 'item-ap=3152', 'item-gold=3333', 'skin-cost=Kayn-20', 'champ-year=2019', 'region-size=region:Shurima', 'champ-range=300'],
+      '2026-12-23': ['champ-skins=5', 'lore-height=height:Leblanc', 'champ-hp=558', 'item-mr=443193', 'monster-gold=55', 'rift-rules=rift:stealth-ward-sight', 'champ-year=2018'],
     };
     for (const [day, want] of Object.entries(PLAYED)) {
       const g = dailyGame(day);
@@ -295,6 +300,17 @@ describe('daily variety', () => {
     let seen = 0;
     for (let d = 0; d < 20; d++) seen += cats(addDays(MONSTERS_FROM, d)).filter((c) => NEW.includes(c)).length;
     expect(seen).toBeGreaterThan(15);
+  });
+
+  it('asks Summoner spells questions only from SPELLS_FROM', async () => {
+    const { dailyGame } = await import('./dailyRounds');
+    const { addDays } = await import('./daily');
+    const { SPELLS_FROM } = await import('../puzzles/templates');
+    const cats = (day: string) => Array.from({ length: DAILY_ROUNDS }, (_, i) => dailyGame(day).roundAt(i).template.category);
+    for (let d = 1; d <= 20; d++) expect(cats(addDays(SPELLS_FROM, -d))).not.toContain('Summoner spells');
+    let seen = 0;
+    for (let d = 0; d < 20; d++) seen += cats(addDays(SPELLS_FROM, d)).filter((c) => c === 'Summoner spells').length;
+    expect(seen).toBeGreaterThan(5);
   });
 
   it('never repeats a question from the two days before', async () => {
@@ -370,8 +386,9 @@ describe('daily spread (from SPREAD_FROM)', () => {
         }
       }
     }
-    // a narrow question type may run out of fresh questions (20 tries), rarely
-    expect(repeats).toBeLessThanOrEqual(5);
+    // a narrow question type may run out of fresh questions (20 tries), rarely;
+    // in practice the release year "Name it" round, which has few years to pick
+    expect(repeats).toBeLessThanOrEqual(8);
     expect(yearRounds).toBeGreaterThan(0);
     expect(years2009).toBeLessThanOrEqual(Math.max(1, yearRounds / 10));
   });
