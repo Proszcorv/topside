@@ -4,7 +4,7 @@
 _Frissítve: 2026-12-21_
 - Utolsó kész lépés: a 16.24.1-es skin-adatfrissítés (PR #2, 16c7f0f); előtte a telefonos nézet (5291e81) és a fix nap (39e4114).
 - Félbemaradt: nincs.
-- Kipróbálatlan: a telefonos nézet valódi telefonon.
+- Kipróbálatlan: nincs (a telefonos nézetet a felhasználó valódi telefonon kipróbálta).
 - Következő lépés: summoner spellek mint új kérdéskategória (például Ignite tick sebzése 1. szinten).
 - Nyitott adatkérdések: Krug HP 1400, Chemtech Drake AD 47, a békák száma; és a docs/scoring.md „1-gyel mellé legyen-e So close” kérdése.
 - A felhasználóra vár: semmi.
