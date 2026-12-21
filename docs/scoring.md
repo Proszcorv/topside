@@ -36,7 +36,7 @@ A „Mennyi?” és a „Nevezd meg” oszlop a **So close / Nice / Not bad / Of
 | Champion stats | Base HP (`champ-hp`) | HP | 410–696 | 40 | ±14 / ±50 / ±120 / ±240 | ±4 / ±40 / ±100 / ±200 |
 | Release | Release year (`champ-year`) | – | 2009–2026 | 2 | ±0,7 / ±2,5 / ±6 / ±12 | ±0,2 / ±2 / ±5 / ±10 |
 | Skins | Skins (`champ-skins`) | skins | 1–23 | 4 | ±1,4 / ±5 / ±12 / ±24 | ±0,4 / ±4 / ±10 / ±20 |
-| Skins | Skin release (`skin-year`) | – | 2009–2026 | 1.5 | ±0,5 / ±1,9 / ±4,5 / ±9 | – |
+| Skins | Skin release (`skin-year`) | – | 2009–2026 | 1,5 | ±0,5 / ±1,9 / ±4,5 / ±9 | – |
 | Skins | Skin price (`skin-cost`) | RP | 390–3250 | 150 | ±52,5 / ±188 / ±450 / ±900 | – |
 | Skins | Skin line (`skin-line`) | skins | 5–39 | 3 | ±1 / ±3,8 / ±9 / ±18 | – |
 | Regions | Region (`region-size`) | champions | 7–23 | 2 | ±0,7 / ±2,5 / ±6 / ±12 | – |
