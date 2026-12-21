@@ -650,6 +650,14 @@ body[data-layout="stack"] .card-q { font-size: 1.15em; }
 body[data-layout="stack"] .card-target { font-size: 2.2em; }
 body[data-layout="stack"] .suggest li:nth-child(n + 5) { display: none; }
 /* while typing: the card sits on the keyboard (top set by keyboardDock), suggestions as one row of chips */
+/* and the stage sits at the top of what is visible (a phone may pan the view toward the box) */
+body[data-layout="stack"].typing #wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  z-index: 4;
+}
 body[data-layout="stack"].typing .card:not(.end) {
   position: fixed;
   left: 0;

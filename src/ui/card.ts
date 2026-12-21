@@ -32,21 +32,27 @@ const BAND_TEXT: Record<Band, string> = {
 
 /**
  * Portrait phones: while typing, the card sits right on top of the keyboard
- * (the visible part of the page, from visualViewport) and the stage above it
- * slides so the airship stays in the middle of what is left. Nothing scrolls,
- * so the question never leaves the screen.
+ * and the stage sits at the top of what is visible (both from visualViewport:
+ * a phone may pan the view toward a newly focused box, so neither follows the
+ * page). The stage slides so the airship stays in the middle of the room left
+ * above the card. Nothing scrolls, so the question never leaves the screen.
+ * One dock for the page: moving from one question's box to the next (endless,
+ * or an answer sent with Enter) keeps it in place instead of a blink.
  */
-function keyboardDock(card: HTMLElement, input: HTMLInputElement): void {
+const dock = (() => {
   const vv = window.visualViewport;
-  const wrap = document.getElementById('wrap');
-  const canvas = document.getElementById('scene');
+  let card: HTMLElement | null = null;
+  let leaving = 0;
+  const parts = () => ({ wrap: document.getElementById('wrap'), canvas: document.getElementById('scene') });
   const place = () => {
-    if (!document.body.classList.contains('typing')) return;
+    if (!card) return;
     if (window.scrollY) window.scrollTo(0, 0);
     const top = vv ? vv.offsetTop : 0;
     const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
     card.style.top = `${Math.round(bottom - card.offsetHeight)}px`;
+    const { wrap, canvas } = parts();
     if (wrap && canvas) {
+      wrap.style.top = `${Math.round(top)}px`;
       // the stage height left above the card; keep the ship (mid-stage) in its middle
       const free = bottom - top - card.offsetHeight;
       const h = wrap.offsetHeight;
@@ -55,23 +61,45 @@ function keyboardDock(card: HTMLElement, input: HTMLInputElement): void {
     }
   };
   const stop = () => {
+    if (!card) return;
     document.body.classList.remove('typing');
     card.style.top = '';
+    const { wrap, canvas } = parts();
+    if (wrap) wrap.style.top = '';
     if (canvas) canvas.style.translate = '';
     vv?.removeEventListener('resize', place);
     vv?.removeEventListener('scroll', place);
+    card = null;
   };
-  input.addEventListener('focus', () => {
-    if (document.body.dataset.layout !== 'stack') return;
-    document.body.classList.add('typing');
-    place();
-    requestAnimationFrame(place);
-    vv?.addEventListener('resize', place);
-    vv?.addEventListener('scroll', place);
-  });
+  return {
+    start(c: HTMLElement): void {
+      clearTimeout(leaving);
+      if (document.body.dataset.layout !== 'stack') return;
+      if (!card) {
+        vv?.addEventListener('resize', place);
+        vv?.addEventListener('scroll', place);
+      }
+      card = c;
+      document.body.classList.add('typing');
+      place();
+      requestAnimationFrame(place);
+    },
+    /** A box lost focus: let go unless the next box takes it right away. */
+    leave(): void {
+      clearTimeout(leaving);
+      leaving = window.setTimeout(() => {
+        if (!(document.activeElement instanceof HTMLInputElement && card?.contains(document.activeElement))) stop();
+      }, 120);
+    },
+    place: () => requestAnimationFrame(place),
+  };
+})();
+
+function keyboardDock(card: HTMLElement, input: HTMLInputElement): void {
+  input.addEventListener('focus', () => dock.start(card));
   // the suggestion chips change the card's height
-  input.addEventListener('input', () => requestAnimationFrame(place));
-  input.addEventListener('blur', stop);
+  input.addEventListener('input', dock.place);
+  input.addEventListener('blur', () => dock.leave());
 }
 
 const smooth = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
