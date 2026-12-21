@@ -1,4 +1,5 @@
 import { sound } from '../audio/sound';
+import { parseNumber } from '../game/number';
 import { champions, items, meta, monsters } from '../data';
 import { comboMultiplier } from '../game/scoring';
 import type { Scored } from '../game/state';
@@ -112,11 +113,6 @@ const smooth = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduc
 
 const signed = (m: number) => (m >= 0 ? `+${m} m` : `−${-m} m`);
 
-/** Digits only, so "3 500", "3.500" and "3500 gold" all read as 3500. */
-export function parseNumber(s: string): number | null {
-  const digits = s.replace(/[^0-9]/g, '');
-  return digits ? Number(digits) : null;
-}
 
 /**
  * A brass pressure gauge that counts down the time left: the needle swings
@@ -285,7 +281,8 @@ export class RoundCard {
       };
     } else {
       r.append(head, el('div', 'card-target subject', round.subject.name), el('p', 'card-q', askOf(t, round.subject)), box);
-      input.inputMode = 'numeric';
+      // 'decimal' gives phones a dot or comma key (passive gold is 20.4)
+      input.inputMode = 'decimal';
       input.placeholder = 'Type a number…';
       input.setAttribute('aria-label', askOf(t, round.subject));
       if (t.unit) box.append(el('span', 'card-unit', t.unit));

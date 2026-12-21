@@ -17,6 +17,8 @@ export const ENDLESS_START = 400;
  */
 /** Within each block of this many rounds (a whole daily), no category repeats. */
 export const CATEGORY_BLOCK = 7;
+/** Name rounds of a daily from FRESH_FROM (the 1st, 3rd and 5th); the rest are guess rounds. */
+export const FRESH_NAME_ROUNDS = 3;
 
 /** Question types and exact questions to keep out of a daily. */
 export interface Avoid {
@@ -49,7 +51,49 @@ export class RoundSource {
     private readonly seen?: Record<string, number>,
     /** Name targets weighted against crowded values (see makeNameRound); endless always is. */
     private readonly spreadTargets = false,
+    /** Daily (from FRESH_FROM): how often each category, question type and question came in the last days (see makeFresh). */
+    private readonly fresh?: Readonly<Record<string, number>>,
   ) {}
+
+  /**
+   * Daily from FRESH_FROM: new questions first. Three name rounds (1st, 3rd,
+   * 5th); each round takes one of the categories asked least in the last days
+   * (a little chance among the near-least, so days differ), then its least
+   * asked question type, then a question not asked in those days. A category
+   * with none left gives way to another; a repeat comes only when no category
+   * of the day has a fresh question.
+   */
+  private makeFresh(i: number, counts: Readonly<Record<string, number>>): Round {
+    const n = (k: string) => counts[k] ?? 0;
+    const naming = i % 2 === 0 && i < FRESH_NAME_ROUNDS * 2;
+    const fits = (t: ClosestTemplate) => !naming || canName(t);
+    const spent = new Set<string>();
+    for (let tries = 0; ; tries++) {
+      const open = this.templates.filter((t) => fits(t) && !this.usedCategories.has(t.category));
+      let pool = open.filter((t) => !spent.has(t.category));
+      const lastResort = !pool.length;
+      if (lastResort) pool = open.length ? open : this.templates.filter(fits);
+      const cats = [...new Set(pool.map((t) => t.category))];
+      const low = Math.min(...cats.map((c) => n(`cat:${c}`)));
+      const category = this.pick(cats.filter((c) => n(`cat:${c}`) <= low + 1));
+      const inCat = pool.filter((t) => t.category === category);
+      const lowT = Math.min(...inCat.map((t) => n(t.id)));
+      const t = this.pick(inCat.filter((x) => n(x.id) === lowT));
+      const isNew = (q: string) => n(`q:${t.id}=${q}`) === 0;
+      const round = naming && canName(t)
+        ? makeNameRound(t, this.rng, true, (v) => isNew(String(v)))
+        : makeGuessRound(t, this.rng, this.asked, (id) => isNew(id));
+      if (!hasPerfect(round) && tries < 40) continue;
+      if (n(`q:${questionKey(round)}`) > 0 && !lastResort && tries < 40) {
+        // every question of this type was asked lately; another type or category
+        if (inCat.every((x) => x === t || n(x.id) > lowT)) spent.add(category);
+        continue;
+      }
+      if (round.kind === 'guess') this.asked.add(round.subject.id);
+      this.usedCategories.add(category);
+      return round;
+    }
+  }
 
   /** The least asked of `list` (all of it without counts), by `key`. */
   /**
@@ -114,6 +158,7 @@ export class RoundSource {
   private make(i: number): Round {
     if (i % CATEGORY_BLOCK === 0) this.usedCategories.clear();
     if (this.seen) return this.makeSpread(this.seen);
+    if (this.fresh) return this.makeFresh(i, this.fresh);
     const naming = i % 2 === 0;
     let eligible = (t: ClosestTemplate) => !this.recent.includes(t.id) && (!naming || canName(t));
     // A narrow template list (practice: one category) may have nothing left
@@ -177,6 +222,8 @@ export interface GameOptions {
   seen?: Record<string, number>;
   /** Daily (from SPREAD_FROM): name targets weighted against crowded values. */
   spreadTargets?: boolean;
+  /** Daily (from FRESH_FROM): counts of the last days, see RoundSource.makeFresh. */
+  fresh?: Readonly<Record<string, number>>;
 }
 
 /**
@@ -214,7 +261,7 @@ export class Game {
   private readonly source: RoundSource;
 
   constructor(rng: () => number, opts: GameOptions) {
-    this.source = new RoundSource(rng, opts.avoid, opts.templates, opts.seen, opts.spreadTargets);
+    this.source = new RoundSource(rng, opts.avoid, opts.templates, opts.seen, opts.spreadTargets, opts.fresh);
     this.total = opts.total;
     this.open = opts.open ?? false;
     this.altitude = opts.startAltitude ?? 0;

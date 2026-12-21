@@ -257,7 +257,7 @@ function select(label: string, options: string[], value: string, onChange: (v: s
 function renderTools(): void {
   if (state.tab === 'questions') {
     tools.replaceChildren(el('p', 'hint',
-      `${CATEGORIES.length} categories, ${CLOSEST_TEMPLATES.length} question types. Every question of a daily flight (${CATEGORY_BLOCK} rounds) comes from a different category; "Name it" and "How much?" rounds take turns.`));
+      `${CATEGORIES.length} categories, ${CLOSEST_TEMPLATES.length} question types. Every question of a daily flight (${CATEGORY_BLOCK} rounds) comes from a different category: rounds 1, 3 and 5 are "Name it", the rest "How much?". The categories and question types asked least in the last week come first, and no question comes back within 30 days.`));
     return;
   }
   const search = el('input', 'search');

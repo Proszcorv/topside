@@ -415,7 +415,6 @@
    "kind": "seconds",
    "value": 2.5,
    "ask": "How many seconds does Barrier's shield last?",
-   "excluded": "Not a whole number; answers are typed as whole numbers.",
    "name": "Barrier",
    "wiki": "https://wiki.leagueoflegends.com/en-us/Barrier"
   },

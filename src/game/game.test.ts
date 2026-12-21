@@ -386,10 +386,41 @@ describe('daily spread (from SPREAD_FROM)', () => {
         }
       }
     }
-    // a narrow question type may run out of fresh questions (20 tries), rarely;
-    // in practice the release year "Name it" round, which has few years to pick
-    expect(repeats).toBeLessThanOrEqual(8);
+    // a narrow question type may run out of fresh questions (20 tries), rarely
+    expect(repeats).toBeLessThanOrEqual(5);
     expect(yearRounds).toBeGreaterThan(0);
     expect(years2009).toBeLessThanOrEqual(Math.max(1, yearRounds / 10));
+  });
+});
+
+describe('daily fresh questions (from FRESH_FROM)', () => {
+  it('repeats no question within 30 days, spreads the categories and keeps three name rounds', async () => {
+    const { dailyGame, FRESH_FROM } = await import('./dailyRounds');
+    const { addDays } = await import('./daily');
+    const { CATEGORIES } = await import('../puzzles/templates');
+    const seen = new Map<string, string>();
+    const days = new Map<string, number>();
+    let repeats = 0;
+    const N = 120;
+    for (let d = 0; d < N; d++) {
+      const day = addDays(FRESH_FROM, d);
+      const g = dailyGame(day);
+      const rounds = Array.from({ length: DAILY_ROUNDS }, (_, i) => g.roundAt(i));
+      expect(rounds.map((r) => r.kind).join(), day).toBe('name,guess,name,guess,name,guess,guess');
+      expect(new Set(rounds.map((r) => r.template.category)).size, day).toBe(DAILY_ROUNDS);
+      for (const r of rounds) {
+        const k = questionKey(r);
+        const last = seen.get(k);
+        if (last && addDays(last, 30) > day) repeats++;
+        seen.set(k, day);
+        days.set(r.template.category, (days.get(r.template.category) ?? 0) + 1);
+      }
+    }
+    expect(repeats).toBe(0);
+    // no category every day, none left out: each comes on 35-75% of the days
+    for (const c of CATEGORIES) {
+      expect(days.get(c) ?? 0, c).toBeGreaterThan(N * 0.35);
+      expect(days.get(c) ?? 0, c).toBeLessThan(N * 0.75);
+    }
   });
 });

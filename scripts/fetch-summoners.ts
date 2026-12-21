@@ -56,7 +56,7 @@ const FLASH_RANGE = 'Sources disagree: 400 on the wiki, 425 in Data Dragon.';
 const FACTS: FactConfig[] = [
   { id: 'barrier-shield-1', spell: 'Barrier', label: 'Shield at level 1', kind: 'amount', value: 100, ask: "How much damage does Barrier's shield absorb at level 1?", check: '{{pplevel|100 to 460}}' },
   { id: 'barrier-shield-18', spell: 'Barrier', label: 'Shield at level 18', kind: 'amount', value: 460, ask: "How much damage does Barrier's shield absorb at level 18?", check: '{{pplevel|100 to 460}}' },
-  { id: 'barrier-duration', spell: 'Barrier', label: 'Shield duration', kind: 'seconds', value: 2.5, ask: "How many seconds does Barrier's shield last?", excluded: 'Not a whole number; answers are typed as whole numbers.', check: 'for {{fd|2.5}} seconds' },
+  { id: 'barrier-duration', spell: 'Barrier', label: 'Shield duration', kind: 'seconds', value: 2.5, ask: "How many seconds does Barrier's shield last?", check: 'for {{fd|2.5}} seconds' },
 
   { id: 'cleanse-tenacity', spell: 'Cleanse', label: 'Tenacity', kind: 'percent', value: 75, ask: 'How much % tenacity does Cleanse give?', check: 'grants you 75% {{tip|tenacity}} for 3 seconds' },
   { id: 'cleanse-duration', spell: 'Cleanse', label: 'Tenacity duration', kind: 'seconds', value: 3, ask: "How many seconds does Cleanse's tenacity last?", check: 'grants you 75% {{tip|tenacity}} for 3 seconds' },

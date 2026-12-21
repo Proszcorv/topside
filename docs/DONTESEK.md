@@ -11,6 +11,8 @@ _Frissítve: 2026-12-21_
 
 ## Döntések
 <!-- legújabb felül -->
+- **2026-12-22 – Friss kérdések a megszokott kategóriák helyett, 2026-12-24-től.** A napi kör az utolsó 7 napban legritkábban kérdezett kategóriákból választ, 30 napon belül nincs ismétlés, és 3 „Nevezd meg” kör van a 4 helyett. 120 napos szimulációban: 0 ismétlés (korábban 7), minden kategória a napok 42–67%-án (korábban 19–100%), a körök 43%-a „Nevezd meg”. Indok: a felhasználó szerint fontosabb, hogy sok új kérdés jöjjön, mint hogy mindig legyen például Release. (`FRESH_FROM`)
+- **2026-12-22 – Tizedes válasz a számmezőben.** Pont vagy vessző után pontosan 3 számjegy ezres tagolás, egyébként tizedes („20.4”, „20,4”). Indok: a passzív gold (20,4) eddig megválaszolhatatlan volt. A Barrier 2,5 mp-e így bekerült a kérdések közé.
 - **2026-12-22 – Summoner spell kérdések, csak „Mennyi?” körként, 2026-12-24-től.** 46 kérdés a Rift 9 spelljéből: cooldown, szinttel növő értékek (1. és 18. szint), fix hatások, Smite, range. Kimarad a feloldási szint, az Ignite 1,056 mp-es tickje, a Barrier 2,5 mp-e (csak egész szám írható be), a Flash és a Heal range-e (a forrásai eltérnek), és az ARAM-os Clarity és Mark. Indok: 11 spellből a „Nevezd meg” túl könnyű lenne, sok az azonos érték.
 - **2026-12-21 – Körönkénti statisztika: nincs szerveroldali alsó határ.** 5 játékos alatt csak a felület rejti a számokat, a szerver kiadja őket. Indok: a felhasználó szerint ez nem számít.
 - **2026-12-21 – A felhős telefonos munka élesbe ment.** A main-yxmtbl ág (telefonos nézet, körönkénti statisztika, heti adatfrissítés, pontozási táblázat) beolvasztva. Indok: a tesztek és a build zöldek voltak. (5291e81)
