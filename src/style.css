@@ -603,3 +603,14 @@ body[data-layout="stack"] .pf-field input, body[data-layout="side"] .pf-field in
 .end-keep { font-size: 0.8em; color: #a89c80; }
 .end-keep:empty, .lb-profile:empty { display: none; }
 body .end-keep .menu-link, body .lb-profile .menu-link { font-size: inherit; padding: 0; }
+
+/* everyone's results on a round, under its row in "Round by round" */
+.rs { display: flex; align-items: center; gap: calc(var(--u) * 1.5); margin-left: calc(var(--u) * 5); }
+.rs-bar { flex: 1; display: flex; height: calc(var(--u) * 0.8); opacity: 0.85; }
+.rs-pct { font-size: 0.85em; opacity: 0.6; white-space: nowrap; }
+.rs-bar .band-perfect { background: #ffd76a; }
+.rs-bar .band-great { background: #4aa3e8; }
+.rs-bar .band-good { background: #f0c43c; }
+.rs-bar .band-ok { background: #5fbf5f; }
+.rs-bar .band-bad { background: #8a5a34; }
+.rs-bar .band-miss { background: #555; }

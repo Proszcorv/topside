@@ -6,6 +6,7 @@ import { BANDS } from '../game/scoring';
 import type { Stats } from '../game/storage';
 import type { Band } from '../game/types';
 import type { PracticeSummary } from '../game/practice';
+import { shareAtLeast, type RoundStats } from '../online/roundStats';
 import { dataLink, el } from './dom';
 
 const num = new Intl.NumberFormat('en-US');
@@ -74,6 +75,10 @@ export class EndScreen {
   private compare: HTMLElement | null = null;
   /** % of today's players beaten, once known (for the shared text). */
   private better: number | undefined;
+  /** The rows of "Round by round", for the per-round stats once they arrive. */
+  private roundRows: HTMLElement[] = [];
+  /** The day number those rows belong to (late stats for another day are dropped). */
+  private roundsDay = 0;
 
   constructor(parent: HTMLElement) {
     this.root.hidden = true;
@@ -85,6 +90,31 @@ export class EndScreen {
     this.root.hidden = true;
   }
 
+  /**
+   * Everyone's results per round, kept small: a thin bar under each row of
+   * "Round by round" (folded by default) and the share that got Nice or better.
+   */
+  setRoundStats(day: number, stats: RoundStats): void {
+    if (day !== this.roundsDay || this.root.hidden) return;
+    this.roundRows.forEach((li, i) => {
+      const counts = stats.rounds[i];
+      const total = counts?.reduce((a, b) => a + b, 0) ?? 0;
+      if (!total || li.querySelector('.rs')) return;
+      const bar = el('div', 'rs-bar');
+      counts.forEach((n, b) => {
+        if (!n) return;
+        const seg = el('i', `band-${BANDS[b]}`);
+        seg.style.flexGrow = String(n);
+        bar.append(seg);
+      });
+      const pct = shareAtLeast(counts, 'good');
+      const row = el('div', 'rs');
+      row.title = `${pct}% of ${num.format(total)} players got Nice or better on this round`;
+      row.append(bar, el('span', 'rs-pct', `all: ${pct}% nice+`));
+      li.append(row);
+    });
+  }
+
   /** Show how the result compares with other players (a line under the rank). */
   setCompare(text: string, better?: number): void {
     if (this.compare) this.compare.textContent = text;
@@ -94,6 +124,7 @@ export class EndScreen {
   daily(opts: { day: number; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; stats: Stats; streak: number; onEndless: () => void; onLog: () => void; onMenu: () => void; onGroups?: () => void; onProfile?: () => void }): void {
     const r = this.open();
     this.better = undefined;
+    this.roundsDay = opts.day;
     const combo = Math.max(0, ...opts.log.map((l) => l.out.combo));
     const textNow = () => shareText({ day: opts.day, altitude: opts.altitude, bands: opts.bands, url: location.origin + location.pathname, streak: opts.streak, combo, better: this.better });
 
@@ -149,7 +180,7 @@ export class EndScreen {
       this.compare,
       groups,
       highlights(opts.altitude, opts.log),
-      rounds(opts.log),
+      rounds(opts.log, (this.roundRows = [])),
       stats,
       row,
       keep,
@@ -162,6 +193,7 @@ export class EndScreen {
   /** A past day flown from the archive: the same result, but no share, stats or comparison. */
   archive(opts: { day: number; date: string; altitude: number; bands: readonly Band[]; log: readonly RoundLog[]; onArchive: () => void; onMenu: () => void }): void {
     const r = this.open();
+    this.roundsDay = opts.day;
     const head = el('div', 'card-head');
     head.append(el('span', '', `Archive #${opts.day}`), el('span', 'card-title', opts.date));
     const list = el('button', 'btn primary', 'Archive');
@@ -176,7 +208,7 @@ export class EndScreen {
       el('div', 'card-target', `${num.format(opts.altitude)} m`),
       squares(opts.bands),
       highlights(opts.altitude, opts.log),
-      rounds(opts.log),
+      rounds(opts.log, (this.roundRows = [])),
       el('p', 'card-note', 'Archive flights do not count for your streak, stats or the leaderboard.'),
       row,
       dataLink('Check the answers in the data'),
@@ -255,6 +287,8 @@ export class EndScreen {
   }
 
   private open(): HTMLElement {
+    this.roundRows = [];
+    this.roundsDay = 0;
     clearInterval(this.timer);
     this.root.replaceChildren();
     this.root.hidden = false;
@@ -282,7 +316,7 @@ function highlights(altitude: number, log: readonly RoundLog[]): HTMLElement {
 const signed = (n: number) => (n > 0 ? `+${num.format(n)}` : num.format(n));
 
 /** Round by round: the question, your answer, the right one and the meters it gave. */
-function rounds(log: readonly RoundLog[]): HTMLElement {
+function rounds(log: readonly RoundLog[], rows: HTMLElement[] = []): HTMLElement {
   const box = el('details', 'end-rounds');
   box.append(el('summary', '', 'Round by round'));
   const list = el('ol');
@@ -298,6 +332,7 @@ function rounds(log: readonly RoundLog[]): HTMLElement {
     bottom.append(el('span', 'k', 'you '), yours, el('span', 'k', ' · answer '), right);
     li.append(top, bottom);
     list.append(li);
+    rows.push(li);
   }
   box.append(list);
   return box;

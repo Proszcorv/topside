@@ -55,3 +55,14 @@ endless record. The game rebuilds the stats from the bands and each day's seed.
 2. SQL Editor → New query → paste `group-logs.sql` → Run. It is safe to run again.
 
 Until it has run, the names in a group are plain text.
+
+## Per-round stats (optional)
+
+After a daily (and on an archive day), each row of "Round by round" shows a
+thin bar of how everyone's answers landed on that round and the share that
+got "Nice" or better. Only counts per round and band leave the server.
+
+1. Run `schema.sql` first (it reads `daily_results`).
+2. SQL Editor → New query → paste `round-stats.sql` → Run. It is safe to run again.
+
+Until it has run, the rows stay as they were.

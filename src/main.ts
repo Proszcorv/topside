@@ -20,6 +20,7 @@ import { HowToPanel } from './ui/howto';
 import { logFromBands, logStats, type LogStats } from './game/logStats';
 import { isDesign, lookFor, type Progress } from './game/cosmetics';
 import { sound } from './audio/sound';
+import { fetchRoundStats, type RoundStats } from './online/roundStats';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless, sendRecent } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
 import type { Band } from './game/types';
@@ -243,6 +244,7 @@ function startDaily(): void {
     hudRound.textContent = 'end';
     let compareText = '';
     let compareBetter: number | undefined;
+    let roundStats: RoundStats | null = null;
     const showEnd = () => {
       end.daily({
         day: dayNumber(today),
@@ -271,6 +273,7 @@ function startDaily(): void {
           : undefined,
       });
       end.setCompare(compareText, compareBetter);
+      if (roundStats) end.setRoundStats(dayNumber(today), roundStats);
     };
     showEnd();
     if (online) {
@@ -285,6 +288,11 @@ function startDaily(): void {
               ? 'You are the first flyer today!'
               : `Better than ${compareBetter}% of ${fmtNum.format(c.players)} flyers today (average ${fmtNum.format(c.average)} m)`;
           end.setCompare(compareText, compareBetter);
+        })
+        .then(() => fetchRoundStats(today))
+        .then((s) => {
+          roundStats = s;
+          if (s) end.setRoundStats(dayNumber(today), s);
         });
     }
   };
@@ -336,6 +344,8 @@ function startArchive(day: string): void {
       onArchive: () => backToDock(openArchive),
       onMenu: () => backToDock(openMenu),
     });
+    // how everyone did on the day itself (reading only: the archive sends nothing)
+    void fetchRoundStats(day).then((s) => s && end.setRoundStats(dayNumber(day), s));
   };
   if (game.done) return finish();
   playRounds(game, {
