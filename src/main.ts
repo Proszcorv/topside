@@ -20,6 +20,7 @@ import { HowToPanel } from './ui/howto';
 import { logFromBands, logStats, type LogStats } from './game/logStats';
 import { isDesign, lookFor, type Progress } from './game/cosmetics';
 import { sound } from './audio/sound';
+import { FlightView } from './ui/flight';
 import { fetchRoundStats, type RoundStats } from './online/roundStats';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless, sendRecent } from './online/api';
 import { LeaderboardPanel } from './ui/leaderboard';
@@ -35,6 +36,8 @@ import { H, MAX_W, MIN_W, SHIP_X, W, ZONE } from './render/world';
 
 const wrap = document.getElementById('wrap') as HTMLDivElement;
 const canvas = document.getElementById('scene') as HTMLCanvasElement;
+/** Phones: the stage grows for a moment after each answer (see FlightView). */
+const flight = new FlightView(wrap, canvas, () => SHIP_X * (parseFloat(wrap.style.getPropertyValue('--px')) || 1));
 const hudAlt = document.getElementById('hud-alt') as HTMLElement;
 const ui = document.getElementById('ui') as HTMLDivElement;
 
@@ -63,6 +66,7 @@ type Layout = 'overlay' | 'stack' | 'side';
  * below the stage in portrait ("stack") or beside it in landscape ("side").
  */
 function fit(): void {
+  flight.reset();
   const availW = window.innerWidth;
   const availH = window.innerHeight - DEV_PANEL_H;
   let scale = availH / H;
@@ -195,6 +199,7 @@ const today = devDay ?? todayKey();
 function playRounds(game: Game, hooks: { onShow?: () => void; onAnswered?: (a: Answer) => void; onDone: () => void }): void {
   const play = () => {
     const round = game.current;
+    flight.reset();
     const label = game.endless ? `Round ${game.index + 1}` : `${game.index + 1}/${game.total}`;
     hudRound.textContent = label;
     showSquares(game.bands, game.total);
@@ -209,6 +214,7 @@ function playRounds(game: Game, hooks: { onShow?: () => void; onAnswered?: (a: A
       popup(wrap, out.band, out.climb, out.combo, a === null);
       card.result(round, out, game.done ? 'Results →' : 'Next round →', () => {
         if (game.done) {
+          flight.reset();
           card.hide();
           hooks.onDone();
         } else {
@@ -216,6 +222,7 @@ function playRounds(game: Game, hooks: { onShow?: () => void; onAnswered?: (a: A
           play();
         }
       });
+      flight.show(card.root);
     });
   };
   play();
@@ -389,6 +396,7 @@ function startPractice(category: Category): void {
   scene.setTarget(game.altitude, 0.7);
   let bestCombo = 0;
   const stop = () => {
+    flight.reset();
     card.hide();
     hudRound.textContent = 'end';
     end.practice({
@@ -402,6 +410,7 @@ function startPractice(category: Category): void {
   };
   const play = () => {
     const round = game.current;
+    flight.reset();
     const label = `Practice ${game.index + 1}`;
     hudRound.textContent = String(game.index + 1);
     card.ask(round, label, TIME_LIMIT[round.kind], (a) => {
@@ -415,6 +424,7 @@ function startPractice(category: Category): void {
         game.next();
         play();
       }, { label: 'Finish', onClick: stop });
+      flight.show(card.root);
     });
   };
   play();
@@ -851,6 +861,7 @@ function openMenu(): void {
 
 /** Fade out, put the ship back at the sewer dock, fade in, then `then`. */
 function backToDock(then: () => void): void {
+  flight.reset();
   end.hide();
   card.hide();
   const veil = document.createElement('div');

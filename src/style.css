@@ -650,3 +650,11 @@ body[data-layout="stack"] .card-q { font-size: 1.15em; }
 body[data-layout="stack"] .card-target { font-size: 2.2em; }
 body[data-layout="stack"] .suggest li:nth-child(n + 5) { display: none; }
 body[data-layout="stack"].typing #ui { padding-bottom: 100vh; }
+
+/* ---- portrait phones: the moment after an answer (FlightView) ---- */
+body[data-layout="stack"] #wrap { transition: height 0.45s ease; }
+body[data-layout="stack"] #scene { transition: transform 0.45s ease; }
+body.flight #ui .card { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-layout="stack"] #wrap, body[data-layout="stack"] #scene { transition: none; }
+}
