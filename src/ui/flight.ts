@@ -1,3 +1,5 @@
+type Mode = 'off' | 'flight' | 'settled';
+
 /**
  * Portrait phones: after an answer the stage grows and zooms in on the
  * airship for a moment (the card steps aside), then settles to the size that
@@ -5,9 +7,11 @@
  * The canvas is only scaled with CSS (pixelated), the scene is not redrawn.
  */
 export class FlightView {
+  private mode: Mode = 'off';
   private base = 0;
   private timer = 0;
-  private skip: (() => void) | null = null;
+  private card: HTMLElement | null = null;
+  private readonly settleNow = () => this.settle();
 
   constructor(
     private readonly wrap: HTMLElement,
@@ -16,13 +20,15 @@ export class FlightView {
     private readonly shipX: () => number,
   ) {}
 
-  private get active(): boolean {
-    return this.base > 0;
+  private target(): number {
+    if (this.mode === 'flight') return Math.round(window.innerHeight * 0.72);
+    const room = window.innerHeight - (this.card?.offsetHeight ?? 0) - 24;
+    return Math.min(room, window.innerHeight * 0.55);
   }
 
-  /** Grow the stage to `height` CSS pixels, zooming around the ship. */
-  private grow(height: number): void {
-    const k = Math.max(1, height / this.base);
+  /** Grow the stage for the current mode, zooming around the ship. */
+  private apply(): void {
+    const k = Math.max(1, this.target() / this.base);
     this.wrap.style.height = `${Math.round(this.base * k)}px`;
     // the canvas keeps the stage's own height (it would stretch with the box) and zooms instead
     this.canvas.style.height = `${this.base}px`;
@@ -41,36 +47,47 @@ export class FlightView {
   show(card: HTMLElement, ms = 1700): void {
     if (document.body.dataset.layout !== 'stack') return;
     this.reset();
+    this.card = card;
     this.base = this.wrap.offsetHeight;
+    this.mode = 'flight';
     document.body.classList.add('flight');
-    this.grow(Math.round(window.innerHeight * 0.72));
-    const settle = () => this.settle(card);
-    this.skip = settle;
-    this.wrap.addEventListener('pointerdown', settle, { once: true });
-    this.timer = window.setTimeout(settle, ms);
+    this.apply();
+    this.wrap.addEventListener('pointerdown', this.settleNow, { once: true });
+    this.timer = window.setTimeout(this.settleNow, ms);
   }
 
   /** Back to a stage that leaves the result card in view. */
-  private settle(card: HTMLElement): void {
-    if (!this.active) return;
+  private settle(): void {
+    if (this.mode !== 'flight') return;
     clearTimeout(this.timer);
-    if (this.skip) this.wrap.removeEventListener('pointerdown', this.skip);
-    this.skip = null;
+    this.wrap.removeEventListener('pointerdown', this.settleNow);
+    this.mode = 'settled';
     document.body.classList.remove('flight');
-    const room = window.innerHeight - card.offsetHeight - 24;
-    this.grow(Math.min(room, window.innerHeight * 0.55));
+    this.apply();
   }
 
-  /** The normal stage again (next question, end screen, resize). */
+  /** Before a relayout: drop the inline sizes (the mode and its timer stay). */
+  unapply(): void {
+    this.canvas.style.height = '';
+    this.canvas.style.transform = '';
+  }
+
+  /** After a relayout (a closing keyboard resizes some browsers): the same view at the new size. */
+  refit(): void {
+    if (this.mode === 'off') return;
+    if (document.body.dataset.layout !== 'stack') return this.reset();
+    this.base = this.wrap.offsetHeight;
+    this.apply();
+  }
+
+  /** The normal stage again (next question, end screen). */
   reset(): void {
     clearTimeout(this.timer);
-    if (this.skip) this.wrap.removeEventListener('pointerdown', this.skip);
-    this.skip = null;
+    this.wrap.removeEventListener('pointerdown', this.settleNow);
     document.body.classList.remove('flight');
-    if (!this.active) return;
+    if (this.mode === 'off') return;
+    this.mode = 'off';
     this.wrap.style.height = `${this.base}px`;
-    this.canvas.style.transform = '';
-    this.canvas.style.height = '';
-    this.base = 0;
+    this.unapply();
   }
 }

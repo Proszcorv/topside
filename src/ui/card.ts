@@ -30,6 +30,50 @@ const BAND_TEXT: Record<Band, string> = {
   miss: 'Way off!',
 };
 
+/**
+ * Portrait phones: while typing, the card sits right on top of the keyboard
+ * (the visible part of the page, from visualViewport) and the stage above it
+ * slides so the airship stays in the middle of what is left. Nothing scrolls,
+ * so the question never leaves the screen.
+ */
+function keyboardDock(card: HTMLElement, input: HTMLInputElement): void {
+  const vv = window.visualViewport;
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('scene');
+  const place = () => {
+    if (!document.body.classList.contains('typing')) return;
+    if (window.scrollY) window.scrollTo(0, 0);
+    const top = vv ? vv.offsetTop : 0;
+    const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    card.style.top = `${Math.round(bottom - card.offsetHeight)}px`;
+    if (wrap && canvas) {
+      // the stage height left above the card; keep the ship (mid-stage) in its middle
+      const free = bottom - top - card.offsetHeight;
+      const h = wrap.offsetHeight;
+      const shift = Math.min(0, Math.max(free - h, free / 2 - h / 2));
+      canvas.style.translate = shift ? `0 ${Math.round(shift)}px` : '';
+    }
+  };
+  const stop = () => {
+    document.body.classList.remove('typing');
+    card.style.top = '';
+    if (canvas) canvas.style.translate = '';
+    vv?.removeEventListener('resize', place);
+    vv?.removeEventListener('scroll', place);
+  };
+  input.addEventListener('focus', () => {
+    if (document.body.dataset.layout !== 'stack') return;
+    document.body.classList.add('typing');
+    place();
+    requestAnimationFrame(place);
+    vv?.addEventListener('resize', place);
+    vv?.addEventListener('scroll', place);
+  });
+  // the suggestion chips change the card's height
+  input.addEventListener('input', () => requestAnimationFrame(place));
+  input.addEventListener('blur', stop);
+}
+
 const smooth = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
 const signed = (m: number) => (m >= 0 ? `+${m} m` : `−${-m} m`);
@@ -229,14 +273,7 @@ export class RoundCard {
         ? `Summoner's Rift, ARAM and Arena items of patch ${patch} count.`
         : `Champions and stats as of patch ${patch}.`)));
 
-    // phones: while typing, the card slides up to the top so the keyboard
-    // leaves the box and its suggestions in view (the page gets room to scroll)
-    input.addEventListener('focus', () => {
-      if (document.body.dataset.layout !== 'stack') return;
-      document.body.classList.add('typing');
-      requestAnimationFrame(() => r.scrollIntoView({ block: 'start', behavior: smooth() }));
-    });
-    input.addEventListener('blur', () => document.body.classList.remove('typing'));
+    keyboardDock(r, input);
 
     if (seconds !== null) {
       this.gauge = new Gauge();

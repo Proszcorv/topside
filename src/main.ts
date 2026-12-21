@@ -65,10 +65,18 @@ type Layout = 'overlay' | 'stack' | 'side';
  * screens ("compact"): the UI moves out of the stage with readable sizes,
  * below the stage in portrait ("stack") or beside it in landscape ("side").
  */
+/** The tallest height seen at the current width: an open keyboard only makes the page shorter. */
+let steady = { w: 0, h: 0 };
+
 function fit(): void {
-  flight.reset();
+  flight.unapply();
   const availW = window.innerWidth;
-  const availH = window.innerHeight - DEV_PANEL_H;
+  // some phone browsers shrink the page while the keyboard is open: that must not
+  // flip the layout (portrait would turn into "side"), so a shorter page at the same
+  // width keeps the tallest height seen (on touch screens; a desktop window may really shrink)
+  const touch = matchMedia('(pointer: coarse)').matches;
+  if (!touch || availW !== steady.w || window.innerHeight > steady.h) steady = { w: availW, h: window.innerHeight };
+  const availH = steady.h - DEV_PANEL_H;
   let scale = availH / H;
   let w = availW / scale;
   if (w < MIN_W) {
@@ -105,6 +113,7 @@ function fit(): void {
     ui.style.width = layout === 'side' ? `${sidePanel(availW)}px` : '';
     if (ui.parentElement !== document.body) wrap.after(ui);
   }
+  flight.refit();
 }
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
