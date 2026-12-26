@@ -38,7 +38,7 @@ A reference/prototype.html egy korai demó: a hajó animációi és a pixeles te
 - **Heti adatfrissítés** (`.github/workflows/data-refresh.yml`): csütörtökönként (és kézzel is indítható) lefuttatja a `fetch-data`, `fetch-monsters` és `fetch-icons` scripteket. Ha a lekérés dátumán kívül bármi változott, PR-t nyit vagy frissít (`data/patch-<patch>` ág) a teszt- és build-eredménnyel. Merge-elni kézzel kell. Ha a régi napok snapshot-tesztje elbukik, az új adat megváltoztatná a már lejátszott napokat. Egyszeri beállítás: Settings → Actions → General → „Allow GitHub Actions to create and approve pull requests”.
 
 ## Játékmenet (v1)
-- **Napi feladvány:** ugyanazon a napon mindenki ugyanazt a 7 kört kapja. A seed a dátumból jön (Europe/Budapest), a kiválasztás determinisztikus PRNG-vel történik. Mindez lokálisan, szerver nélkül.
+- **Napi feladvány:** ugyanazon a napon mindenki ugyanazt a 7 kört kapja. A seed a dátumból jön (Europe/Budapest), a kiválasztás determinisztikus PRNG-vel történik. Mindez lokálisan, szerver nélkül. Ha az oldal régi (tegnapi dátum vagy korábbi build), a menüben és a Daily indításakor magától újratölt (`src/online/fresh.ts`), hogy mindenki ugyanazt kapja.
 - Az alap a **„Legközelebb”** (Plain-stílus), két irányból, a napi körben váltakozva (2026-12-24 előtt 4 + 3, azóta 3 + 4: az 1., 3. és 5. kör „Nevezd meg”):
   1. **„Nevezd meg”:** egy célérték (például „item ára ≈ 2850 gold”, „champion attack range ≈ 550”). A játékos megnevez egy championt vagy itemet, és a pontszám a célértéktől való eltérésen múlik.
   2. **„Mennyi?”:** adott egy champion vagy item (például „Mennyi az Infinity Edge ára?”), a játékos számot ír, és az eltérés a valódi értéktől számít.

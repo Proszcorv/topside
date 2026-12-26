@@ -23,6 +23,7 @@ import { sound } from './audio/sound';
 import { FlightView } from './ui/flight';
 import { fetchRoundStats, type RoundStats } from './online/roundStats';
 import { betterThan, compareDaily, compareEndless, online, sendDaily, sendEndless, sendRecent } from './online/api';
+import { reloadIfStale } from './online/fresh';
 import { LeaderboardPanel } from './ui/leaderboard';
 import type { Band } from './game/types';
 import { ENDLESS_TIME_LIMIT, TIME_LIMIT, type Answer, type Outcome, type Round } from './puzzles/rounds';
@@ -202,6 +203,13 @@ const params = new URLSearchParams(location.search);
 /** Dev only: ?day=YYYY-MM-DD plays another day's puzzle. */
 const devDay = import.meta.env.DEV ? params.get('day') : null;
 const today = devDay ?? todayKey();
+
+/** Load the page again if its day or its build is out of date (true: a reload is coming). */
+const freshen = (stillIdle: () => boolean): Promise<boolean> =>
+  reloadIfStale(() => {
+    const save = loadDaily(today);
+    return { pageDay: today, nowDay: devDay ?? todayKey(), started: save.answers.length > 0 || save.started >= 0 };
+  }, stillIdle);
 
 /**
  * Play rounds until the game is done. `onAnswered` runs after each answer
@@ -797,7 +805,9 @@ void accountsReady().then(async (ok) => {
 
 // coming back to the tab (perhaps after flying on the other device): catch up
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && accountsOn) void syncSaves().then(synced);
+  if (document.visibilityState !== 'visible') return;
+  if (menu.visible) void freshen(() => menu.visible);
+  if (accountsOn) void syncSaves().then(synced);
 });
 
 /** Turn groups on once the server has them (the menu then gains its Groups button). */
@@ -866,10 +876,14 @@ function openMenu(): void {
     profileName: cachedAccount()?.username,
     onBoard: online ? () => openBoard(openMenu) : undefined,
     endlessBest: stats.endlessBest,
-    onDaily: () => depart(daily === 'new', startDaily),
+    onDaily: () =>
+      void freshen(() => true).then((reloading) => {
+        if (!reloading) depart(daily === 'new', startDaily);
+      }),
     onEndless: () => depart(true, startEndless),
   });
   void offerInvite();
+  void freshen(() => menu.visible);
 }
 
 /** Fade out, put the ship back at the sewer dock, fade in, then `then`. */
