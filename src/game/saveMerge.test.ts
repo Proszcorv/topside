@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import sql from '../../supabase/accounts.sql?raw';
 import { applyMerged, localSaves, nextRename } from '../online/account';
 import { isSynced, mergeSaves, sameSaves } from './saveMerge';
+import { loadCosmetics, saveCosmetics } from './storage';
 
 const J = JSON.stringify;
 const daily = (day: string, n: number, started = n) => J({ day, answers: Array.from({ length: n }, () => ({ kind: 'value', value: 1 })), started });
@@ -55,6 +56,33 @@ describe('merging two devices of a profile', () => {
   it('keeps this device\'s ship decorations, else takes the profile\'s', () => {
     expect(mergeSaves({ 'leghajo:cosmetics': '{"flag":true}' }, { 'leghajo:cosmetics': '{}' })['leghajo:cosmetics']).toBe('{"flag":true}');
     expect(mergeSaves({}, { 'leghajo:cosmetics': '{"smoke":true}' })['leghajo:cosmetics']).toBe('{"smoke":true}');
+  });
+
+  it('the ship design picked last wins on both devices', () => {
+    const k = 'leghajo:cosmetics';
+    const old = { [k]: J({ design: 'chemtech', at: 100 }) };
+    const newer = { [k]: J({ design: 'hextech', at: 200 }) };
+    const untimed = { [k]: J({ design: 'shimmer' }) };
+    expect(mergeSaves(old, newer)[k]).toBe(newer[k]);
+    expect(mergeSaves(newer, old)[k]).toBe(newer[k]);
+    expect(mergeSaves(untimed, old)[k]).toBe(old[k]);
+    expect(mergeSaves(old, untimed)[k]).toBe(old[k]);
+    // back to the wooden ship is a choice too
+    const wooden = { [k]: J({ design: '', at: 300 }) };
+    expect(mergeSaves(newer, wooden)[k]).toBe(wooden[k]);
+  });
+
+  it('stamps a choice later than the one it replaces, even with a slow clock', () => {
+    const m = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => m.set(k, v) });
+    try {
+      saveCosmetics({ design: 'chemtech' }, 1000);
+      expect(loadCosmetics()).toEqual({ design: 'chemtech', at: 1000 });
+      saveCosmetics({ ...loadCosmetics(), design: 'hextech' }, 500);
+      expect(loadCosmetics()).toEqual({ design: 'hextech', at: 1001 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('reads and writes a device\'s progress only', () => {

@@ -32,8 +32,8 @@ export interface Look {
 }
 export const PLAIN_LOOK: Look = { design: null };
 
-/** The saved choice (`design`: a DesignId); keys of the old decorations are ignored. */
-export type Chosen = Partial<Record<string, boolean | string>>;
+/** The saved choice (`design`: a DesignId, `at`: when it was picked, ms); keys of the old decorations are ignored. */
+export type Chosen = Partial<Record<string, boolean | string | number>>;
 
 /** What the ship wears: the player's choice, if it is unlocked. */
 export function lookFor(chosen: Chosen, p: Progress): Look {

@@ -46,6 +46,12 @@ function further(a: string | undefined, b: string | undefined): string | undefin
   return y.started > x.started ? b : a;
 }
 
+/** When a ship design was picked (0: not known). */
+const pickedAt = (s: string): number => {
+  const at = parse<{ at?: unknown }>(s)?.at;
+  return typeof at === 'number' ? at : 0;
+};
+
 interface StatsLike {
   lastDay: string | null;
   streak: number;
@@ -111,8 +117,10 @@ export function mergeSaves(local: Saves, remote: Saves): Saves {
   const sent = [...new Set([...(parse<string[]>(remote[`${P}sent`]) ?? []), ...(parse<string[]>(local[`${P}sent`]) ?? [])])].sort().slice(-60);
   if (sent.length) out[`${P}sent`] = JSON.stringify(sent);
 
-  // the ship decorations: this device's choice, else the profile's
-  const cos = local[`${P}cosmetics`] ?? remote[`${P}cosmetics`];
+  // the ship design: the one picked last (without a time, from before 2026-12-30: this device's)
+  const mine = local[`${P}cosmetics`];
+  const theirs = remote[`${P}cosmetics`];
+  const cos = mine === undefined || (theirs !== undefined && pickedAt(theirs) > pickedAt(mine)) ? theirs : mine;
   if (cos !== undefined) out[`${P}cosmetics`] = cos;
   return out;
 }

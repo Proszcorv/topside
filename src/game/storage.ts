@@ -1,4 +1,5 @@
 import type { Answer } from '../puzzles/rounds';
+import type { Chosen } from './cosmetics';
 import { addDays } from './daily';
 import type { Band } from './types';
 
@@ -165,11 +166,16 @@ export function saveArchive(s: ArchiveSave): void {
 }
 
 /** The ship decorations the player switched on (see cosmetics.ts; locked ones stay off). */
-export function loadCosmetics(): Partial<Record<string, boolean | string>> {
-  const c = read<Partial<Record<string, boolean | string>>>('cosmetics');
+export function loadCosmetics(): Chosen {
+  const c = read<Chosen>('cosmetics');
   return c && typeof c === 'object' ? c : {};
 }
 
-export function saveCosmetics(c: Partial<Record<string, boolean | string>>): void {
-  write('cosmetics', c);
+/**
+ * Keep a choice, stamped with its time so the newest one wins across devices.
+ * Always later than the choice it replaces, even if another device's clock is ahead.
+ */
+export function saveCosmetics(c: Chosen, now = Date.now()): void {
+  const before = loadCosmetics().at;
+  write('cosmetics', { ...c, at: Math.max(now, (typeof before === 'number' ? before : 0) + 1) });
 }
