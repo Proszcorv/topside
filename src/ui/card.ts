@@ -178,7 +178,7 @@ export class RoundCard {
   private gauge: Gauge | null = null;
   /** Endless: one line about the previous answer, kept above the next question. */
   private recap: HTMLElement | null = null;
-  /** Endless, first rounds: a quiet pointer to the right answer by the ship. */
+  /** One quiet line above the next question only (a round lost to a reload; endless: where the right answer shows). */
   private hint: HTMLElement | null = null;
 
   constructor(parent: HTMLElement) {
@@ -191,6 +191,11 @@ export class RoundCard {
     this.root.hidden = true;
     this.recap = null;
     this.hint = null;
+  }
+
+  /** Show a line above the next question. */
+  setHint(text: string): void {
+    this.hint = el('p', 'card-hint', text);
   }
 
   /** Endless: remember how the last answer did, to show above the next question. */
@@ -303,6 +308,7 @@ export class RoundCard {
     box.append(go);
 
     if (this.hint) r.prepend(this.hint);
+    this.hint = null;
     if (this.recap) r.prepend(this.recap);
     r.append(el('p', 'card-note',
       t.note ?? (t.pool === 'item'

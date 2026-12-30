@@ -2,7 +2,7 @@ import './style.css';
 import { addDays, dayNumber, todayKey } from './game/daily';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
-import { clearDaily, loadArchive, loadEndlessSeen, saveEndlessSeen, loadCosmetics, saveCosmetics, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, watchWrites, type Stats } from './game/storage';
+import { clearDaily, cutOffRound, cutOffText, loadArchive, loadEndlessSeen, saveEndlessSeen, loadCosmetics, saveCosmetics, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, watchWrites, type Stats } from './game/storage';
 import { archiveDays } from './game/archive';
 import { ArchivePanel, type ArchiveDay } from './ui/archive';
 import { practiceCategories, practiceGame, practiceSummary } from './game/practice';
@@ -204,6 +204,9 @@ const params = new URLSearchParams(location.search);
 const devDay = import.meta.env.DEV ? params.get('day') : null;
 const today = devDay ?? todayKey();
 
+// In dev, every code save reloads the page, so only punish with ?strict.
+const punishReload = !import.meta.env.DEV || params.has('strict');
+
 /** Load the page again if its day or its build is out of date (true: a reload is coming). */
 const freshen = (stillIdle: () => boolean): Promise<boolean> =>
   reloadIfStale(() => {
@@ -261,13 +264,15 @@ function startDaily(): void {
       game.answer(a);
       if (!game.done) game.next();
     }
-    // In dev, every code save reloads the page, so only punish with ?strict.
-    const punishReload = !import.meta.env.DEV || params.has('strict');
-    if (punishReload && !game.done && save.started === save.answers.length) {
+    const lost = punishReload && !game.done ? cutOffRound(save) : null;
+    if (lost !== null) {
       game.answer(null);
       save.answers.push(null);
       saveDaily(save);
-      if (!game.done) game.next();
+      if (!game.done) {
+        game.next();
+        card.setHint(cutOffText(lost));
+      }
     }
   } catch {
     // unreadable save (e.g. the data changed): start the day over
@@ -278,14 +283,18 @@ function startDaily(): void {
 
   scene.jumpTo(game.altitude);
   showSquares(game.bands, game.total);
-  const finish = (fresh: boolean) => {
-    let stats = loadStats();
-    if (fresh) {
-      stats = recordDaily(stats, today, game.altitude);
-      saveStats(stats);
-    }
+  // The day counts from its last answer on, not from the Results button: the page may be
+  // reloaded or closed in between. Recording a day twice changes nothing.
+  const record = (): Stats => {
+    const before = loadStats();
+    const stats = recordDaily(before, today, game.altitude);
+    if (stats !== before) saveStats(stats);
     recordHistory(today, { altitude: game.altitude, bands: [...game.bands] });
-    if (fresh) applyLook();
+    return stats;
+  };
+  const finish = () => {
+    const stats = record();
+    applyLook();
     hudRound.textContent = 'end';
     let compareText = '';
     let compareBetter: number | undefined;
@@ -341,7 +350,7 @@ function startDaily(): void {
         });
     }
   };
-  if (game.done) return finish(false);
+  if (game.done) return finish();
 
   playRounds(game, {
     onShow: () => {
@@ -351,8 +360,9 @@ function startDaily(): void {
     onAnswered: (a) => {
       save.answers.push(a);
       saveDaily(save);
+      if (game.done) record();
     },
-    onDone: () => finish(true),
+    onDone: finish,
   });
 }
 
@@ -863,9 +873,11 @@ function openMenu(): void {
     if (stats.played === 0 && save.answers.length === 0) return openHowTo();
   }
   const daily = save.answers.length >= DAILY_ROUNDS ? 'done' : save.answers.length > 0 || save.started >= 0 ? 'going' : 'new';
+  const lost = punishReload && daily === 'going' ? cutOffRound(save) : null;
   menu.show({
     day: dayNumber(today),
     daily,
+    notice: lost === null ? undefined : cutOffText(lost),
     streak: liveStreak(stats),
     onLog: () => openLog(openMenu),
     onHelp: openHowTo,

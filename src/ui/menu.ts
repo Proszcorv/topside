@@ -5,6 +5,8 @@ export interface MenuOptions {
   day: number;
   /** 'new': not played today, 'going': started, 'done': finished. */
   daily: 'new' | 'going' | 'done';
+  /** Something to know before going on (a round lost to a reload). */
+  notice?: string;
   streak: number;
   endlessBest: number;
   onDaily: () => void;
@@ -73,6 +75,7 @@ export class Menu {
       el('h1', 'menu-title', GAME_NAME.toUpperCase()),
       el('p', 'menu-sub', TAGLINE),
       el('p', 'menu-how', 'Fly from the smog of Zaun up topside to Piltover and the stars. Seven questions a day: the closer your answer, the higher your airship climbs.'),
+      ...(o.notice ? [el('p', 'menu-notice', o.notice)] : []),
       main,
       more,
       el('p', 'menu-facts', facts.join(' · ')),

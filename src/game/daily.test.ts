@@ -2,7 +2,7 @@ import { clock } from '../ui/end';
 import { describe, expect, it } from 'vitest';
 import { addDays, dayNumber, LAUNCH_DAY, msUntilNextDay, seedFor, todayKey } from './daily';
 import { rankFor, shareText } from './rank';
-import { recordDaily, type Stats } from './storage';
+import { cutOffRound, recordDaily, type Stats } from './storage';
 
 describe('daily seed', () => {
   it('uses the Budapest date', () => {
@@ -66,5 +66,18 @@ describe('clock', () => {
     expect(clock(41)).toBe('0:41');
     expect(clock(125.7)).toBe('2:05');
     expect(clock(3725)).toBe('1:02:05');
+  });
+});
+
+describe('a round cut off by a reload', () => {
+  const save = (answers: number, started: number) => ({ day: '2026-12-30', answers: Array(answers).fill(null), started });
+  it('is the round shown without an answer', () => {
+    expect(cutOffRound(save(0, 0))).toBe(0);
+    expect(cutOffRound(save(6, 6))).toBe(6);
+  });
+  it('is none between rounds, before the start and after the end', () => {
+    expect(cutOffRound(save(0, -1))).toBeNull();
+    expect(cutOffRound(save(3, 2))).toBeNull();
+    expect(cutOffRound(save(7, 6))).toBeNull();
   });
 });

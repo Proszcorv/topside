@@ -13,6 +13,15 @@ export interface DailySave {
   started: number;
 }
 
+/** Index of a round that was shown but never answered (the page was reloaded or closed), or null. */
+export function cutOffRound(s: DailySave): number | null {
+  return s.started >= 0 && s.started === s.answers.length ? s.started : null;
+}
+
+/** What the player reads about a round lost that way. */
+export const cutOffText = (index: number): string =>
+  `Round ${index + 1} counts as time up: the page was reloaded or closed before you answered.`;
+
 export interface Stats {
   lastDay: string | null;
   streak: number;

@@ -11,6 +11,7 @@ _Frissítve: 2026-12-21_
 
 ## Döntések
 <!-- legújabb felül -->
+- **2026-12-30 – A nap az utolsó válasznál számít bele a streakbe, nem a Results gombnál.** Ha közben újratöltik vagy bezárják az oldalt, a streak és a statisztika akkor is megvan. Az újratöltés miatt elveszett kört a menü és a következő kérdés is kiírja; a szabály maga maradt. Indok: a 7. körnél újratöltött nap befejezettnek látszott, de nem számított.
 - **2026-12-30 – A legutóbb választott hajódizájn érvényes minden eszközön.** A választás mellé az időpontja is mentődik (`at`), szinkronkor a frissebb nyer. Indok: eddig minden eszköz a saját régi választását tartotta meg, és azt írta vissza a profilba.
 - **2026-12-27 – A régi oldal magától újratölt.** A menü megnyitásakor, a laphoz visszatéréskor és a Daily indításakor a játék megnézi, hogy új nap vagy új build van-e (`src/online/fresh.ts`). Új buildnél a már elkezdett napot nem tölti újra, mert a válaszok a régi sorsoláshoz tartoznak; net nélkül is el lehet indulni. Indok: egy játékos más kérdéseket kapott ugyanazon a napon, valószínűleg régi verzióval.
 - **2026-12-22 – Friss kérdések a megszokott kategóriák helyett, 2026-12-24-től.** A napi kör az utolsó 7 napban legritkábban kérdezett kategóriákból választ, 30 napon belül nincs ismétlés, és 3 „Nevezd meg” kör van a 4 helyett. 120 napos szimulációban: 0 ismétlés (korábban 7), minden kategória a napok 42–67%-án (korábban 19–100%), a körök 43%-a „Nevezd meg”. Indok: a felhasználó szerint fontosabb, hogy sok új kérdés jöjjön, mint hogy mindig legyen például Release. (`FRESH_FROM`)
