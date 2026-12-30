@@ -8,7 +8,7 @@ line and the endless leaderboard.
 3. Dashboard → **Project Settings → API**: copy the **Project URL** and the
    **publishable** key (or the legacy `anon` key).
    Never use the `secret` / `service_role` key in the game.
-4. Put them in `src/online/config.ts`, commit and push. GitHub Pages
+4. Put them in `src/online/config.ts`, commit and push. Cloudflare Pages
    rebuilds and the online features appear.
 
 Everything the browser may do is limited by Row Level Security: it can only

@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  // Relative base: the same build works at the root (Cloudflare Pages) and
-  // under a sub-path (GitHub Pages).
+  // Relative base: the build works at the root (Cloudflare Pages) and also
+  // under a sub-path.
   base: './',
   build: {
     rollupOptions: {

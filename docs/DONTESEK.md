@@ -11,7 +11,7 @@ _Frissítve: 2026-12-21_
 
 ## Döntések
 <!-- legújabb felül -->
-- **2026-12-31 – A GitHub Pages már csak átirányít a playtopside.pages.dev-re.** Akinek ott van mentése, annak a `mirror/index.html` elmondja, hogyan viheti át profillal; a játék ott a `play.html`-en még elérhető. A tesztek továbbra is ebben a workflow-ban futnak minden pushnál. Indok: a tükörre nincs szükség, de a régi megosztott linkek oda mutatnak. Később a `play.html` elhagyható.
+- **2026-12-31 – A GitHub Pages tükör megszűnt.** A játék csak a playtopside.pages.dev-en fut; a GitHub Actions a teszteket és a buildet futtatja minden pushnál (`test.yml`). Indok: a régi címet senki nem kapta meg és nem használta.
 - **2026-12-30 – A nap az utolsó válasznál számít bele a streakbe, nem a Results gombnál.** Ha közben újratöltik vagy bezárják az oldalt, a streak és a statisztika akkor is megvan. Az újratöltés miatt elveszett kört a menü és a következő kérdés is kiírja; a szabály maga maradt. Indok: a 7. körnél újratöltött nap befejezettnek látszott, de nem számított.
 - **2026-12-30 – A legutóbb választott hajódizájn érvényes minden eszközön.** A választás mellé az időpontja is mentődik (`at`), szinkronkor a frissebb nyer. Indok: eddig minden eszköz a saját régi választását tartotta meg, és azt írta vissza a profilba.
 - **2026-12-27 – A régi oldal magától újratölt.** A menü megnyitásakor, a laphoz visszatéréskor és a Daily indításakor a játék megnézi, hogy új nap vagy új build van-e (`src/online/fresh.ts`). Új buildnél a már elkezdett napot nem tölti újra, mert a válaszok a régi sorsoláshoz tartoznak; net nélkül is el lehet indulni. Indok: egy játékos más kérdéseket kapott ugyanazon a napon, valószínűleg régi verzióval.

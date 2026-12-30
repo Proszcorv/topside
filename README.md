@@ -2,7 +2,7 @@
 
 A daily League of Legends number game in the browser. Your airship climbs out of the sewers of Zaun, past Piltover, up to the stars, and the closer your answers are, the higher it gets.
 
-**Play:** https://playtopside.pages.dev/ (the old address, https://proszcorv.github.io/topside/, leads there)
+**Play:** https://playtopside.pages.dev/
 
 ## How to play
 
@@ -26,7 +26,7 @@ npm test            # Vitest
 npm run fetch-data  # refresh the data snapshot for the current patch
 ```
 
-Built with Vite and TypeScript, using no framework and a 180 px tall pixel canvas. A push to `main` deploys the game to Cloudflare Pages; GitHub Actions runs the tests and publishes the redirect at the old address (`mirror/`).
+Built with Vite and TypeScript, using no framework and a 180 px tall pixel canvas. A push to `main` deploys the game to Cloudflare Pages, and GitHub Actions runs the tests.
 
 ## Data and credits
 
