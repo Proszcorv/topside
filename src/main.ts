@@ -1,5 +1,6 @@
 import './style.css';
 import { addDays, dayNumber, todayKey } from './game/daily';
+import { homeUrl } from './game/name';
 import { BANDS, climbFor, nextCombo } from './game/scoring';
 import { DAILY_ROUNDS, ENDLESS_START, Game, SINK, sinkRate } from './game/state';
 import { clearDaily, cutOffRound, cutOffText, loadArchive, loadEndlessSeen, saveEndlessSeen, loadCosmetics, saveCosmetics, loadDaily, loadHistory, loadStats, markHowTo, recordDaily, recordHistory, saveArchive, saveDaily, savedDays, saveStats, seenHowTo, watchWrites, type Stats } from './game/storage';
@@ -670,7 +671,7 @@ function openGroups(back: () => void): void {
   groupsPanel.show({
     day: today,
     dayLabel: `today · #${dayNumber(today)}`,
-    base: location.origin + location.pathname,
+    base: homeUrl(location),
     onMember: memberLogsOn
       ? (code, name) => {
           groupsPanel.hide();

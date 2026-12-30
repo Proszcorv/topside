@@ -1,4 +1,4 @@
-import { GAME_NAME } from '../game/name';
+import { GAME_NAME, homeUrl } from '../game/name';
 import { msUntilNextDay } from '../game/daily';
 import { RANKS, rankFor, shareText, SQUARE } from '../game/rank';
 import type { RoundLog } from '../game/replay';
@@ -126,7 +126,7 @@ export class EndScreen {
     this.better = undefined;
     this.roundsDay = opts.day;
     const combo = Math.max(0, ...opts.log.map((l) => l.out.combo));
-    const textNow = () => shareText({ day: opts.day, altitude: opts.altitude, bands: opts.bands, url: location.origin + location.pathname, streak: opts.streak, combo, better: this.better });
+    const textNow = () => shareText({ day: opts.day, altitude: opts.altitude, bands: opts.bands, url: homeUrl(location), streak: opts.streak, combo, better: this.better });
 
     const head = el('div', 'card-head');
     head.append(el('span', '', `${GAME_NAME} #${opts.day}`), el('span', 'card-title', 'Daily complete'));

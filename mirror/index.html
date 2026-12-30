@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d0f0e" />
+  <title>Topside has moved</title>
+  <link rel="canonical" href="https://playtopside.pages.dev/" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="Seven League of Legends number questions a day. The closer your answers, the higher your airship climbs." />
+  <!-- links shared from here before the move still unfurl in chats -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Topside" />
+  <meta property="og:title" content="Topside – a daily League of Legends number game" />
+  <meta property="og:description" content="Seven questions a day. The closer your answers, the higher your airship climbs: from the smog of Zaun to the stars." />
+  <meta property="og:url" content="https://playtopside.pages.dev/" />
+  <meta property="og:image" content="https://playtopside.pages.dev/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <noscript><meta http-equiv="refresh" content="0; url=https://playtopside.pages.dev/" /></noscript>
+  <script>
+    // The old GitHub Pages address. Saves belong to an address, so a player who has some
+    // here is told how to take them along; everyone else goes straight to the new one.
+    var HOME = 'https://playtopside.pages.dev/';
+    var saves = false;
+    var account = null;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        if (/^leghajo:(daily:|archive:|history$|stats$)/.test(localStorage.key(i))) saves = true;
+      }
+      account = JSON.parse(localStorage.getItem('leghajo:account') || 'null');
+    } catch (e) { /* no storage: nothing to take along */ }
+    // the query carries group invites (?group=CODE)
+    if (!saves && !account) location.replace(HOME + location.search);
+  </script>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d0f0e; color: #cbbf9f; font: 16px/1.5 ui-monospace, Consolas, Menlo, monospace; }
+    main { box-sizing: border-box; width: 100%; max-width: 34rem; padding: 24px; }
+    h1 { margin: 0 0 12px; color: #d9a441; font-size: 28px; line-height: 1.2; }
+    b { color: #fff; }
+    a { display: block; box-sizing: border-box; min-height: 48px; margin-top: 12px; padding: 11px 16px; border: 3px solid #8a6424; background: #2a2218; color: #fff; text-align: center; text-decoration: none; }
+    a.primary { background: #5a4320; }
+    a:hover, a:focus-visible { border-color: #f0cf86; }
+  </style>
+</head>
+<body>
+  <main hidden>
+    <h1>Topside has moved</h1>
+    <p>The game now lives at <b>playtopside.pages.dev</b>.</p>
+    <p id="how"></p>
+    <a id="go" class="primary" href="https://playtopside.pages.dev/">Go to the new address</a>
+    <a id="old" href="play.html">Open the old one</a>
+  </main>
+  <script>
+    if (saves || account) {
+      var who = account && account.username; // not "name": that is window.name, always a string
+      document.getElementById('how').textContent = who
+        ? 'Your progress is in your profile: sign in there as ' + who + '. Forgot the password? Open the old one and set a new password under your profile.'
+        : 'Your streak and flight log are saved at this old address only. To take them along, open the old one, make a profile (just a name and a password), then sign in with it at the new address.';
+      document.getElementById('go').href = HOME + location.search;
+      document.getElementById('old').href = 'play.html' + location.search;
+      document.querySelector('main').hidden = false;
+    }
+  </script>
+</body>
+</html>
