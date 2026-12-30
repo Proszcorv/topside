@@ -189,6 +189,8 @@ export class StatsPanel {
 
     this.root.replaceChildren(head, stats, el('h3', 'log-h', 'Daily flights'), cal, info, legend, el('h3', 'log-h', 'Highlights'), high, el('h3', 'log-h', 'All answers'), bars, el('h3', 'log-h', 'By category (nice or better)'), cats, ...(own ? [el('h3', 'log-h', 'Your airship'), ship] : []), endless, row);
     this.root.hidden = false;
-    back.focus();
+    // Back is at the very end: focus it without scrolling the title and calendar away
+    back.focus({ preventScroll: true });
+    this.root.scrollTop = 0;
   }
 }
